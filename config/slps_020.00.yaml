@@ -89,7 +89,7 @@ segments:
       - [0x14020, c, psyq_80023634]
       - [0x140B0, c, tu_800236C4]
       - [0x14BF8, c, psyq_8002420C]
-      - [0x14C28, asm]  # jp: changed objects
+      - [0x14C28, c, ui]
       - [0x197E4, c, psyq_80028D90]
       - [0x19804, asm]  # jp: changed objects
       - [0x1C974, c, tu_8002BEEC]

@@ -827,7 +827,7 @@ u8 *ui_buildSprite(s32 x, s32 y, u32 *ot, s32 i, u8 flag, s32 *outWidth, void *p
         sprt->rgbc = GPU_RGBC(GPU_SPRT, GPU_RGB_NEUTRAL);
     }
     sprt->xy = (x & 0xFFFF) | (y << 16);
-    sprt->uvclut = def->uvclut;
+    sprt->uvclut = SPRITEDEF_UVCLUT(def);
     sprt->wh = def->w | (def->h << 16);
     addPrim(ot, sprt);
     sprt++;

@@ -725,6 +725,12 @@ typedef struct {
     u8 h; /* h */
     u16 tpage; /* tpage */
 } SpriteDef;
+/* a SpriteDef's uv/clut word: JP's code reads u, v and clut apart */
+#if VERSION_JP
+#define SPRITEDEF_UVCLUT(def) (((u8 *)&(def)->uvclut)[0] | (((u8 *)&(def)->uvclut)[1] << 8) | (((u16 *)&(def)->uvclut)[1] << 16))
+#else
+#define SPRITEDEF_UVCLUT(def) ((def)->uvclut)
+#endif
 extern SpriteDef g_uiSprites[];
 
 /* member header slide (ui_*MemberSwitch, ui_drawMemberHeader) */
@@ -3649,7 +3655,7 @@ static inline u8 *ui_buildSpriteDef_inline(s32 x, s32 y, u32 *ot, SpriteDef *def
         sprt->rgbc = GPU_RGBC(GPU_SPRT, GPU_RGB_NEUTRAL);
     }
     sprt->xy = (x & 0xFFFF) | (y << 16);
-    sprt->uvclut = def->uvclut;
+    sprt->uvclut = SPRITEDEF_UVCLUT(def);
     sprt->wh = def->w | (def->h << 16);
     addPrim(ot, sprt);
     sprt++;
