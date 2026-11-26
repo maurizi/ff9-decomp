@@ -51,7 +51,9 @@ NEW = {
                     ('cd_setReadMode', 0x80023618, 'type:func [code] CdlSetmode speed + whole sectors, LibCrypt'),
                     ('g_uiLabelAccentXY', 0x8006C3F8, 'type:s8 size:0x8 [code] accent offsets, ui_buildLabel'),
                     ('g_winLabelText', 0x80012118, 'force_not_migration:True [string] label strings of g_winLabelStrings')],
-           'ovl_38': [('s_menuStatusPageSuffix', 0x801EE2A0, 'force_not_migration:True [string] ".0", menuStatus_drawAbilityPages')]},
+           'ovl_38': [('s_menuStatusPageSuffix', 0x801EE2A0, 'force_not_migration:True [string] ".0", menuStatus_drawAbilityPages')],
+           'ovl_64': [('g_mbgPalVsyncStart', 0x8019DD64, 'type:s32 [code] mbg_update / mbg_stop PAL refresh count'),
+                      ('s_mbgPalRefreshesFmt', 0x80199050, 'force_not_migration:True [string] " PAL refreshes", mbg_stop')]},
 }
 # Subsegments only VER has (a module the US build doesn't link): {binary: [(offset, type, name)]}
 NEW_SUBSEGMENTS = {

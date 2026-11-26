@@ -359,6 +359,10 @@ s32 mbg_play(u32 movie, s32 idx) {
     st->pauseReq = 0;
     st->unk5 = 0;
     st->firstFrame = 1;
+#if VERSION_ES
+    st->vsyncStep = 0;
+    g_mbgPalVsyncStart = -1;
+#endif
     st->shortFrame = 0;
     st->audioFrames = 0;
     g_mbgState++;
@@ -390,6 +394,11 @@ s32 mbg_update(s32 putDisp) {
     DISPENV *env;
     CdlLOC *loc;
 
+#if VERSION_ES
+    if (g_mbgPalVsyncStart < 0) {
+        g_mbgPalVsyncStart = VSync(-1);
+    }
+#endif
     if (g_mbgState < 2) {
         return 0;
     }
@@ -479,6 +488,17 @@ s32 mbg_update(s32 putDisp) {
     }
     func_8019_wait_frame(&g_mbgDecode);
     g_gameState->vsyncMode = 4;
+#if VERSION_ES
+    /* PAL: 4, 3, 3 vblanks a movie frame, 15 frames a second at 50 Hz */
+    if (g_mbgPlayer.vsyncStep == 0) {
+        g_gameState->vsyncMode = 4;
+    } else {
+        g_gameState->vsyncMode = 3;
+    }
+    if (++g_mbgPlayer.vsyncStep == 3) {
+        g_mbgPlayer.vsyncStep = 0;
+    }
+#endif
     if (g_mbgFrame != 0 && g_mbgFrame % MBG_SHORT_FRAME_PERIOD == 0) {
         g_mbgPlayer.shortFrame = 1;
     }
@@ -494,6 +514,26 @@ s32 mbg_update(s32 putDisp) {
     }
     return 1;
 }
+
+#if VERSION_ES
+s32 mbg_stop(void) {
+    akao_sendCmdE2();
+    mbg_streamStop();
+    g_padActuator[0].smallMotor = 0;
+    g_padActuator[0].largeMotor = 0;
+    g_mbgState--;
+    if (g_mbgPlayer.endCallback != NULL) {
+        g_mbgPlayer.endCallback();
+    }
+    DecDCToutCallback(0);
+    mbg_setGraphEnv(SCREEN_H, 0);
+    ResetGraph(3);
+    g_mbgPalVsyncStart = VSync(-1) - g_mbgPalVsyncStart;
+    printf(s_mbgPalRefreshesFmt, g_mbgPalVsyncStart, g_mbgPalVsyncStart / VBLANK_HZ);
+    g_mbgPalVsyncStart = -1;
+    return 0;
+}
+#endif
 
 s32 mbg_setRgb24(s32 on) {
     s8 k;
@@ -538,7 +578,7 @@ void mbg_setDispEnv(s32 h, s32 hires, s32 i) {
     }
     g_gameState->dispEnv[i].isinter = 0;
     g_gameState->dispEnv[i].screen.x = 0;
-    g_gameState->dispEnv[i].screen.y = (SCREEN_H_NTSC - h) >> 1;
+    g_gameState->dispEnv[i].screen.y = (SCREEN_H_TV - h) >> 1;
     g_gameState->dispEnv[i].screen.h = h;
 }
 
@@ -558,11 +598,11 @@ void mbg_setGraphEnv(s32 h, s32 hires) {
     }
     g_gameState->dispEnv[0].isinter = 0;
     g_gameState->dispEnv[0].screen.x = 0;
-    g_gameState->dispEnv[0].screen.y = (SCREEN_H_NTSC - h) >> 1;
+    g_gameState->dispEnv[0].screen.y = (SCREEN_H_TV - h) >> 1;
     g_gameState->dispEnv[0].screen.h = h;
     g_gameState->dispEnv[1].isinter = 0;
     g_gameState->dispEnv[1].screen.x = 0;
-    g_gameState->dispEnv[1].screen.y = (SCREEN_H_NTSC - h) >> 1;
+    g_gameState->dispEnv[1].screen.y = (SCREEN_H_TV - h) >> 1;
     g_gameState->dispEnv[1].screen.h = h;
     SetDefDrawEnv(&g_gameState->drawEnv[0], 0, 0, w, h);
     SetDefDrawEnv(&g_gameState->drawEnv[1], w, 0, w, h);
@@ -622,6 +662,7 @@ s32 mbg_setPause(s32 paused) {
     return 1;
 }
 
+#if !VERSION_ES /* (PAL: right after mbg_update) */
 s32 mbg_stop(void) {
     akao_sendCmdE2();
     mbg_streamStop();
@@ -636,6 +677,7 @@ s32 mbg_stop(void) {
     ResetGraph(3);
     return 0;
 }
+#endif
 
 s32 mbg_getFrame(void) {
     if (g_mbgState != 0) {
@@ -743,3 +785,7 @@ s32 mbg_getGeomOffset(s32 *outX, s32 *outY) {
 }
 
 INCLUDE_RODATA("asm/us/ovl_64/nonmatchings/mbg", g_mbgScratchpadMsg);
+
+#if VERSION_ES
+INCLUDE_RODATA("asm/us/ovl_64/nonmatchings/mbg", s_mbgPalRefreshesFmt);
+#endif

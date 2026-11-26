@@ -63,7 +63,7 @@ typedef struct {
     u8 pauseReq;
     u8 unk5; /* write-only (cleared) */
     s8 firstFrame; /* set by mbg_play; mbg_readFrame keeps the first frame's camera in g_mbgStartCamera and clears it */
-    u8 pad7;
+    s8 vsyncStep; /* PAL: 0, 1, 2 over the movie frames: 4 vblanks at 0, 3 otherwise (mbg_update) */
     s32 shortFrame; /* set by mbg_update on every 50th movie frame, the next frame then waits vsyncMode 3 instead of 4 and clears it */
     CdlLOC startPos; /* stream start position */
     u8 pad10[0x24 - 0x10];
@@ -96,7 +96,7 @@ typedef struct {
 #define MBG_MDEC_IN_WORDS 0x4000 /* a frame whose run-level data (DecDCTBufSize) needs more is dropped */
 /* MBG_init modes (MBG_INIT_*): ff9.h */
 #define MBG_MDEC_IN_SIZE (MBG_MDEC_IN_WORDS * 4) /* one run-level input buffer */
-#define MBG_MDEC_OUT_SIZE (MBG_SLICE_W_24 * 240 * 2) /* one decoded 16-pixel slice at 24 bits, 240 lines */
+#define MBG_MDEC_OUT_SIZE (MBG_SLICE_W_24 * SCREEN_H_TV * 2) /* one decoded 16-pixel slice at 24 bits, the TV's lines */
 #define MBG_RING_SLOT_SECTORS 8 /* mbg_streamSetRing: sectors per frame slot */
 #define MBG_RING_SECTORS 0x40 /* and in the ring (8 slots) */
 /* a video sector is read whole (CD_FORM2_WORDS) MBG_SECTOR_HDR bytes before its slot position, so each sector's
@@ -109,7 +109,11 @@ typedef struct {
 #define MBG_AUDIO_SECTORS 0xC /* mbg_streamSetAudioBuffer: audio sectors buffered */
 #define MBG_AUDIO_BUF_SIZE (MBG_AUDIO_SECTORS * 0x800)
 #define MBG_NO_LAST_FRAME 99999 /* mbg_streamStart lastFrame from mbg_play: none, play to the stream's end */
+#if VERSION_ES
+#define MBG_SHORT_FRAME_PERIOD 72 /* mbg_update: every 72nd movie frame waits one vblank less (g_mbgPlayer.shortFrame) */
+#else
 #define MBG_SHORT_FRAME_PERIOD 50 /* mbg_update: every 50th movie frame waits one vblank less (g_mbgPlayer.shortFrame) */
+#endif
 #define MBG_DECODE_TIMEOUT 0x800000 /* busy-wait polls for the MDEC frame before mbg_update gives up and resets it */
 #define MBG_VOLUME_DELAY 3 /* g_mbgPlayer.volumeDelay default (mbg_setVolume with < 0) */
 #define MBG_VOLUME_FADE 4 /* g_mbgPlayer.volumeFade default */
@@ -117,6 +121,10 @@ typedef struct {
 #define MBG_SWITCH_PENDING 1 /* mbg_setRgb24 while playing: switch the rgb24 mode at the next frame end */
 #define MBG_SWITCH_RESET_ENV 2 /* switched: mbg_update calls mbg_setGraphEnv and clears it */
 extern Ovl64State g_mbgPlayer;
+#if VERSION_ES
+extern s32 g_mbgPalVsyncStart; /* PAL: VSync(-1) at the movie's first update, -1 before; mbg_stop prints the vblanks since */
+extern const char s_mbgPalRefreshesFmt[]; /* " PAL refreshes : %ld [%ld/second]\n" */
+#endif
 
 /* a frame's camera, laid out like a MATRIX (mbg_readFrame copies it into GameData.unk18) */
 typedef struct {
