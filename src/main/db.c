@@ -1,5 +1,6 @@
 #include "ff9.h"
 
+#if !VERSION_JP /* (JP: db_lookup and db_getSize first, db_init and db_quit last) */
 void db_init(void) {
     db_clear();
 }
@@ -57,6 +58,8 @@ void *db_lookupRegistered(s32 mode, s32 key, s32 subKey) {
     }
     return result;
 }
+
+#endif
 
 s32 db_lookup(s32 db, s32 mode, s32 key, s32 subKey) {
     u8 *base = (u8 *)db;
@@ -162,3 +165,63 @@ s32 db_getSize(s32 db) {
     endEnt = (u32 *)(blk + tmp + k * 4);
     return (u8 *)endEnt + (*endEnt & DB_ENTRY_OFS) - base;
 }
+
+#if VERSION_JP
+void db_clear(void) {
+    s32 i;
+
+    g_dbList.unk0 = 0;
+    g_dbList.count = 0;
+    for (i = 15; i >= 0; i--) {
+        g_dbList.dbs[i] = 0;
+    }
+}
+
+s32 db_register(s32 db, s32 unused) {
+    g_dbList.dbs[g_dbList.count] = db;
+    g_dbList.count++;
+    return 0;
+}
+
+s32 db_unregister(void *db) {
+    s32 i;
+
+    for (i = g_dbList.count - 1; i >= 0; i--) {
+        if (g_dbList.dbs[i] == db) {
+            g_dbList.dbs[i] = g_dbList.dbs[g_dbList.count - 1];
+            g_dbList.count--;
+            return 0;
+        }
+    }
+    return -1;
+}
+
+void *db_lookupRegistered(s32 mode, s32 key, s32 subKey) {
+    s32 i;
+    s32 val = -1; /* db_lookup result, then the NULL-or-(-1) mode bit (separate locals don't match) */
+    void *result;
+
+    for (i = g_dbList.count - 1; i >= 0; i--) {
+        val = db_lookup((s32)g_dbList.dbs[i], mode, key, subKey);
+        if (val != -1) {
+            return (void *)val;
+        }
+    }
+    result = (void *)-1;
+    if (val == -1) {
+        val = mode & 1;
+        result = NULL;
+        if (val != 0) {
+            result = (void *)-1;
+        }
+    }
+    return result;
+}
+
+void db_init(void) {
+    db_clear();
+}
+
+void db_quit(void) {
+}
+#endif

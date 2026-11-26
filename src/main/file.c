@@ -146,6 +146,8 @@ void file_initImg(void) {
 #if VERSION_PAL
     char *names[4] = { "\\SLES_029." PAL_EXE_NUM ";1", "\\SLES_129." PAL_EXE_NUM ";1", "\\SLES_229." PAL_EXE_NUM ";1",
                        "\\SLES_329." PAL_EXE_NUM ";1" };
+#elif VERSION_JP
+    char *names[4] = { "\\SLPS_020.00;1", "\\SLPS_020.01;1", "\\SLPS_020.02;1", "\\SLPS_020.03;1" };
 #else
     char *names[4] = { "\\SLUS_012.51;1", "\\SLUS_012.95;1", "\\SLUS_012.96;1", "\\SLUS_012.97;1" };
 #endif
@@ -166,14 +168,16 @@ void file_initImg(void) {
             while (cd_getState()) {
             }
         }
+#if !VERSION_JP
         while (cd_getState()) {
         }
+#endif
 #if VERSION_PAL
         while (file_checkLibCrypt()) {
             while (cd_getState()) {
             }
         }
-#else
+#elif !VERSION_JP
         while (cd_getState()) {
         }
 #endif
@@ -183,6 +187,20 @@ void file_initImg(void) {
         }
         g_gameState->dirCount = hdr->dirCount;
         memmove(g_gameState->dirs, hdr->dirs, g_gameState->dirCount * sizeof(DirInfo));
+#if VERSION_JP /* (JP: the disc bits the FF9.IMG header gives too) */
+        if (hdr->discBits & 1) {
+            g_gameState->disc |= 1;
+        }
+        if (hdr->discBits & 2) {
+            g_gameState->disc |= 2;
+        }
+        if (hdr->discBits & 4) {
+            g_gameState->disc |= 4;
+        }
+        if (hdr->discBits & 8) {
+            g_gameState->disc |= 8;
+        }
+#endif
     }
 }
 
@@ -209,7 +227,7 @@ void file_loadDirTables(void) {
         return;
     }
     cnt = 0;
-    tables = g_loadAreaEnd + 0x14C700;
+    tables = g_loadAreaEnd + (0x14C700 - LOAD_AREA_JP_DELTA);
     size = (gs->dirs[13].tableSector << 11) + gs->dirs[13].count * 2;
     base = gs->dirs[0].tableSector;
     partial = size & 0x800;

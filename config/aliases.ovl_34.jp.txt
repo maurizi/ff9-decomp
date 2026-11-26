@@ -1,6 +1,3 @@
-s_cdDirDot = 0x80010554;
-s_cdDirDotDot = 0x80010558;
-g_vramCopyRectIdx = 0x800685BC;
 D_80068998 = 0x800688EC;
 g_portIconSprite1 = 0x80068DE4;
 g_listCursorSprites = 0x80068E04;

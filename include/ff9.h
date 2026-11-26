@@ -4201,7 +4201,7 @@ void game_onReset(void);
 typedef struct {
     u8 pad0[8];
     s32 dirCount; /* directory count */
-    u8 padC[4];
+    u32 discBits; /* the disc's bit (1 on disc 1); JP's file_initImg ORs it into GameState.disc */
     DirInfo dirs[15];
 } Ff9ImgHeader;
 

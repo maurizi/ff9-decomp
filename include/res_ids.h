@@ -103,7 +103,11 @@
 #else
 #define FILE_BOOT_SCREEN 0x2718 /* opening_bootScreenLoad */
 #endif
+#if VERSION_JP
+#define FILE_COMMON_DB 0x2710 /* (JP: the first file of dir 1) */
+#else
 #define FILE_COMMON_DB 0x271A /* game_loadCommonDb: the resident db (font, common TIMs, sound) */
+#endif
 #define FILE_BTL_COMMON 0x271B /* btl_loadCommonData */
 #define FILE_ENDING_DATA 0x2F44 /* ending_loadData */
 
