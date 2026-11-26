@@ -18,7 +18,6 @@ menuName_restoreClut = 0x801F4BB0; // type:func [code] LoadImage of the CLUT row
 menuName_getNameId = 0x801F4BE4; // type:func [code] menu argument -> chr_setDefaultName id (s_menuNameIds)
 menuName_getCharIdx = 0x801F4C00; // type:func [code] name id -> character record index (s_menuNameCharIdx)
 menuName_updateHelp = 0x801F4C18; // type:func [code] help-text callback (func_8003556C) - side-menu row help, or the grid's button help
-menuName_clampCursor = 0x801F3C6C; // type:func [code] after switching to the smaller symbol grid, moves the grid cursor into its last row
 s_menuName = 0x801F4CD0; // [code] name entry state, NameEntry in include/ovl_3a.h [runtime] docs/runtime-findings.md field/menu campaign, high
 s_menuNameHelpBounds = 0x801F4C5C; // [code] help window RECT set with func_80035580 while the grid has focus (NULL = default otherwise)
 s_menuNameGridSize = 0x801F4C64; // [code] characters per set (60, 30), copied to NameEntry.gridSize
