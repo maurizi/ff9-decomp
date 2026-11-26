@@ -714,7 +714,7 @@ void *tm_taskPlayerSelect(u32 *ot, void *prim, TmState *tm) {
             sp->x0 = TM_R1_NAME_LABEL_X;
             sp->y0 = TM_R1_NAME_LABEL_Y;
             sp->v0 = 0xD0;
-#if VERSION_ES /* (PAL: the wider translated label, set over the NTSC width) */
+#if VERSION_PAL /* (PAL: the wider translated label, set over the NTSC width) */
             sp->u0 = 0x64;
             sp->w = 0x1C;
             sp->w = 0x24;
@@ -1205,15 +1205,15 @@ void tm_taskChoice2(TmState *tm) {
             tm_playSe(TM_SE_CURSOR);
         }
         if (tm->cursor == TM_SEL_YES) {
-            g_menuHelp.x = TM_ASK_HAND_X;
+            g_menuHelp.x = TM_CONFIRM_HAND_X;
             g_menuHelp.y = TM_ASK_YES_Y;
             g_menuHelp.text = text_get(TM_HELP_BEGIN);
-            ui_drawHand(TM_ASK_HAND_X, TM_ASK_YES_Y, TM_OT_CURSOR);
+            ui_drawHand(TM_CONFIRM_HAND_X, TM_ASK_YES_Y, TM_OT_CURSOR);
         } else {
-            g_menuHelp.x = TM_ASK_HAND_X;
+            g_menuHelp.x = TM_CONFIRM_HAND_X;
             g_menuHelp.y = TM_ASK_NO_Y;
             g_menuHelp.text = text_get(TM_HELP_RESELECT);
-            ui_drawHand(TM_ASK_HAND_X, TM_ASK_NO_Y, TM_OT_CURSOR);
+            ui_drawHand(TM_CONFIRM_HAND_X, TM_ASK_NO_Y, TM_OT_CURSOR);
         }
         tm_setHelpArea(TM_ASK_HELP_W);
     }
@@ -2602,12 +2602,22 @@ void *tm_drawTradeBadge(u32 *ot, SPRT *prim, TmState *tm) {
         if (tm->result == TM_RESULT_WIN) {
             prim->u0 = TM_UV_NEW_CARD_U;
             prim->v0 = TM_UV_NEW_CARD_V;
+#if VERSION_PAL
+            prim->w = TM_BADGE_NEW_W;
+            prim->h = TM_BADGE_H;
+#endif
         } else {
             prim->u0 = TM_UV_LAST_ONE_U;
             prim->v0 = TM_UV_LAST_ONE_V;
+#if VERSION_PAL
+            prim->w = TM_BADGE_LAST_W;
+            prim->h = TM_BADGE_H;
+#endif
         }
+#if !VERSION_PAL
         prim->w = TM_BADGE_W;
         prim->h = TM_BADGE_H;
+#endif
         prim->clut = getClut(0, TM_CLUT_COIN);
         prim->r0 = bright;
         prim->g0 = bright;
@@ -3368,6 +3378,156 @@ void *tm_drawResult(u32 *ot, SPRT *prim, TmState *tm) {
         }
         tm_playSe(snd);
     }
+#if VERSION_PAL
+    /* PAL: the translated banners, at their own places in the picture */
+    switch (tm->result) {
+    case TM_RESULT_WIN:
+        if (tm_countOnBoard(tm, TM_PLAYER) == TM_NUM_CARDS) {
+            setlen(prim, PRIM_LEN(SPRT));
+            prim->code = GPU_SPRT | GPU_ABE;
+            prim->x0 = 0x54;
+            prim->y0 = TM_RESULT_Y;
+            prim->w = 0x98;
+            prim->h = 0x1E;
+            prim->u0 = 0;
+            prim->v0 = 0x82;
+            prim->r0 = bright;
+            prim->g0 = bright;
+            prim->b0 = bright;
+            prim->clut = getClut(0, TM_CLUT_RESULT);
+            AddPrim(ot + TM_OT_RESULT, prim);
+            prim++;
+            setDrawTPage((DR_TPAGE *)prim, 1, 0, GetTPage(1, 1, TM_VRAM_RESULT_X, TM_VRAM_RESULT_Y));
+            AddPrim(ot + TM_OT_RESULT, prim);
+            prim = (SPRT *)((DR_TPAGE *)prim + 1);
+            setlen(prim, PRIM_LEN(SPRT));
+            prim->code = GPU_SPRT | GPU_ABE;
+            prim->x0 = 0x54;
+            prim->y0 = TM_RESULT_Y;
+            prim->w = 0x98;
+            prim->h = 0x28;
+            prim->u0 = 0;
+            prim->v0 = 0xA0;
+            prim->r0 = bright;
+            prim->g0 = bright;
+            prim->b0 = bright;
+            prim->clut = getClut(0, TM_CLUT_RESULT);
+            AddPrim(ot + TM_OT_RESULT, prim);
+            prim++;
+            setDrawTPage((DR_TPAGE *)prim, 1, 0, GetTPage(1, 2, TM_VRAM_RESULT_X, TM_VRAM_RESULT_Y));
+            AddPrim(ot + TM_OT_RESULT, prim);
+            prim = (SPRT *)((DR_TPAGE *)prim + 1);
+        } else {
+            setlen(prim, PRIM_LEN(SPRT));
+            prim->code = GPU_SPRT | GPU_ABE;
+            prim->x0 = 0x6A;
+            prim->y0 = TM_RESULT_Y;
+            prim->w = 0x6C;
+            prim->h = 0x30;
+            prim->u0 = 0;
+            prim->v0 = 0;
+            prim->r0 = bright;
+            prim->g0 = bright;
+            prim->b0 = bright;
+            prim->clut = getClut(0, TM_CLUT_RESULT);
+            AddPrim(ot + TM_OT_RESULT, prim);
+            prim++;
+            setDrawTPage((DR_TPAGE *)prim, 1, 0, GetTPage(1, 1, TM_VRAM_RESULT_X, TM_VRAM_RESULT_Y));
+            AddPrim(ot + TM_OT_RESULT, prim);
+            prim = (SPRT *)((DR_TPAGE *)prim + 1);
+            setlen(prim, PRIM_LEN(SPRT));
+            prim->code = GPU_SPRT | GPU_ABE;
+            prim->x0 = 0x6A;
+            prim->y0 = TM_RESULT_Y;
+            prim->w = 0x6C;
+            prim->h = 0x30;
+            prim->u0 = 0x80;
+            prim->v0 = 0;
+            prim->r0 = bright;
+            prim->g0 = bright;
+            prim->b0 = bright;
+            prim->clut = getClut(0, TM_CLUT_RESULT);
+            AddPrim(ot + TM_OT_RESULT, prim);
+            prim++;
+            setDrawTPage((DR_TPAGE *)prim, 1, 0, GetTPage(1, 2, TM_VRAM_RESULT_X, TM_VRAM_RESULT_Y));
+            AddPrim(ot + TM_OT_RESULT, prim);
+            prim = (SPRT *)((DR_TPAGE *)prim + 1);
+        }
+        break;
+    case TM_RESULT_LOSE:
+        setlen(prim, PRIM_LEN(SPRT));
+        prim->code = GPU_SPRT | GPU_ABE;
+        prim->x0 = 0x60;
+        prim->y0 = TM_RESULT_Y;
+        prim->w = 0x80;
+        prim->h = 0x28;
+        prim->u0 = 0;
+        prim->v0 = 0x32;
+        prim->r0 = bright;
+        prim->g0 = bright;
+        prim->b0 = bright;
+        prim->clut = getClut(0, TM_CLUT_RESULT);
+        AddPrim(ot + TM_OT_RESULT, prim);
+        prim++;
+        setDrawTPage((DR_TPAGE *)prim, 1, 0, GetTPage(1, 1, TM_VRAM_RESULT_X, TM_VRAM_RESULT_Y));
+        AddPrim(ot + TM_OT_RESULT, prim);
+        prim = (SPRT *)((DR_TPAGE *)prim + 1);
+        setlen(prim, PRIM_LEN(SPRT));
+        prim->code = GPU_SPRT | GPU_ABE;
+        prim->x0 = 0x60;
+        prim->y0 = TM_RESULT_Y;
+        prim->w = 0x80;
+        prim->h = 0x28;
+        prim->u0 = 0x80;
+        prim->v0 = 0x32;
+        prim->r0 = bright;
+        prim->g0 = bright;
+        prim->b0 = bright;
+        prim->clut = getClut(0, TM_CLUT_RESULT);
+        AddPrim(ot + TM_OT_RESULT, prim);
+        prim++;
+        setDrawTPage((DR_TPAGE *)prim, 1, 0, GetTPage(1, 2, TM_VRAM_RESULT_X, TM_VRAM_RESULT_Y));
+        AddPrim(ot + TM_OT_RESULT, prim);
+        prim = (SPRT *)((DR_TPAGE *)prim + 1);
+        break;
+    default:
+        setlen(prim, PRIM_LEN(SPRT));
+        prim->code = GPU_SPRT | GPU_ABE;
+        prim->x0 = 0x6A;
+        prim->y0 = TM_RESULT_Y;
+        prim->w = 0x6C;
+        prim->h = 0x28;
+        prim->u0 = 0;
+        prim->v0 = 0x58;
+        prim->r0 = bright;
+        prim->g0 = bright;
+        prim->b0 = bright;
+        prim->clut = getClut(0, TM_CLUT_RESULT);
+        AddPrim(ot + TM_OT_RESULT, prim);
+        prim++;
+        setDrawTPage((DR_TPAGE *)prim, 1, 0, GetTPage(1, 1, TM_VRAM_RESULT_X, TM_VRAM_RESULT_Y));
+        AddPrim(ot + TM_OT_RESULT, prim);
+        prim = (SPRT *)((DR_TPAGE *)prim + 1);
+        setlen(prim, PRIM_LEN(SPRT));
+        prim->code = GPU_SPRT | GPU_ABE;
+        prim->x0 = 0x6A;
+        prim->y0 = TM_RESULT_Y;
+        prim->w = 0x6C;
+        prim->h = 0x28;
+        prim->u0 = 0x80;
+        prim->v0 = 0x58;
+        prim->r0 = bright;
+        prim->g0 = bright;
+        prim->b0 = bright;
+        prim->clut = getClut(0, TM_CLUT_RESULT);
+        AddPrim(ot + TM_OT_RESULT, prim);
+        prim++;
+        setDrawTPage((DR_TPAGE *)prim, 1, 0, GetTPage(1, 2, TM_VRAM_RESULT_X, TM_VRAM_RESULT_Y));
+        AddPrim(ot + TM_OT_RESULT, prim);
+        prim = (SPRT *)((DR_TPAGE *)prim + 1);
+        break;
+    }
+#else
     switch (tm->result) {
     case TM_RESULT_WIN:
         if (tm_countOnBoard(tm, TM_PLAYER) == TM_NUM_CARDS) {
@@ -3515,6 +3675,7 @@ void *tm_drawResult(u32 *ot, SPRT *prim, TmState *tm) {
         prim = (SPRT *)((DR_TPAGE *)prim + 1);
         break;
     }
+#endif
     return prim;
 }
 
@@ -4155,6 +4316,100 @@ void *tm_drawStock(u32 *ot, SPRT *prim, TmState *tm) {
     s32 k;
     s32 digit;
 
+#if VERSION_PAL /* (PAL: the translated titles) */
+    SetSprt(prim);
+    if ((u32)(tm->task - TM_TASK_CHOICE) < 2 || tm->task == TM_TASK_GAME_QUIT || tm->task == TM_TASK_END_FADE) {
+        SetSprt(prim);
+        prim->w = 0x58;
+        prim->h = 0x18;
+        prim->u0 = 0xA8;
+        prim->v0 = 0x80;
+        prim->x0 = 0x66;
+        prim->y0 = 0xA;
+        prim->r0 = 0x80;
+        prim->g0 = 0x80;
+        prim->b0 = 0x80;
+        prim->clut = getClut(0, TM_CLUT_RESULT);
+        AddPrim(ot + TM_OT_BOARD, prim);
+        prim++;
+        SetSprt(prim);
+        prim->w = 0x10;
+        prim->h = 0x18;
+        prim->u0 = 0x90;
+        prim->v0 = 0xD0;
+        prim->x0 = 0xBE;
+        prim->y0 = 0xA;
+        prim->r0 = 0x80;
+        prim->g0 = 0x80;
+        prim->b0 = 0x80;
+        prim->clut = getClut(0, TM_CLUT_RESULT);
+        AddPrim(ot + TM_OT_BOARD, prim);
+    } else {
+        SetSprt(prim);
+        prim->w = 0x58;
+        prim->h = 0x18;
+        prim->u0 = 0x98;
+        prim->v0 = 0xB8;
+        prim->x0 = 0x52;
+        prim->y0 = 0xA;
+        prim->r0 = 0x80;
+        prim->g0 = 0x80;
+        prim->b0 = 0x80;
+        prim->clut = getClut(0, TM_CLUT_RESULT);
+        AddPrim(ot + TM_OT_BOARD, prim);
+        prim++;
+        SetSprt(prim);
+        prim->w = 0x48;
+        prim->h = 0x10;
+        prim->u0 = 0xB8;
+        prim->v0 = 0x98;
+        prim->x0 = 0xAA;
+        prim->y0 = 0x12;
+        prim->r0 = 0x80;
+        prim->g0 = 0x80;
+        prim->b0 = 0x80;
+        prim->clut = getClut(0, TM_CLUT_RESULT);
+        AddPrim(ot + TM_OT_BOARD, prim);
+        prim++;
+        SetSprt(prim);
+        prim->w = 0x10;
+        prim->h = 0x10;
+        prim->u0 = 0xF0;
+        prim->v0 = 0xB8;
+        prim->x0 = 0xF0;
+        prim->y0 = 0x12;
+        if (!(tm->timer & 0x20)) {
+            prim->r0 = 0x80;
+            prim->g0 = 0x80;
+            prim->b0 = 0x80;
+        } else {
+            prim->r0 = 0x40;
+            prim->g0 = 0x40;
+            prim->b0 = 0x40;
+        }
+        prim->clut = getClut(0, TM_CLUT_RESULT);
+        AddPrim(ot + TM_OT_BOARD, prim);
+        prim++;
+        SetSprt(prim);
+        prim->w = 0x10;
+        prim->h = 0x10;
+        prim->u0 = 0xF0;
+        prim->v0 = 0xB8;
+        prim->x0 = 0x40;
+        prim->y0 = 0x12;
+        if (!(tm->timer & 0x20)) {
+            prim->r0 = 0x80;
+            prim->g0 = 0x80;
+            prim->b0 = 0x80;
+        } else {
+            prim->r0 = 0x40;
+            prim->g0 = 0x40;
+            prim->b0 = 0x40;
+        }
+        prim->clut = getClut(0, TM_CLUT_RESULT);
+        AddPrim(ot + TM_OT_BOARD, prim);
+    }
+#else
     SetSprt(prim);
     if ((u32)(tm->task - TM_TASK_CHOICE) < 2 || tm->task == TM_TASK_GAME_QUIT || tm->task == TM_TASK_END_FADE) {
         SetSprt(prim);
@@ -4234,6 +4489,7 @@ void *tm_drawStock(u32 *ot, SPRT *prim, TmState *tm) {
         prim->clut = getClut(0, TM_CLUT_RESULT);
         AddPrim(ot + TM_OT_BOARD, prim);
     }
+#endif
     prim++;
     setDrawTPage((DR_TPAGE *)prim, 0, 0, GetTPage(1, 0, TM_VRAM_RESULT_X, TM_VRAM_RESULT_Y));
     AddPrim(ot + TM_OT_BOARD, prim);
@@ -4398,6 +4654,18 @@ void *tm_drawStock(u32 *ot, SPRT *prim, TmState *tm) {
 
     if ((u32)(tm->task - TM_TASK_CHOICE) < 2 || tm->task == TM_TASK_GAME_QUIT || tm->task == TM_TASK_END_FADE) {
 
+#if VERSION_PAL
+        /* PAL: the words from the text bank, the values under them */
+        text_drawBlock(TM_RECORD_LABEL_X, TM_RECORD_WIN_Y, TM_OT_TEXT, text_get(TM_TEXT_RECORD_WIN), TEXT_PAL_GREEN);
+        text_formatNumber(card_getWins(), numText, 4, TEXT_NUM_ASCII);
+        ui_drawSmallDigits(TM_RECORD_VALUE_X, TM_RECORD_WIN_Y + TM_RECORD_VALUE_DY, TM_OT_TEXT, numText, TEXT_PAL_WHITE);
+        text_drawBlock(TM_RECORD_LABEL_X, TM_RECORD_LOSE_Y, TM_OT_TEXT, text_get(TM_TEXT_RECORD_LOSE), TEXT_PAL_GREEN);
+        text_formatNumber(card_getLosses(), numText, 4, TEXT_NUM_ASCII);
+        ui_drawSmallDigits(TM_RECORD_VALUE_X, TM_RECORD_LOSE_Y + TM_RECORD_VALUE_DY, TM_OT_TEXT, numText, TEXT_PAL_WHITE);
+        text_drawBlock(TM_RECORD_LABEL_X, TM_RECORD_DRAW_Y, TM_OT_TEXT, text_get(TM_TEXT_RECORD_DRAW), TEXT_PAL_GREEN);
+        text_formatNumber(card_getDraws(), numText, 4, TEXT_NUM_ASCII);
+        ui_drawSmallDigits(TM_RECORD_VALUE_X, TM_RECORD_DRAW_Y + TM_RECORD_VALUE_DY, TM_OT_TEXT, numText, TEXT_PAL_WHITE);
+#else
         ui_drawSmallDigits(TM_RECORD_LABEL_X, TM_RECORD_WIN_Y, TM_OT_TEXT, "WIN", TEXT_PAL_GREEN);
         text_formatNumber(card_getWins(), numText, 4, TEXT_NUM_ASCII);
         ui_drawSmallDigits(TM_RECORD_VALUE_X, TM_RECORD_WIN_Y, TM_OT_TEXT, numText, TEXT_PAL_WHITE);
@@ -4407,6 +4675,7 @@ void *tm_drawStock(u32 *ot, SPRT *prim, TmState *tm) {
         ui_drawSmallDigits(TM_RECORD_LABEL_X, TM_RECORD_DRAW_Y, TM_OT_TEXT, "DRAW", TEXT_PAL_GREEN);
         text_formatNumber(card_getDraws(), numText, 4, TEXT_NUM_ASCII);
         ui_drawSmallDigits(TM_RECORD_VALUE_X, TM_RECORD_DRAW_Y, TM_OT_TEXT, numText, TEXT_PAL_WHITE);
+#endif
 
         setSprt8(prim);
         ((SPRT_8 *)prim)->x0 = TM_RECORD_LEFT_X;
@@ -4726,7 +4995,7 @@ void *tm_drawCombo(u32 *ot, SPRT *prim, TmState *tm) {
         prim->h = 0x10;
         prim->u0 = tm->comboShown * 16;
         prim->v0 = 0xF0;
-        prim->x0 = tm->comboX;
+        prim->x0 = tm->comboX + TM_COMBO_DIGIT_DX;
         prim->y0 = tm->comboY;
         prim->r0 = bright;
         prim->g0 = bright;
@@ -4737,9 +5006,12 @@ void *tm_drawCombo(u32 *ot, SPRT *prim, TmState *tm) {
         SetSprt(prim);
         prim->w = 0x38;
         prim->h = 0x10;
+#if VERSION_PAL
+        prim->w = 0x10; /* (PAL: the number's shadow as wide as the number) */
+#endif
         prim->u0 = tm->comboShown * 16;
         prim->v0 = 0xF0;
-        prim->x0 = tm->comboX + TM_LABEL_SHADOW;
+        prim->x0 = tm->comboX + (TM_COMBO_DIGIT_DX + TM_LABEL_SHADOW);
         prim->y0 = tm->comboY + TM_LABEL_SHADOW;
         prim->r0 = 0;
         prim->g0 = 0;

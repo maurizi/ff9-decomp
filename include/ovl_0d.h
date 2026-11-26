@@ -768,6 +768,17 @@ enum {
 #define TM_STAT_TYPE_X 15
 #define TM_STAT_PDEF_X 0x15
 #define TM_STAT_MDEF_X 0x1B
+#if VERSION_PAL /* (PAL: the translated badges, each its own width) */
+#define TM_UV_NEW_CARD_U 0x50
+#define TM_UV_NEW_CARD_V 0xE0
+#define TM_UV_LAST_ONE_U 0
+#define TM_UV_LAST_ONE_V 0xE0
+#define TM_BADGE_X 0xA3
+#define TM_BADGE_Y 0x3D
+#define TM_BADGE_NEW_W 0x30
+#define TM_BADGE_LAST_W 0x38
+#define TM_BADGE_H 0x20
+#else
 #define TM_UV_NEW_CARD_U 0x20    /* trade badge (CARD_CHANGE, coin file): "NEW Card" when you win your first copy, */
 #define TM_UV_NEW_CARD_V 0x90
 #define TM_UV_LAST_ONE_U 0xC0    /* "Last ONE!" when you lose your last copy */
@@ -776,6 +787,7 @@ enum {
 #define TM_BADGE_Y 0x45
 #define TM_BADGE_W 0x38
 #define TM_BADGE_H 0x18
+#endif
 
 /* Score: captured-card counts (tm_drawScore), big numerals: 1-9 at u (n - 1) * 16, 0 and 10 separate */
 #define TM_SCORE_PLAYER_X 0x28
@@ -798,7 +810,13 @@ enum {
 
 /* Combo label (tm_drawCombo): digit at the square's pointer position, "COMBO" right of it, both shadowed */
 #define TM_COMBO_DY 0x11 /* comboY from the square's top (comboX: the pointer's TM_CURSOR_DX) */
+#if VERSION_PAL /* (PAL: the label first, the number after it) */
+#define TM_COMBO_LABEL_DX 0
+#define TM_COMBO_DIGIT_DX 0x36
+#else
 #define TM_COMBO_LABEL_DX 0x10
+#define TM_COMBO_DIGIT_DX 0
+#endif
 #define TM_LABEL_SHADOW 2
 
 /* Coin toss (tm_taskCoin) */
@@ -855,6 +873,11 @@ enum {
 #define TM_TRADE_TEXT_CX 0x9F
 /* Yes / No hand positions and help widths (tm_setHelpArea) */
 #define TM_ASK_HAND_X 0x7B    /* confirm and quit windows */
+#if VERSION_PAL
+#define TM_CONFIRM_HAND_X 0x80 /* the confirm window's (PAL: further right) */
+#else
+#define TM_CONFIRM_HAND_X TM_ASK_HAND_X
+#endif
 #define TM_ASK_YES_Y 0x6C
 #define TM_ASK_NO_Y 0x7B
 #define TM_ASK_HELP_W 0x8D
@@ -894,11 +917,23 @@ enum {
 #define TM_STOCK_COUNT_X 0x43
 #define TM_STOCK_TYPES_LABEL_X 0x65
 #define TM_STOCK_TYPES_X 0x89
+#if VERSION_PAL /* (PAL: translated words from the text bank, each value under its word) */
+#define TM_TEXT_RECORD_WIN 8
+#define TM_TEXT_RECORD_LOSE 9
+#define TM_TEXT_RECORD_DRAW 0xA
+#define TM_RECORD_LABEL_X 0xBD
+#define TM_RECORD_VALUE_X 0xD8
+#define TM_RECORD_VALUE_DY 0xD
+#define TM_RECORD_WIN_Y 0x32
+#define TM_RECORD_LOSE_Y 0x44
+#define TM_RECORD_DRAW_Y 0x56
+#else
 #define TM_RECORD_LABEL_X 0xBC /* WIN / LOSE / DRAW record panel (card selection only) */
 #define TM_RECORD_VALUE_X 0xDC
 #define TM_RECORD_WIN_Y 0x42
 #define TM_RECORD_LOSE_Y 0x4C
 #define TM_RECORD_DRAW_Y 0x56
+#endif
 #define TM_RECORD_LEFT_X 0xB5  /* its frame: 8 x 8 corners and edges */
 #define TM_RECORD_RIGHT_X 0xF6
 #define TM_RECORD_TOP_Y 0x3D
