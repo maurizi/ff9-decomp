@@ -86,10 +86,12 @@ Game TUs (start - end, function count, evidence for the start / end edges):
 | main.c | 800127A0-80012B68 | 4 | strong (.text start) | strong (SNMAIN pulled by `__main` call in `game_main`) | rodata 80010000-80010060; `func_80012AD4` (SN boot helper) stays INCLUDE_ASM here |
 | init.c | 800169B8-80016BB8 | 3 | strong | strong (libgte/libspu/libcard first called from `game_initLibraries`) | |
 | pad.c | 80018F20-80019798 | 8 | strong | strong (libpad first called from `pad_update`) | |
-| db.c | 8001C6F8-8001D0F8 | 15 | strong | strong (memmove/SetDefDrawEnv first callers 0x8001CD04/0x8001CFB4) | rodata 80010380-800103A0 (db_lookup table, parity 0); weak internal candidate at `db_register` |
+| db.c | 8001C6F8-8001CB08 | 8 | strong | strong (JP links gamestate.c elsewhere) | rodata 80010380-800103A0 (db_lookup table, parity 0); `db_*` (JP: after memset, in another order) |
+| gamestate.c | 8001CB08-8001D0F8 | 7 | strong (JP: linked after the PsyQ start-up code, apart from db.c) | strong (memmove/SetDefDrawEnv first callers 0x8001CD04/0x8001CFB4) | `game_*State`, `game_setScreenHeight`, `game_freezeScreen` |
 | gamedata.c | 8001D268-8001D898 | 8 | strong | strong (memset first caller 0x8001D3C4) | rodata 800103A0-800103F0; `game_*Data`, common db/images/AKAO (was tu_8001D268.c) |
 | file.c | 8001D8A8-8001E3C0 | 18 | strong | strong (CdSearchFile first caller 0x8001DCB8) | rodata 800103F0-8001040C; `file_find`, `game_setNextScene` |
-| tu_80021640.c | 80021640-80021938 | 10 | strong (libcd) | weak (names; 0x80021938.. only called from the preload code) | `evt_setNextLocation`, `evt_setNextBattle`, `mbg_resetState` |
+| tu_80021640.c | 80021640-8002177C | 7 | strong (libcd) | strong (JP links it before cd.c, apart from cdread.c) | `evt_setNextLocation`, `evt_setNextBattle`, `mbg_resetState` |
+| cdread.c | 8002177C-80021938 | 3 | strong (JP: after libcd, apart from tu_80021640.c) | weak (names; 0x80021938.. only called from the preload code) | `cdRead_*` |
 | preload.c | 80021938-8002267C | 28 | weak | weak (`cd_*` names from 0x8002267C) | rodata 800108CC-800108F8 (jump table parity 4) |
 | cd.c | 8002267C-80023634 | 34 | weak | strong (CdReset/CdSetDebug first called from `cd_init`/`cd_resetState`: NOCUT 0x80022AC4-0x80023634) | rodata 800108F8-80010910 ("Cannot find file. (%s)") |
 | tu_800236C4.c | 800236C4-8002420C | 25 | strong | strong (SetDrawTPage first caller 0x80023A6C) | `game_*PlayTime`; weak internal candidate 0x800239D0-0x80023A6C |

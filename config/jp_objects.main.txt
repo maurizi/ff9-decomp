@@ -1,0 +1,3 @@
+# main objects built from C for JP (tools/gen_version.py forced_objects; docs/jp-build.md, Phase B)
+sym g_allocTop 0x80067CC8
+sym g_freezeDrawEnv 0x80072B60

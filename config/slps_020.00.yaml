@@ -66,15 +66,16 @@ segments:
       - [0x2F64, .rodata, item_use]
       - [0x3078, c, main]
       - [0x3440, c, psyq_80012B68]
-      - [0x7290, asm]  # jp: changed objects
+      - [0x7290, c, gamestate]
       - [0x7880, c, psyq_8001D0F8]
       - [0x79F0, asm]  # jp: changed objects
+      - [0xC2FC, c, cdread]
       - [0xC4B8, c, preload]
       - [0xD1FC, c, init]
       - [0xD3FC, asm]  # jp: changed objects
       - [0xF754, c, pad]
       - [0xFFCC, c, psyq_80019798]
-      - [0x12F2C, asm]  # jp: changed objects
+      - [0x12F2C, c, tu_80021640]
       - [0x13068, c, cd]
       - [0x14020, c, psyq_80023634]
       - [0x140B0, c, tu_800236C4]
