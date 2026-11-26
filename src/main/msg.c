@@ -1610,7 +1610,7 @@ void msg_drawAtePrompt(void) {
             pen_drawSprite(UI_SPRITE_ATE_PRESS);
             pen_move(2, 0);
             pen_drawSprite(UI_SPRITE_SELECT);
-#if !VERSION_IT /* (Italian: "Premi SELECT", nothing after) */
+#if !(VERSION_IT || VERSION_FR) /* (Italian, French: "Premi SELECT", nothing after) */
             pen_drawSprite(UI_SPRITE_ATE_TO_SEE);
 #endif
         }

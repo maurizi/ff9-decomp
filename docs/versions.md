@@ -1,6 +1,6 @@
 # Versions
 
-One source tree builds every version: `make VERSION=us` (the default), `es`, `it` or `de`. The C is shared; where a
+One source tree builds every version: `make VERSION=us` (the default), `es`, `it`, `de` or `fr`. The C is shared; where a
 version's code differs, the source says so with `#if VERSION_ES` (the Makefile defines `VERSION_<VER>=1`).
 
 | VERSION | release | exe | status |
@@ -9,11 +9,23 @@ version's code differs, the source says so with `#if VERSION_ES` (the Makefile d
 | `es` | PAL Spanish (SLES-02969/12969/22969/32969) | `SLES_029.69` | all 20 binaries match (2 functions kept in asm) |
 | `it` | PAL Italian (SLES-02968/12968/22968/32968) | `SLES_029.68` | all 20 binaries match (2 functions kept in asm) |
 | `de` | PAL German (SLES-02967/12967/22967/32967) | `SLES_029.67` | all 20 binaries match (1 function kept in asm) |
+| `fr` | PAL French (SLES-02966/12966/22966/32966) | `SLES_029.66` | all 20 binaries match (3 functions kept in asm) |
 
 US 1.1's executable and code overlays are 1.0's byte for byte; its FF9.IMG differs in one picture (dir 1,
 file 0x2718), so it needs nothing here. The PAL Italian release (SLES-02968) is a separate link of the same code as
-the Spanish one, with a few functions of its own; the English, French and German PAL releases are expected to be
-the same, each needing its own exe to map. The Japanese release is compared in `docs/jp-build.md`.
+the Spanish one, with a few functions of its own; German and French are too, and the English PAL release is expected
+to be, needing its own exe to map. The Japanese release is compared in `docs/jp-build.md`.
+
+## French (fr) differences
+
+Mapped from Spanish (`vermap.py fr --base es`, `gen_version.py fr --base es`). French shares German's Status screen
+layout, battle side-command window (4 / 6 px steps, 0x46 wide) and save-screen access text; Spanish's taller Tetra
+Master discard window, slot cursor and button-map label place; Italian's wider select mark, COMBO label width, word
+order ("Carte" before the card's or ability's name) and ATE prompt (nothing after SELECT). Its own: "/DISQUE" in the
+save list, the disc-cover message in ovl_0b's header object (as Italian's), nothing after the Detect item's name, the
+"LEVEL UP" picture 0x50 x 0x10, the Tetra Master stock labels and titles, result banners and record frame, and a quit
+window set over the NTSC place. ovl_39's header word starts ovl_39.c's rodata (gen_version.py YAML_EDITS): split off
+on its own, a jump table's `.align 3` padded where the original link did not.
 
 ## Disc files
 

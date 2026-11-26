@@ -682,7 +682,9 @@ void btl_updateDetect(void) {
             g_gameState->gameData->ctx.battle->popups.detectDelay = btl_getBannerDuration() - 1;
             text_copy(line, (u8 *)text_getFrom(g_btlScanTexts, BTL_SCAN_TEXT_CARRIES));
             text_append(line, btl_getItemName(id));
+#if !VERSION_FR /* (French: nothing after the item's name) */
             text_append(line, s_btlDetectItemSuffix);
+#endif
             text = line;
             kind = 2;
             goto show;
@@ -718,7 +720,7 @@ void btl_showCmdName(BtlCmd *cmd) {
                 break;
             case 0xFE:
                 name = nameBuf;
-#if VERSION_ES || VERSION_IT /* (Spanish, Italian: the word before the ability's name) */
+#if VERSION_ES || VERSION_IT || VERSION_FR /* (Spanish, Italian, French: the word before the ability's name) */
                 text_copy(name, (u8 *)text_getFrom(g_btlCmdNameTexts, 0));
                 text_append(name, btl_getAbilityName(cmd->subNo));
 #else
@@ -742,4 +744,6 @@ void btl_showCmdName(BtlCmd *cmd) {
     }
 }
 
+#if !VERSION_FR
 INCLUDE_RODATA("asm/us/ovl_0b/nonmatchings/btl_popup", s_btlDetectItemSuffix);
+#endif

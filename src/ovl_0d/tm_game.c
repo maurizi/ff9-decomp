@@ -1094,6 +1094,10 @@ void tm_stockInput(TmState *tm) {
                 rect.x = SCREEN_W / 2 - rect.w / 2;
                 rect.y = TM_WIN_QUIT_Y;
                 rect.h = TM_WIN_QUIT_H;
+#if VERSION_FR /* (French: higher and taller for the translated question, set over the NTSC place) */
+                rect.y = TM_WIN_QUIT_Y_FR;
+                rect.h = TM_WIN_QUIT_H_FR;
+#endif
                 tm->quitChoice = 1;
                 tm->quitWin = win_openFree(&rect, TM_OT_WIN, WIN_STYLE_BEVEL);
                 win_setDrawContent(tm->quitWin, tm_drawQuitWin);
@@ -2162,7 +2166,7 @@ void tm_layoutCards(TmState *tm) {
     }
 }
 
-#if (VERSION_IT) && !defined(NON_MATCHING) /* (the select mark's stores in another order; the C below has the same effect) */
+#if (VERSION_IT || VERSION_FR) && !defined(NON_MATCHING) /* (the select mark's stores in another order; the C below has the same effect) */
 INCLUDE_ASM("asm/us/ovl_0d/nonmatchings/tm_game", tm_drawCards);
 #else
 void *tm_drawCards(u32 *ot, void *prim, TmState *tm) {
@@ -2225,7 +2229,7 @@ void *tm_drawCards(u32 *ot, void *prim, TmState *tm) {
             ((SPRT *)prim)->w = 0x20;
             ((SPRT *)prim)->h = 0x10;
             ((SPRT *)prim)->u0 = 0x80;
-#if VERSION_IT /* (Italian: the wider translated mark, set over the NTSC place) */
+#if VERSION_IT || VERSION_FR /* (Italian, French: the wider translated mark, set over the NTSC place) */
             ((SPRT *)prim)->x0 = card->x - 3;
             ((SPRT *)prim)->y0 = card->y + 9;
             ((SPRT *)prim)->w = 0x30;
@@ -3374,7 +3378,7 @@ void tm_checkGameEnd(TmState *tm) {
     }
 }
 
-#if VERSION_IT && !defined(NON_MATCHING) /* (registers where a banner's x equals its GPU code; the C below has the same effect) */
+#if (VERSION_IT || VERSION_FR) && !defined(NON_MATCHING) /* (registers where a banner's x equals its GPU code; the C below has the same effect) */
 INCLUDE_ASM("asm/us/ovl_0d/nonmatchings/tm_game", tm_drawResult);
 #else
 void *tm_drawResult(u32 *ot, SPRT *prim, TmState *tm) {
@@ -4854,7 +4858,7 @@ void *tm_taskCoin(u32 *ot, SPRT *prim, TmState *tm) {
     return (DR_TPAGE *)prim + 1;
 }
 
-#if (VERSION_IT || VERSION_DE) && !defined(NON_MATCHING) /* (other registers; the C below has the same effect) */
+#if (VERSION_IT || VERSION_DE || VERSION_FR) && !defined(NON_MATCHING) /* (other registers; the C below has the same effect) */
 INCLUDE_ASM("asm/us/ovl_0d/nonmatchings/tm_game", tm_drawCombo);
 #else
 void *tm_drawCombo(u32 *ot, SPRT *prim, TmState *tm) {
@@ -4868,8 +4872,8 @@ void *tm_drawCombo(u32 *ot, SPRT *prim, TmState *tm) {
         SetSprt(prim);
         prim->w = 0x38;
         prim->h = 0x10;
-#if VERSION_IT || VERSION_DE
-        prim->w = TM_COMBO_LABEL_W; /* (Italian, German: the translated label's width) */
+#if VERSION_IT || VERSION_DE || VERSION_FR
+        prim->w = TM_COMBO_LABEL_W; /* (Italian, German, French: the translated label's width) */
 #endif
         prim->u0 = 0xA0;
         prim->v0 = 0xF0;
@@ -4884,8 +4888,8 @@ void *tm_drawCombo(u32 *ot, SPRT *prim, TmState *tm) {
         SetSprt(prim);
         prim->w = 0x38;
         prim->h = 0x10;
-#if VERSION_IT || VERSION_DE
-        prim->w = TM_COMBO_LABEL_W; /* (Italian, German: the translated label's width) */
+#if VERSION_IT || VERSION_DE || VERSION_FR
+        prim->w = TM_COMBO_LABEL_W; /* (Italian, German, French: the translated label's width) */
 #endif
         prim->u0 = 0xA0;
         prim->v0 = 0xF0;

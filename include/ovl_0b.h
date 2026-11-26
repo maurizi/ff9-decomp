@@ -3076,14 +3076,17 @@ extern Unk80105078 *g_btluiPanel;
 #elif VERSION_DE
 #define BTL_DISC_COVER_X 0x50
 #define BTL_DISC_COVER_TEXT "DAS CD-FACH IST OFFEN."
+#elif VERSION_FR
+#define BTL_DISC_COVER_X 2 /* (French: the longest message, from the left edge) */
+#define BTL_DISC_COVER_TEXT s_btlDiscCoverText
 #else
 #define BTL_DISC_COVER_TEXT "Disc Cover Open"
 #endif
 #ifndef BTL_DISC_COVER_X
 #define BTL_DISC_COVER_X 0x66 /* (centred) */
 #endif
-/* btlui_drawSideCmd: pixels a frame the side command window slides out / back (German: wider, further) */
-#if VERSION_DE
+/* btlui_drawSideCmd: pixels a frame the side command window slides out / back (German, French: wider, further) */
+#if VERSION_DE || VERSION_FR
 #define BTLUI_SIDE_OUT_STEP 4
 #define BTLUI_SIDE_BACK_STEP 6
 #else
@@ -3133,8 +3136,8 @@ typedef struct {
 #define BTLUI_LIST_ROW_H 15   /* row pitch: command rows, the hand cursor, ability / item rows */
 #define BTLUI_CMD_TEXT_X 0xA  /* command names: x inside the window */
 #define BTLUI_CMD_TEXT_Y 6    /* first command name's y inside the window */
-#if VERSION_DE
-#define BTLUI_SIDE_W     0x46 /* Defend / Change box beside the cursor row (German: wider) */
+#if VERSION_DE || VERSION_FR
+#define BTLUI_SIDE_W     0x46 /* Defend / Change box beside the cursor row (German, French: wider) */
 #else
 #define BTLUI_SIDE_W     0x3E /* Defend / Change box beside the cursor row */
 #endif

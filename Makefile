@@ -7,14 +7,15 @@ VERSION  ?= us
 DISC_DIR ?= disks/$(VERSION)/raw
 
 DISKS    := disks/$(VERSION)
-# Versions (docs/versions.md): us = NTSC-U 1.0 and 1.1 (the same code), es/it/de = PAL Spanish/Italian/German.
+# Versions (docs/versions.md): us = NTSC-U 1.0 and 1.1 (the same code), es/it/de/fr = PAL Spanish/Italian/German/French.
 # The configs of a version other than us come from tools/vermap.py + tools/gen_version.py; the C is shared, with
 # `#if VERSION_PAL` where all PAL builds differ and `#if VERSION_ES` (_IT, _DE) where one language does.
 MAIN_us  := SLUS_012.51
 MAIN_es  := SLES_029.69
 MAIN_it  := SLES_029.68
 MAIN_de  := SLES_029.67
-PAL_VERSIONS := es it de
+MAIN_fr  := SLES_029.66
+PAL_VERSIONS := es it de fr
 MAIN     := $(MAIN_$(VERSION))
 MAIN_LC  := $(shell echo $(MAIN) | tr A-Z a-z)
 SPLAT_YAML := config/$(MAIN_LC).yaml
@@ -77,7 +78,8 @@ all: verify
 extract: $(DISKS)/$(MAIN)
 $(DISKS)/$(MAIN):
 	python3 tools/extract_disc.py "$(DISC_DIR)/FF9 CD1.img" $(DISKS) $(MAIN)
-	cd $(DISKS) && echo "e37e8c4dc7c374a06375f312b366f79b8fbd1764  $(MAIN)" | sha1sum -c
+	@# (the version's own exe checksum, config/checksums.VERSION.sha1)
+	cd $(DISKS) && echo "$$(grep -m1 '$(MAIN)' $(CURDIR)/config/checksums.$(VERSION).sha1 | cut -d' ' -f1)  $(MAIN)" | sha1sum -c
 
 # FF9.IMG (overlays/assets) differs per disc and is ~330-430MB each.
 extract-img:

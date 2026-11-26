@@ -1,5 +1,9 @@
 #include "ovl_39.h"
 
+#if VERSION_FR /* (French: the overlay header word starts this file's rodata: config YAML_EDITS) */
+INCLUDE_RODATA("asm/us/ovl_39/nonmatchings/ovl_39", D_801EDF00_fr);
+#endif
+
 void menuSave_init(void) {
     s32 i;
 
@@ -33,7 +37,7 @@ void menuSave_init(void) {
     }
 }
 
-#if !(VERSION_IT || VERSION_DE) /* (Italian, German: later in the file, without the slot name) */
+#if !(VERSION_IT || VERSION_DE || VERSION_FR) /* (Italian, German, French: later in the file, without the slot name) */
 void menuSave_drawHelp(void) {
     u8 *slotName = text_get(g_menu.cardSlot + SAVE_TEXT_SLOT1);
     s32 w = text_measureWidth((s32)slotName);
@@ -380,7 +384,7 @@ void menuSave_drawTitle(void) {
     text_drawBlock(s_menuSaveTitleRect.x + SAVE_HELP_TEXT_X, s_menuSaveTitleRect.y + SAVE_HELP_TEXT_Y, SAVE_OTZ_HEADER - 1, (u8 *)text_getFrom(g_saveMenuText, s_menuSave.mode), TEXT_PAL_WHITE);
 }
 
-#if VERSION_IT || VERSION_DE
+#if VERSION_IT || VERSION_DE || VERSION_FR
 void menuSave_drawHelp(void) {
     /* Italian, German: no slot name box above the help */
     if (s_menuSave.help != NULL) {

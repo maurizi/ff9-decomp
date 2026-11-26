@@ -36,6 +36,7 @@ MAIN_OVERLAY_NAMES = []
 DROPS = {
     'it': {('ovl_39', 's_menuSaveSlotNameRect')},  # menuSave_drawHelp draws no slot name box
     'de': {('ovl_39', 's_menuSaveSlotNameRect')},
+    'fr': {('ovl_39', 's_menuSaveSlotNameRect')},
     'es': {('ovl_0b', 's_btluiTranceLabel'),  # one "TRANCE" string, g_btluiHighlightLabel's
            ('ovl_65', 's_rewardsLearnLabel'),  # the title is the main label table's "LEARNED" entry
            ('main', 'g_msgMognetTitle'),  # the label table's "MOGNET"
@@ -53,6 +54,8 @@ NEW = {
     'it': {'main': [('g_winLabelText', 0x8001210C, 'force_not_migration:True [string] label strings of g_winLabelStrings')],
            'ovl_0b': [('s_btlDiscCoverText', 0x800A7004, '[string] the battle pause disc cover message')]},
     'de': {'main': [('g_winLabelText', 0x80012194, 'force_not_migration:True [string] label strings of g_winLabelStrings')]},
+    'fr': {'main': [('g_winLabelText', 0x80012128, 'force_not_migration:True [string] label strings of g_winLabelStrings')],
+           'ovl_0b': [('s_btlDiscCoverText', 0x800A7004, '[string] the battle pause disc cover message')]},
     'es': {'main': [('file_checkLibCrypt', 0x8001E45C, 'type:func [code] LibCrypt sector check, file_initImg'),
                     ('file_crc16Table', 0x8001E568, 'type:func [code] CRC-16 0x8408 table, file_checkLibCrypt'),
                     ('file_crc16', 0x8001E5D0, 'type:func [code] CRC-16 of a buffer, file_checkLibCrypt'),
@@ -67,6 +70,13 @@ NEW = {
 YAML_EDITS = {
     # Italian: the disc cover message ends the header object, btl_main's rodata starts after it
     'it': {'ovl_0b': [('- [0x4, .rodata, btl_main]', '      - [0x28, .rodata, btl_main]')]},
+    # French: the header word is the first item of ovl_39.c's rodata (INCLUDE_RODATA there), so the file's rodata
+    # starts 8-aligned as in the original link: a jump table's .align 3 then adds no padding
+    # French: the disc cover message (and two stray bytes) ends the header object, as in Italian
+    'fr': {'ovl_0b': [('- [0x4, .rodata, btl_main]', '      - [0x34, .rodata, btl_main]')],
+           'ovl_39': [('- [0x0, rodata]   # overlay header word (overlay id), an object of its own',
+                       '      - [0x0, .rodata, ovl_39]  # (French: the header word in ovl_39.c, gen_version.py YAML_EDITS)'),
+                      ('- [0x4, .rodata, ovl_39]', '')]},
 }
 # Subsegments only VER has (a module the US build doesn't link): {binary: [(offset, type, name)]}
 NEW_SUBSEGMENTS = {
@@ -82,6 +92,7 @@ FIXED = {
     'es': {('ovl_0b', 'g_btluiHighlightLabel'): 0x800F9108},
     'it': {('ovl_65', 's_rewardsPopupRise'): 0x801F52CC},
     'de': {('ovl_65', 's_rewardsPopupRise'): 0x801F52C8},
+    'fr': {('ovl_65', 's_rewardsPopupRise'): 0x801F4F30},
 }
 
 

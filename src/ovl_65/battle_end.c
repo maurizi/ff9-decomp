@@ -1404,7 +1404,7 @@ void rewards_drawItems(Window *w) {
     if (rw->card != ITEM_NONE) {
         k = off - 0x66;
         ui_drawSpriteDef(win->x + 8, win->y - k, w->otz, &s_rewardsCardIcon, 0);
-#if VERSION_ES || VERSION_IT /* (Spanish, Italian: "Carta" before the name) */
+#if VERSION_ES || VERSION_IT || VERSION_FR /* (Spanish, Italian, French: "Carta" before the name) */
         text_copy(s_rewardsTextBuf, text_get(REWARDS_TEXT_CARD));
         text_append(s_rewardsTextBuf, (u8 *)card_getName(rw->card));
 #else

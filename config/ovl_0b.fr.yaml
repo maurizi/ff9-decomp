@@ -1,0 +1,100 @@
+name: ovl_0b
+sha1: 04acdc946b20555b616ee6460415c7e0b785f3f2
+options:
+  symbol_name_format: $VRAM_fr
+  basename: ovl_0b
+  target_path: disks/fr/ovl/0b.bin
+  base_path: ..
+  platform: psx
+  compiler: GCC
+
+  asm_path: asm/fr/ovl_0b
+  src_path: src/ovl_0b
+  build_path: build/fr
+  ld_script_path: build/fr/ovl_0b.ld
+  ld_dependencies: yes
+  elf_path: build/fr/ovl_0b.elf
+
+  symbol_addrs_path:
+    - config/symbols.fr.txt
+    - config/symbols.psyq.fr.txt
+    - config/symbols.ovl_0b.fr.txt
+  undefined_funcs_auto_path: config/undefined_funcs_auto.ovl_0b.fr.txt
+  undefined_syms_auto_path: config/undefined_syms_auto.ovl_0b.fr.txt
+
+  find_file_boundaries: yes
+  use_legacy_include_asm: no
+  migrate_rodata_to_functions: yes
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+  asm_jtbl_label_macro: jlabel
+  ld_bss_is_noload: false
+  subalign: 4
+  ld_align_section_vram_end: false
+  ld_align_segment_vram_end: false
+
+segments:
+  - name: ovl_0b
+    type: code
+    start: 0x0
+    vram: 0x800A7000
+    bss_size: 0x0
+    subsegments:
+      - [0x0, rodata]   # overlay header word (overlay id), an object of its own
+      - [0x34, .rodata, btl_main]
+      - [0x170, .rodata, btl_update]
+      - [0x1A4, .rodata, btl_cmd]
+      - [0x6B8, .rodata, btl_init]
+      - [0x704, .rodata, btl_unit]
+      - [0x730, .rodata, btl_attr]
+      - [0x8F4, .rodata, btl_status]
+      - [0x980, .rodata, btl_cmdfx]
+      - [0xAE0, .rodata, btl_mesh]
+      - [0xBCC, .rodata, btl_model]
+      - [0xC30, .rodata, btl_popup]
+      - [0xC40, .rodata, btlfx_script]
+      - [0xCAC, .rodata, btlfx_pool]
+      - [0xD1C, .rodata, hi_model]
+      - [0x11EC, .rodata, hi_vertex]
+      - [0x12A0, .rodata, btlfx_heap]
+      - [0x1380, .rodata, btlfx_op]
+      - [0x13C8, .rodata, btlui]
+      - [0x1634, c, btl_main]
+      - [0x8378, c, btl_update]
+      - [0x9448, c, btl_cmd]
+      - [0x14084, c, btl_init]
+      - [0x15168, c, btl_unit]
+      - [0x164AC, c, btl_attr]
+      - [0x17CFC, c, btl_status]
+      - [0x1B528, c, btl_cmdfx]
+      - [0x1BFA4, c, btlcam_o1]   # separate translation unit compiled with -O1 (see Makefile)
+      - [0x1EA94, c, btl_mesh]   # -O2 again
+      - [0x21D90, c, btl_model]
+      - [0x2357C, c, btlseq]
+      - [0x251F4, c, btl_popup]
+      - [0x27280, c, btlbg]
+      - [0x280F8, c, btlbg_asm]
+      - [0x287AC, textbin]    # g_btlbgBrightness: a data word inside the hand-written asm module
+      - [0x287B0, c, btlbg_asm_b]
+      - [0x287C4, textbin]    # g_btlbgOtShift: another data word
+      - [0x287C8, c, btlbg_asm_c]
+      - [0x28CA4, textbin]    # u16 lookup table embedded in .text (0x1000, 0xFE0, ...)
+      - [0x28E30, c, btlfx]
+      - [0x2D0F8, c, btlfx_emit_asm]
+      - [0x2F390, c, btlfx_script]
+      - [0x33320, c, btlfx_pool]
+      - [0x34648, c, hi_model]
+      - [0x364A0, c, btl_mesh_asm]
+      - [0x3872C, c, hi_vertex]
+      - [0x39070, c, btlfx_particle_asm]
+      - [0x39300, c, btlfx_heap]
+      - [0x3D110, c, btlfx_runframe_asm]
+      - [0x3D2BC, c, btlfx_op]
+      - [0x42C98, c, btlui]
+      - [0x4DC28, c, btlui_frame]
+      - [0x4E410, data]
+
+  - [0x5F000]

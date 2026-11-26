@@ -814,6 +814,8 @@ enum {
 #define TM_COMBO_LABEL_W 0x40
 #elif VERSION_DE
 #define TM_COMBO_LABEL_W 0x38
+#elif VERSION_FR
+#define TM_COMBO_LABEL_W 0x40
 #endif
 #if VERSION_ES /* (Spanish: the label first, the number after it) */
 #define TM_COMBO_LABEL_DX 0
@@ -902,6 +904,15 @@ enum {
 #define TM_RESULT_LOSE_B 0x60, 0x58, 0x80, 0x28, 0x80, 0x28
 #define TM_RESULT_DRAW_A 0x4C, 0x58, 0xA8, 0x20, 0, 0x80
 #define TM_RESULT_DRAW_B 0x4C, 0x58, 0xA8, 0x20, 0, 0xA0
+#elif VERSION_FR
+#define TM_RESULT_PERFECT_A 0x4A, 0x60, 0xA0, 0x20, 0, 0x70
+#define TM_RESULT_PERFECT_B 0x4A, 0x60, 0xA0, 0x20, 0, 0x90
+#define TM_RESULT_WIN_A 0x69, 0x58, 0x80, 0x28, 0, 0
+#define TM_RESULT_WIN_B 0x69, 0x58, 0x80, 0x28, 0x80, 0
+#define TM_RESULT_LOSE_A 0x66, 0x58, 0x80, 0x28, 0, 0x28
+#define TM_RESULT_LOSE_B 0x66, 0x58, 0x80, 0x28, 0x80, 0x28
+#define TM_RESULT_DRAW_A 0x5E, 0x60, 0x80, 0x20, 0, 0x50
+#define TM_RESULT_DRAW_B 0x5E, 0x60, 0x80, 0x20, 0x80, 0x50
 #endif
 #endif
 #define TM_RESULT_Y 0x58
@@ -935,7 +946,7 @@ enum {
 #define TM_WIN_DRAW_H 0x2B
 #define TM_WIN_LESS5_Y 0x5B   /* "You don't have 5 cards..." */
 #define TM_WIN_LESS5_H 0x2B
-#if VERSION_PAL
+#if VERSION_PAL && !VERSION_FR /* (French: the NTSC window) */
 #define TM_WIN_OVER100_Y 0x52
 #define TM_WIN_OVER100_H 0x3C
 #else
@@ -944,12 +955,16 @@ enum {
 #endif
 #define TM_WIN_QUIT_Y 0x54    /* "End card game? Yes/No" */
 #define TM_WIN_QUIT_H 0x38
+#if VERSION_FR
+#define TM_WIN_QUIT_Y_FR 0x44 /* (French: tm_stockInput sets these over the two above) */
+#define TM_WIN_QUIT_H_FR 0x48
+#endif
 #define TM_WIN_CONFIRM_Y 0x53 /* "Confirm selection? Yes/No" */
 #define TM_WIN_CONFIRM_H 0x3A
 #define TM_WIN_REMATCH_Y 0x54 /* "Play a rematch? Yes/No" */
 #define TM_WIN_REMATCH_H 0x39
 #define TM_WIN_DISCARD_X 0xB9 /* "Discard? Yes/No", right of the stock grid */
-#if VERSION_ES /* (Spanish: taller, for the translated text) */
+#if VERSION_ES || VERSION_FR /* (Spanish, French: taller, for the translated text) */
 #define TM_WIN_DISCARD_Y 0x25
 #define TM_WIN_DISCARD_H 0x48
 #else
@@ -1029,6 +1044,13 @@ enum {
 #define TM_STOCK_TYPES_X 0xA5
 #define TM_STOCK_COUNT_LABEL "Im Inventar:"
 #define TM_STOCK_TYPES_LABEL "Sorten:"
+#elif VERSION_FR
+#define TM_STOCK_COUNT_LABEL_X 0x1C
+#define TM_STOCK_COUNT_X 0x41
+#define TM_STOCK_TYPES_LABEL_X 0x64
+#define TM_STOCK_TYPES_X 0x86
+#define TM_STOCK_COUNT_LABEL "Nbre:"
+#define TM_STOCK_TYPES_LABEL "Type:"
 #else
 #define TM_STOCK_COUNT_LABEL_X 0x19
 #define TM_STOCK_COUNT_X 0x43
@@ -1041,8 +1063,13 @@ enum {
 #define TM_TEXT_RECORD_WIN 8
 #define TM_TEXT_RECORD_LOSE 9
 #define TM_TEXT_RECORD_DRAW 0xA
+#if VERSION_FR
+#define TM_RECORD_LABEL_X 0xBC
+#define TM_RECORD_VALUE_X 0xD9
+#else
 #define TM_RECORD_LABEL_X 0xBD
 #define TM_RECORD_VALUE_X 0xD8
+#endif
 #define TM_RECORD_VALUE_DY 0xD
 #define TM_RECORD_WIN_Y 0x32
 #define TM_RECORD_LOSE_Y 0x44
@@ -1055,11 +1082,17 @@ enum {
 #define TM_RECORD_DRAW_Y 0x56
 #endif
 #if VERSION_PAL /* (PAL: narrower and taller, for the values under the words) */
+#if VERSION_FR /* (French: a pixel wider each side) */
+#define TM_RECORD_LEFT_X 0xB8
+#define TM_RECORD_RIGHT_X 0xF2
+#define TM_RECORD_EDGE_X 0xBC
+#else
 #define TM_RECORD_LEFT_X 0xB9
 #define TM_RECORD_RIGHT_X 0xF1
+#define TM_RECORD_EDGE_X 0xBD
+#endif
 #define TM_RECORD_TOP_Y 0x32
 #define TM_RECORD_BOTTOM_Y 0x66
-#define TM_RECORD_EDGE_X 0xBD
 #define TM_RECORD_EDGES 7
 #define TM_RECORD_SIDE_Y 0x39
 #define TM_RECORD_SIDES 6
@@ -1215,6 +1248,43 @@ enum {
 #define TM_STOCK_TITLE_MARK_L_V 0xB8
 #define TM_STOCK_TITLE_MARK_L_X 0x46
 #define TM_STOCK_TITLE_MARK_L_Y 0x12
+#elif VERSION_FR
+#define TM_STOCK_TITLE_CHOICE_A_W 0x58
+#define TM_STOCK_TITLE_CHOICE_A_H 0x18
+#define TM_STOCK_TITLE_CHOICE_A_U 0xA8
+#define TM_STOCK_TITLE_CHOICE_A_V 0x78
+#define TM_STOCK_TITLE_CHOICE_A_X 0x42
+#define TM_STOCK_TITLE_CHOICE_A_Y 0xA
+#define TM_STOCK_TITLE_CHOICE_B_W 0x60
+#define TM_STOCK_TITLE_CHOICE_B_H 0x18
+#define TM_STOCK_TITLE_CHOICE_B_U 0x90
+#define TM_STOCK_TITLE_CHOICE_B_V 0xD0
+#define TM_STOCK_TITLE_CHOICE_B_X 0x9A
+#define TM_STOCK_TITLE_CHOICE_B_Y 0xA
+#define TM_STOCK_TITLE_DISCARD_A_W 0x58
+#define TM_STOCK_TITLE_DISCARD_A_H 0x18
+#define TM_STOCK_TITLE_DISCARD_A_U 0x98
+#define TM_STOCK_TITLE_DISCARD_A_V 0xB8
+#define TM_STOCK_TITLE_DISCARD_A_X 0x57
+#define TM_STOCK_TITLE_DISCARD_A_Y 0xA
+#define TM_STOCK_TITLE_DISCARD_B_W 0x48
+#define TM_STOCK_TITLE_DISCARD_B_H 0x18
+#define TM_STOCK_TITLE_DISCARD_B_U 0xB8
+#define TM_STOCK_TITLE_DISCARD_B_V 0x90
+#define TM_STOCK_TITLE_DISCARD_B_X 0xAF
+#define TM_STOCK_TITLE_DISCARD_B_Y 0xA
+#define TM_STOCK_TITLE_MARK_R_W 0x10
+#define TM_STOCK_TITLE_MARK_R_H 0x10
+#define TM_STOCK_TITLE_MARK_R_U 0xF0
+#define TM_STOCK_TITLE_MARK_R_V 0xB8
+#define TM_STOCK_TITLE_MARK_R_X 0xEC
+#define TM_STOCK_TITLE_MARK_R_Y 0xF
+#define TM_STOCK_TITLE_MARK_L_W 0x10
+#define TM_STOCK_TITLE_MARK_L_H 0x10
+#define TM_STOCK_TITLE_MARK_L_U 0xF0
+#define TM_STOCK_TITLE_MARK_L_V 0xB8
+#define TM_STOCK_TITLE_MARK_L_X 0x43
+#define TM_STOCK_TITLE_MARK_L_Y 0xF
 #endif
 #define TM_TITLE_CARD_X 0x58
 #define TM_TITLE_CARD_Y 0xA

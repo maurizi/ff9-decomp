@@ -174,6 +174,8 @@ typedef struct {
     u8 s[0x13E];
 #elif VERSION_DE
     u8 s[0x158];
+#elif VERSION_FR
+    u8 s[0x14F];
 #else
     u8 s[0x11E];
 #endif
@@ -207,8 +209,8 @@ void menuStatus_updateHelp(void);
 
 extern const u8 s_menuStatusColon[]; /* name strings */
 
-/* German layout over the defaults above */
-#if VERSION_DE
+/* German and French layout over the defaults above */
+#if VERSION_DE || VERSION_FR
 #undef STATUS_CMDBOX_X
 #define STATUS_CMDBOX_X 0xDC
 #undef STATUS_CMDBOX_W

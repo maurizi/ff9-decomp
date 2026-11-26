@@ -2,8 +2,8 @@
 
 #if VERSION_ES
 static const char s_btlDiscCoverText[32] = "CIERRA LA CUBIERTA DEL DISCO.\0qp";
-#elif VERSION_IT
-extern const char s_btlDiscCoverText[]; /* (Italian: in the object before this file's, the overlay's header) */
+#elif VERSION_IT || VERSION_FR
+extern const char s_btlDiscCoverText[]; /* (Italian, French: in the object before this file's, the overlay's header) */
 #endif
 
 void btl_entry(void) {

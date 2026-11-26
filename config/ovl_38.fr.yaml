@@ -1,0 +1,51 @@
+name: ovl_38
+sha1: 73f11ec0cb273fc8202ace4ffa6d0357627b74cf
+options:
+  symbol_name_format: $VRAM_fr
+  basename: ovl_38
+  target_path: disks/fr/ovl/38.bin
+  base_path: ..
+  platform: psx
+  compiler: GCC
+
+  asm_path: asm/fr/ovl_38
+  src_path: src/ovl_38
+  build_path: build/fr
+  ld_script_path: build/fr/ovl_38.ld
+  ld_dependencies: yes
+  elf_path: build/fr/ovl_38.elf
+
+  symbol_addrs_path:
+    - config/symbols.fr.txt
+    - config/symbols.psyq.fr.txt
+    - config/symbols.ovl_38.fr.txt
+  undefined_funcs_auto_path: config/undefined_funcs_auto.ovl_38.fr.txt
+  undefined_syms_auto_path: config/undefined_syms_auto.ovl_38.fr.txt
+
+  find_file_boundaries: yes
+  use_legacy_include_asm: no
+  migrate_rodata_to_functions: yes
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+  asm_jtbl_label_macro: jlabel
+  ld_bss_is_noload: false
+  subalign: 4
+  ld_align_section_vram_end: false
+  ld_align_segment_vram_end: false
+
+segments:
+  - name: ovl_38
+    type: code
+    start: 0x0
+    vram: 0x801EDF00
+    bss_size: 0x0
+    subsegments:
+      - [0x0, rodata]   # overlay header word (overlay id), an object of its own
+      - [0x4, .rodata, ovl_38]
+      - [0x56C, c, ovl_38]
+      - [0x1CE8, data]
+
+  - [0x3800]

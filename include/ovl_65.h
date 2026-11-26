@@ -116,12 +116,19 @@ void timer_enable(u8);
  * additively over it is the same size, REWARDS_LEVELUP_GLOW_V lower in the page */
 #if VERSION_ES
 #define REWARDS_LEVELUP_W 0x60 /* (PAL: the wider translated picture) */
+#elif VERSION_FR
+#define REWARDS_LEVELUP_W 0x50 /* (French: wider and lower, its glow higher in the page) */
 #else
 #define REWARDS_LEVELUP_W 0x4C
 #endif
+#if VERSION_FR
+#define REWARDS_LEVELUP_H 0x10
+#define REWARDS_LEVELUP_GLOW_V 0xC0
+#else
 #define REWARDS_LEVELUP_H 0x14
-#define REWARDS_LEVELUP_V 0xB0
 #define REWARDS_LEVELUP_GLOW_V 0xC4
+#endif
+#define REWARDS_LEVELUP_V 0xB0
 #define REWARDS_LEVELUP_VRAM_X 0x3C0
 #define REWARDS_LEVELUP_VRAM_Y 0x100
 #define REWARDS_LEVELUP_CLUT_Y 0x1FF

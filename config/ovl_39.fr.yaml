@@ -1,0 +1,51 @@
+name: ovl_39
+sha1: 9efef49a19b4dc2dfa1878056d90ff7403174b6e
+options:
+  symbol_name_format: $VRAM_fr
+  basename: ovl_39
+  target_path: disks/fr/ovl/39.bin
+  base_path: ..
+  platform: psx
+  compiler: GCC
+
+  asm_path: asm/fr/ovl_39
+  src_path: src/ovl_39
+  build_path: build/fr
+  ld_script_path: build/fr/ovl_39.ld
+  ld_dependencies: yes
+  elf_path: build/fr/ovl_39.elf
+
+  symbol_addrs_path:
+    - config/symbols.fr.txt
+    - config/symbols.psyq.fr.txt
+    - config/symbols.ovl_39.fr.txt
+  undefined_funcs_auto_path: config/undefined_funcs_auto.ovl_39.fr.txt
+  undefined_syms_auto_path: config/undefined_syms_auto.ovl_39.fr.txt
+
+  find_file_boundaries: yes
+  use_legacy_include_asm: no
+  migrate_rodata_to_functions: yes
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+  asm_jtbl_label_macro: jlabel
+  ld_bss_is_noload: false
+  subalign: 4
+  ld_align_section_vram_end: false
+  ld_align_segment_vram_end: false
+
+segments:
+  - name: ovl_39
+    type: code
+    start: 0x0
+    vram: 0x801EDF00
+    bss_size: 0x0
+    subsegments:
+      - [0x0, .rodata, ovl_39]  # (French: the header word in ovl_39.c, gen_version.py YAML_EDITS)
+
+      - [0x6748, c, ovl_39]
+      - [0xD258, data]
+
+  - [0xF000]

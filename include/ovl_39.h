@@ -65,6 +65,8 @@ enum {
 #define SAVE_SLOT_CURSOR_X 0x68
 #elif VERSION_DE
 #define SAVE_SLOT_CURSOR_X 0x60
+#elif VERSION_FR
+#define SAVE_SLOT_CURSOR_X 0x6E
 #else
 #define SAVE_SLOT_CURSOR_X 0x74 /* slot cursor (screen) */
 #endif
@@ -85,11 +87,15 @@ enum {
 #define SAVE_FILE_DISC_NUM_X 0x56
 #if VERSION_DE
 #define SAVE_FILE_DISC_NUM_DX 0x1E /* PAL: the disc numbers, after the file name's width */
+#elif VERSION_FR
+#define SAVE_FILE_DISC_NUM_DX 0x3A
 #elif VERSION_PAL
 #define SAVE_FILE_DISC_NUM_DX 0x33 /* PAL: the disc numbers, after the file name's width */
 #endif
 #if VERSION_DE
 #define SAVE_FILE_DISC_TEXT "/CD"
+#elif VERSION_FR
+#define SAVE_FILE_DISC_TEXT "/DISQUE"
 #else
 #define SAVE_FILE_DISC_TEXT "/DISCO"
 #endif
@@ -116,8 +122,8 @@ enum {
 #define SAVE_FILE_MSG_Y 0x16
 #define SAVE_BOOK_X 0xE /* access window: the book animation and its text */
 #define SAVE_BOOK_Y 0x12
-#if VERSION_DE
-#define SAVE_ACCESS_TEXT_X 0x40 /* (German: the longer text, further left and higher) */
+#if VERSION_DE || VERSION_FR
+#define SAVE_ACCESS_TEXT_X 0x40 /* (German, French: the longer text, further left and higher) */
 #define SAVE_ACCESS_TEXT_Y 8
 #else
 #define SAVE_ACCESS_TEXT_X 0x4A
