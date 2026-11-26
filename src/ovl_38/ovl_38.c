@@ -31,12 +31,12 @@ void menuStatus_inputMain(void) {
     u8 cur;
     s32 next;
 
-    if (g_padRepeat & BTN_CIRCLE) {
+    if (g_padRepeat & BTN_CANCEL) {
         snd_playSe(SE_CANCEL);
         menuScreen_open(0);
         return;
     }
-    if (g_padRepeat & BTN_CROSS) {
+    if (g_padRepeat & BTN_CONFIRM) {
         menuStatus_openAbilityPage();
         return;
     }
@@ -75,6 +75,10 @@ void menuStatus_drawHeader(void) {
     win_drawBox(&iconBox, STATUS_OTZ_CONTENT, WIN_STYLE_LINE);
 }
 
+INCLUDE_RODATA("asm/us/ovl_38/nonmatchings/ovl_38", s_menuStatusCmdTable);
+
+INCLUDE_RODATA("asm/us/ovl_38/nonmatchings/ovl_38", s_menuStatusCmdNames);
+
 void menuStatus_drawCommands(void) {
     RECT cmdBox;
     StatusTable cmdTable;
@@ -104,7 +108,11 @@ void menuStatus_drawCommands(void) {
         k = ((StatusEntry *)((u8 *)tp + off))->nameOffset;
         s_menuStatus.prim = text_buildBlock(cmdBox.x + STATUS_CMD_TEXT_X, cmdBox.y + y, g_ot + STATUS_OTZ_CMDS, pool.s + k, TEXT_PAL_WHITE, s_menuStatus.prim);
     }
+#if VERSION_JP
+    ui_drawLabel(cmdBox.x + WIN_TITLE_X, cmdBox.y + WIN_TITLE_Y, STATUS_OTZ_CMDS, (s32)"COMMAND", UI_LABEL_NORMAL);
+#else
     ui_drawLabel(cmdBox.x + WIN_TITLE_X, cmdBox.y + WIN_TITLE_Y, STATUS_OTZ_CMDS, g_labelCommand, UI_LABEL_NORMAL);
+#endif
     win_drawBox(&cmdBox, STATUS_OTZ_CMDS, WIN_STYLE_BEVEL);
     win_drawShadow(&cmdBox, STATUS_OTZ_CMDS, WIN_STYLE_BEVEL);
 }
@@ -122,11 +130,19 @@ void menuStatus_drawStats(void) {
     chr = g_gameState->gameData->party[menu->slot];
     y = STATUS_BASE_STAT_Y;
     for (i = 0; i < (s32)ARRAY_COUNT(s_menuStatusBaseStatText); i++) {
+#if VERSION_JP
+        s_menuStatus.prim = text_buildSmall(winRect->x + STATUS_STAT_LABEL_X, winRect->y + (i * STATUS_STAT_ROW_H + y), g_ot + STATUS_OTZ_CONTENT, s_menuStatusBaseStatText[i], TEXT_PAL_WHITE, s_menuStatus.prim);
+#else
         s_menuStatus.prim = text_buildBlock(winRect->x + STATUS_STAT_LABEL_X, winRect->y + (i * STATUS_STAT_ROW_H + y) + STATUS_STAT_LABEL_DY, g_ot + STATUS_OTZ_CONTENT, text_get(s_menuStatusBaseStatText[i]), TEXT_PAL_WHITE, s_menuStatus.prim);
+#endif
     }
     y = STATUS_BATTLE_STAT_Y;
     for (i = 0; i < (s32)ARRAY_COUNT(s_menuStatusBattleStatText); i++) {
+#if VERSION_JP
+        s_menuStatus.prim = text_buildSmall(winRect->x + STATUS_STAT_LABEL_X, winRect->y + (i * STATUS_STAT_ROW_H + y), g_ot + STATUS_OTZ_CONTENT, s_menuStatusBattleStatText[i], TEXT_PAL_WHITE, s_menuStatus.prim);
+#else
         s_menuStatus.prim = text_buildBlock(winRect->x + STATUS_STAT_LABEL_X, winRect->y + (i * STATUS_STAT_ROW_H + y) + STATUS_STAT_LABEL_DY, g_ot + STATUS_OTZ_CONTENT, text_get(s_menuStatusBattleStatText[i]), TEXT_PAL_WHITE, s_menuStatus.prim);
+#endif
     }
     text_formatNumber(chr->speed, numText, 2, TEXT_NUM_ASCII);
     ui_drawSmallDigits(winRect->x + STATUS_BASE_STAT_X, winRect->y + STATUS_BASE_STAT_Y, STATUS_OTZ_CONTENT, numText, TEXT_PAL_WHITE);
@@ -165,6 +181,15 @@ void menuStatus_drawExp(void) {
         bit = chr->classFlags & CHR_CLASS_GUEST;
         show = bit == 0;
     }
+#if VERSION_JP
+    if (show) {
+        st->prim = text_buildSmall(winRect->x + STATUS_EXP_LABEL_X, winRect->y + STATUS_TRANCE_LABEL_Y, &g_ot[STATUS_OTZ_CONTENT], s_menuStatusTranceLabel, TEXT_PAL_WHITE, st->prim);
+        ui_drawGauge(winRect->x + STATUS_TRANCE_GAUGE_X, winRect->y + STATUS_TRANCE_GAUGE_Y, STATUS_OTZ_CONTENT, chr->trance, 0xFF, 1, 1);
+    }
+    text_formatNumber(chr->exp, numText, 7, TEXT_NUM_ASCII);
+    ui_drawSmallDigits(winRect->x + STATUS_EXP_LABEL_X, winRect->y + STATUS_EXP_Y, STATUS_OTZ_CONTENT, s_menuStatusExpLabel, TEXT_PAL_WHITE);
+    ui_drawSmallDigits(winRect->x + STATUS_EXP_X, winRect->y + STATUS_EXP_Y, STATUS_OTZ_CONTENT, numText, TEXT_PAL_WHITE);
+#else
     if (show) {
         st->prim = text_buildBlock(winRect->x + STATUS_EXP_LABEL_X, winRect->y + STATUS_TRANCE_LABEL_Y, &g_ot[STATUS_OTZ_CONTENT], text_get(STATUS_TEXT_TRANCE), TEXT_PAL_WHITE, st->prim);
         ui_drawGauge(winRect->x + STATUS_TRANCE_GAUGE_X, winRect->y + STATUS_TRANCE_GAUGE_Y, STATUS_OTZ_CONTENT, chr->trance, 0xFF, 1, 1);
@@ -173,20 +198,48 @@ void menuStatus_drawExp(void) {
     text_drawBlock(winRect->x + STATUS_EXP_LABEL_X, winRect->y + STATUS_NEXT_LABEL_Y, STATUS_OTZ_CONTENT, text_get(STATUS_TEXT_NEXT), TEXT_PAL_WHITE);
     text_formatNumber(chr->exp, numText, 7, TEXT_NUM_ASCII);
     ui_drawSmallDigits(winRect->x + STATUS_EXP_X, winRect->y + STATUS_EXP_Y, STATUS_OTZ_CONTENT, numText, TEXT_PAL_WHITE);
+#endif
     if (chr->level >= LEVEL_MAX) {
         next = chr->exp;
     } else {
         next = g_levelExp[chr->level];
     }
     text_formatNumber(next - chr->exp, numText, 6, TEXT_NUM_ASCII);
+#if VERSION_JP /* "next LV until" */
+    ui_drawSmallDigits(winRect->x + STATUS_EXP_LABEL_X, winRect->y + STATUS_NEXT_Y, STATUS_OTZ_CONTENT, s_menuStatusNextLabel, TEXT_PAL_WHITE);
+    ui_drawSprite(winRect->x + STATUS_NEXT_LV_X, winRect->y + STATUS_NEXT_Y, STATUS_OTZ_CONTENT, UI_SPRITE_LV, 0);
+    ui_drawSmallDigits(winRect->x + STATUS_NEXT_UNTIL_X, winRect->y + STATUS_NEXT_Y, STATUS_OTZ_CONTENT, s_menuStatusUntilLabel, TEXT_PAL_WHITE);
+#endif
     ui_drawSmallDigits(winRect->x + STATUS_NEXT_X, winRect->y + STATUS_NEXT_Y, STATUS_OTZ_CONTENT, numText, TEXT_PAL_WHITE);
 }
 
-INCLUDE_RODATA("asm/us/ovl_38/nonmatchings/ovl_38", s_menuStatusCmdTable);
-
-INCLUDE_RODATA("asm/us/ovl_38/nonmatchings/ovl_38", s_menuStatusCmdNames);
-
+#if VERSION_JP
+/* JP: the strings of the label tables in .data (s_menuStatusBaseStatText, s_menuStatusBattleStatText,
+ * s_menuStatusEquipLabels, the status ailments of s_menuStatusHelpArgs), halfwidth katakana, '@' a narrow space */
+const u8 s_menuStatusJpStr0[] = "@\xB7\xD8\xAE\xB8";             /* ｷﾘｮｸ (Spirit) */
+const u8 s_menuStatusJpStr1[] = "@\xCF\xD8\xAE\xB8";             /* ﾏﾘｮｸ (Magic) */
+const u8 s_menuStatusJpStr2[] = "@\xC1\xB6\xD7";                 /* ﾁｶﾗ (Strength) */
+const u8 s_menuStatusJpStr3[] = "@\xBD\xCA\xDE\xD4\xBB";         /* ｽﾊﾞﾔｻ (Speed) */
+const u8 s_menuStatusJpStr4[] = "@\xCF\xCE\xB3\xB6\xB2\xCB";     /* ﾏﾎｳｶｲﾋ (Magic Eva) */
+const u8 s_menuStatusJpStr5[] = "@\xCF\xCE\xB3\xCE\xDE\xB3\xB7\xDE\xAE"; /* ﾏﾎｳﾎﾞｳｷﾞｮ (Magic Def) */
+const u8 s_menuStatusJpStr6[] = "@\xB6\xB2\xCB\xD8\xC2";         /* ｶｲﾋﾘﾂ (Evade) */
+const u8 s_menuStatusJpStr7[] = "@\xCE\xDE\xB3\xB7\xDE\xAE\xD8\xAE\xB8"; /* ﾎﾞｳｷﾞｮﾘｮｸ (Defense) */
+const u8 s_menuStatusJpStr8[] = "@\xBA\xB3\xB9\xDE\xB7\xD8\xAE\xB8"; /* ｺｳｹﾞｷﾘｮｸ (Attack) */
+const u8 s_menuStatusJpStr9[] = "\xB1\xB8\xBE\xBB\xD8:";         /* ｱｸｾｻﾘ: (Accessory) */
+const u8 s_menuStatusJpStr10[] = "@\xB6\xD7\xC0\xDE  :";         /* ｶﾗﾀﾞ (Body) */
+const u8 s_menuStatusJpStr11[] = "@\xB3\xC3\xDE   :";            /* ｳﾃﾞ (Wrist) */
+const u8 s_menuStatusJpStr12[] = "@\xB1\xC0\xCF  :";             /* ｱﾀﾏ (Head) */
+const u8 s_menuStatusJpStr13[] = "@\xCC\xDE\xB7   :";            /* ﾌﾞｷ (Weapon) */
+const u8 s_menuStatusJpStr14[] = "\xBF\xDE\xDD\xCB\xDE";          /* ｿﾞﾝﾋﾞ (Zombie) */
+const u8 s_menuStatusJpStr15[] = "@\xD2\xB2\xDC\xB8";            /* ﾒｲﾜｸ (Trouble) */
+const u8 s_menuStatusJpStr16[] = "@\xB8\xD7\xD4\xD0";            /* ｸﾗﾔﾐ (Darkness) */
+const u8 s_menuStatusJpStr17[] = "@\xC1\xDD\xD3\xB8";            /* ﾁﾝﾓｸ (Silence) */
+const u8 s_menuStatusJpStr18[] = "\xB3\xB2\xD9\xBD";             /* ｳｲﾙｽ (Virus) */
+const u8 s_menuStatusJpStr19[] = "@\xD3\xB3\xC4\xDE\xB8";         /* ﾓｳﾄﾞｸ (Venom) */
+const u8 s_menuStatusJpStr20[8] = "@\xBE\xB7\xB6\0\xA1\xEC\x59";    /* ｾｷｶ (Petrify); the original's padding is not 0 */
+#else
 INCLUDE_RODATA("asm/us/ovl_38/nonmatchings/ovl_38", s_menuStatusColon);
+#endif
 
 #if VERSION_PAL
 INCLUDE_RODATA("asm/us/ovl_38/nonmatchings/ovl_38", s_menuStatusPageSuffix);
@@ -198,17 +251,25 @@ void menuStatus_drawEquipment(void) {
     Character *chr;
     s32 i;
     u8 id;
+#if !VERSION_JP
     u8 spriteW[8];
+#endif
 
     st = &s_menuStatus;
     chr = g_gameState->gameData->party[st->slot];
     for (i = 0; i < EQUIP_SLOT_COUNT; i++) {
+#if VERSION_JP /* (JP: the slot's name, no slot sprite) */
+        s_menuStatus.prim = text_buildSmall(winRect->x + STATUS_EQUIP_SLOT_X, winRect->y + STATUS_EQUIP_Y + i * STATUS_EQUIP_ROW_H + 3, &g_ot[STATUS_OTZ_CONTENT], s_menuStatusEquipLabels[i], TEXT_PAL_WHITE, s_menuStatus.prim);
+#define EQUIP_DY 0
+#else
         s_menuStatus.prim = ui_buildSprite(winRect->x + STATUS_EQUIP_SLOT_X, winRect->y + STATUS_EQUIP_Y + i * STATUS_EQUIP_ROW_H + 1, &g_ot[STATUS_OTZ_CONTENT], i + UI_SPRITE_EQUIP_SLOTS, 0, spriteW, s_menuStatus.prim);
         s_menuStatus.prim = text_buildSmall(winRect->x + STATUS_EQUIP_COLON_X, winRect->y + STATUS_EQUIP_Y + i * STATUS_EQUIP_ROW_H + 3, &g_ot[STATUS_OTZ_CONTENT], s_menuStatusColon, TEXT_PAL_WHITE, s_menuStatus.prim);
+#define EQUIP_DY (-1)
+#endif
         id = chr->equip[i];
         if (id != ITEM_NONE) {
-            ui_drawItemIcon(winRect->x + STATUS_EQUIP_ICON_X, winRect->y + STATUS_EQUIP_Y + i * STATUS_EQUIP_ROW_H - 1, STATUS_OTZ_CONTENT, id, 1);
-            s_menuStatus.prim = text_buildBlock(winRect->x + STATUS_EQUIP_NAME_X, winRect->y + STATUS_EQUIP_Y + i * STATUS_EQUIP_ROW_H - 1, &g_ot[STATUS_OTZ_CONTENT], g_itemNames + g_itemTable[id].name, TEXT_PAL_WHITE, s_menuStatus.prim);
+            ui_drawItemIcon(winRect->x + STATUS_EQUIP_ICON_X, winRect->y + STATUS_EQUIP_Y + i * STATUS_EQUIP_ROW_H + EQUIP_DY, STATUS_OTZ_CONTENT, id, 1);
+            s_menuStatus.prim = text_buildBlock(winRect->x + STATUS_EQUIP_NAME_X, winRect->y + STATUS_EQUIP_Y + i * STATUS_EQUIP_ROW_H + EQUIP_DY, &g_ot[STATUS_OTZ_CONTENT], g_itemNames + g_itemTable[id].name, TEXT_PAL_WHITE, s_menuStatus.prim);
         }
     }
 }
@@ -231,9 +292,16 @@ void menuStatus_drawAbilityPages(void) {
                 }
             }
             z = STATUS_OTZ_PAGE0 - i;
+#if VERSION_JP
+            ui_drawLabel(pageRect->x + WIN_TITLE_X, pageRect->y + WIN_TITLE_Y, z, (s32)s_menuStatusAbilityLabel, UI_LABEL_NORMAL);
+#else
             ui_drawLabel(pageRect->x + WIN_TITLE_X, pageRect->y + WIN_TITLE_Y, z, g_winLabelStrings.abilityList, UI_LABEL_NORMAL);
+#endif
             if (s_menuStatus.pageOnTop[i] != 0) {
-#if VERSION_PAL
+#if VERSION_JP /* (JP: one label "NO.n") */
+                s_menuStatusPageLabel[3] = i + '1';
+                ui_drawLabel(pageRect->x + STATUS_PAGE_NO_X, pageRect->y + WIN_TITLE_Y, z, (s32)s_menuStatusPageLabel, UI_LABEL_NORMAL);
+#elif VERSION_PAL
                 /* PAL: one label, "No" + ".n", right-aligned (the translated "No" is longer) */
                 strcpy((char *)s_menuStatusPageLabel, (char *)g_winLabelStrings.labelNo);
                 strcat(s_menuStatusPageLabel, (u8 *)s_menuStatusPageSuffix);
@@ -390,12 +458,12 @@ void menuStatus_updateAnims(void) {
 }
 
 void menuStatus_inputAbilities(void) {
-    if (g_padRepeat & BTN_CIRCLE) {
+    if (g_padRepeat & BTN_CANCEL) {
         snd_playSe(SE_CANCEL);
         menuStatus_closeAbilityPages();
         return;
     }
-    if (g_padRepeat & BTN_CROSS) {
+    if (g_padRepeat & BTN_CONFIRM) {
         snd_playSe(SE_CURSOR);
         menuStatus_openAbilityPage();
     }
