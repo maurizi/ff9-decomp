@@ -95,7 +95,7 @@ void menuAbility_inputTabs(void) {
     u8 slot;
     s32 next;
 
-    if (g_padRepeat & BTN_CIRCLE) {
+    if (g_padRepeat & BTN_CANCEL) {
         snd_playSe(SE_CANCEL);
         menuScreen_open(0);
     } else if (g_padRepeat & BTN_SQUARE) {
@@ -121,7 +121,7 @@ void menuAbility_inputTabs(void) {
             menuAbility_setMember(next, 1);
             snd_playSe(SE_PAGE);
         }
-    } else if (g_padRepeat & BTN_CROSS) {
+    } else if (g_padRepeat & BTN_CONFIRM) {
         if (s_menuAbility.tabEnabled[s_menuAbility.tab] != 0) {
             snd_playSe(SE_CURSOR);
             s_menuAbility.state = ABILITY_STATE_LIST;
@@ -135,7 +135,7 @@ void menuAbility_inputTarget(void) {
     s32 cur;
     s32 next;
 
-    if (g_padRepeat & BTN_CIRCLE) {
+    if (g_padRepeat & BTN_CANCEL) {
         snd_playSe(SE_CANCEL);
         menuAbility_closeTarget();
         return;
@@ -163,7 +163,7 @@ void menuAbility_inputTarget(void) {
             snd_playSe(SE_CURSOR);
             s_menuAbility.target ^= ABILITY_TARGET_ALL;
         }
-    } else if (g_padRepeat & BTN_CROSS) {
+    } else if (g_padRepeat & BTN_CONFIRM) {
         menuAbility_useOnTarget();
     }
 }
@@ -218,7 +218,11 @@ void menuAbility_drawPlayer(void) {
     if (s_menuAbility.tab == ABILITY_TAB_SUPPORT) {
         ui_drawStones(box.x + ABIL_STONES_DX, box.y + ABIL_STONES_DY, ABIL_OTZ_WIN, chr->stones, chr->maxStones);
     }
+#if VERSION_JP
+    ui_drawLabel(rect->x + WIN_TITLE_X, rect->y + WIN_TITLE_Y, ABIL_OTZ_WIN, (s32)"PLAYER", UI_LABEL_NORMAL);
+#else
     ui_drawLabel(rect->x + WIN_TITLE_X, rect->y + WIN_TITLE_Y, ABIL_OTZ_WIN, g_labelPlayer, UI_LABEL_NORMAL);
+#endif
     win_drawBox(rect, ABIL_OTZ_WIN, WIN_STYLE_LINE_RULE);
 }
 
@@ -237,10 +241,17 @@ void menuAbility_drawInfo(void) {
     chr = g_gameState->gameData->party[s_menuAbility.slot];
     list = &s_menuAbility.lists[s_menuAbility.tab];
     idx = (list->top + list->cursor) * 2 + list->col;
+#if VERSION_JP /* (JP: "A P:" and "ｿｳﾋﾞ:" (equip), halfwidth labels) */
+    ui_drawLabel(rect->x + WIN_TITLE_X, rect->y + WIN_TITLE_Y, ABIL_OTZ_WIN, (s32)"INFO", UI_LABEL_NORMAL);
+    win_drawBox(rect, ABIL_OTZ_WIN, WIN_STYLE_BEVEL);
+    ui_drawSmallDigits(rect->x + ABIL_INFO_LABEL_X, rect->y + ABIL_INFO_AP_LABEL_Y, ABIL_OTZ_TEXT, "A P:", TEXT_PAL_WHITE);
+    ui_drawSmallDigits(rect->x + ABIL_INFO_LABEL_X, rect->y + ABIL_INFO_EQUIP_LABEL_Y, ABIL_OTZ_TEXT, "@\xBF\xB3\xCB\xDE:", TEXT_PAL_WHITE);
+#else
     ui_drawLabel(rect->x + WIN_TITLE_X, rect->y + WIN_TITLE_Y, ABIL_OTZ_WIN, g_labelInfo, UI_LABEL_NORMAL);
     win_drawBox(rect, ABIL_OTZ_WIN, WIN_STYLE_BEVEL);
     text_drawBlock(rect->x + ABIL_INFO_TEXT_X, rect->y + ABIL_INFO_AP_Y, ABIL_OTZ_TEXT, text_get(ABILITY_TEXT_AP), TEXT_PAL_WHITE);
     text_drawBlock(rect->x + ABIL_INFO_TEXT_X, rect->y + ABIL_INFO_EQUIP_Y, ABIL_OTZ_TEXT, text_get(ABILITY_TEXT_EQUIP), TEXT_PAL_WHITE);
+#endif
     if (s_menuAbility.state == ABILITY_STATE_TABS || s_menuAbility.state == ABILITY_STATE_SWITCH || s_menuAbility.state == ABILITY_STATE_BUSY || list->count == 0) {
         return;
     }
@@ -288,7 +299,11 @@ void menuAbility_drawCommand(void) {
                 text_drawBlock(rect->x + ABIL_CMD_TEXT_X, rect->y + ABIL_CMD_TEXT_Y, ABIL_OTZ_CMD, s_menuAbilityCmdNames + s_menuAbilityCmds[menu->actions[idx].cmd].name, TEXT_PAL_WHITE);
             }
         }
+#if VERSION_JP
+        ui_drawLabel(rect->x + WIN_TITLE_X, rect->y + WIN_TITLE_Y, ABIL_OTZ_CMD, (s32)"COMMAND", UI_LABEL_NORMAL);
+#else
         ui_drawLabel(rect->x + WIN_TITLE_X, rect->y + WIN_TITLE_Y, ABIL_OTZ_CMD, g_labelCommand, UI_LABEL_NORMAL);
+#endif
         win_drawBox(rect, ABIL_OTZ_CMD, WIN_STYLE_BEVEL);
     }
 }
@@ -303,10 +318,17 @@ void menuAbility_drawList(void) {
     RECT *rect = &s_menuAbility.listRect;
 
     list = &s_menuAbility.lists[s_menuAbility.tab];
+#if VERSION_JP /* (JP: "MP" over both tabs) */
+    ui_drawLabel(rect->x + ABIL_LIST_LABEL_X, rect->y + WIN_TITLE_Y, ABIL_OTZ_TEXT, (s32)"ABILITY", UI_LABEL_NORMAL);
+    ui_drawLabel(rect->x + (ABIL_LIST_LABEL_X + ABIL_COL_W), rect->y + WIN_TITLE_Y, ABIL_OTZ_TEXT, (s32)"ABILITY", UI_LABEL_NORMAL);
+    ui_drawLabel(rect->x + ABIL_COST_LABEL_X, rect->y + WIN_TITLE_Y, ABIL_OTZ_TEXT, (s32)"MP", UI_LABEL_NORMAL);
+    ui_drawLabel(rect->x + (ABIL_COST_LABEL_X + ABIL_COL_W), rect->y + WIN_TITLE_Y, ABIL_OTZ_TEXT, (s32)"MP", UI_LABEL_NORMAL);
+#else
     ui_drawLabel(rect->x + ABIL_LIST_LABEL_X, rect->y + WIN_TITLE_Y, ABIL_OTZ_TEXT, g_winLabelStrings.abilityList, UI_LABEL_NORMAL);
     ui_drawLabel(rect->x + (ABIL_LIST_LABEL_X + ABIL_COL_W), rect->y + WIN_TITLE_Y, ABIL_OTZ_TEXT, g_winLabelStrings.abilityList, UI_LABEL_NORMAL);
     ui_drawLabel(rect->x + ABIL_COST_LABEL_X, rect->y + WIN_TITLE_Y, ABIL_OTZ_TEXT, g_winLabelStrings.abilityCost, UI_LABEL_NORMAL);
     ui_drawLabel(rect->x + (ABIL_COST_LABEL_X + ABIL_COL_W), rect->y + WIN_TITLE_Y, ABIL_OTZ_TEXT, g_winLabelStrings.abilityCost, UI_LABEL_NORMAL);
+#endif
     win_drawListBox(rect, ABIL_OTZ_WIN, 1, list);
     if (list->count != 0) {
         menuList_getView(list, &view);
@@ -332,7 +354,11 @@ void menuAbility_drawTargetWindow(void) {
     s32 i;
 
     if (menu->targetWinOpen != 0) {
+#if VERSION_JP
+        ui_drawLabel(rect->x + ABIL_TARGET_LABEL_X, rect->y + WIN_TITLE_Y, ABIL_OTZ_TARGET, (s32)"TARGET", UI_LABEL_NORMAL);
+#else
         ui_drawLabel(rect->x + ABIL_TARGET_LABEL_X, rect->y + WIN_TITLE_Y, ABIL_OTZ_TARGET, g_labelTarget, UI_LABEL_NORMAL);
+#endif
         win_drawBox(rect, ABIL_OTZ_TARGET, WIN_STYLE_BEVEL);
         for (i = 0; i < PARTY_SIZE; i++) {
             if (g_gameState->gameData->party[i] != NULL) {
@@ -716,12 +742,12 @@ void menuAbility_inputList(void) {
 
     list = &s_menuAbility.lists[s_menuAbility.tab];
     if (list->scroll == 0) {
-        if (g_padRepeat & BTN_CIRCLE) {
+        if (g_padRepeat & BTN_CANCEL) {
             snd_playSe(SE_CANCEL);
             s_menuAbility.state = ABILITY_STATE_TABS;
             return;
         }
-        if (g_padRepeat & BTN_CROSS) {
+        if (g_padRepeat & BTN_CONFIRM) {
             if (s_menuAbility.tab == ABILITY_TAB_ACTION) {
                 menuAbility_selectAction();
             } else {

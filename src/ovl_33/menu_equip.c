@@ -1,5 +1,14 @@
 #include "ovl_33.h"
 
+#if VERSION_JP
+/* JP: the equipment slots' names (s_menuEquipSlotNames in .data points to them), halfwidth katakana */
+const u8 s_menuEquipJpStr0[] = "\xB1\xB8\xBE\xBB\xD8:";      /* ｱｸｾｻﾘ: (accessory) */
+const u8 s_menuEquipJpStr1[] = "@\xB6\xD7\xC0\xDE  :";      /* ｶﾗﾀﾞ (body) */
+const u8 s_menuEquipJpStr2[] = "@\xB3\xC3\xDE   :";         /* ｳﾃﾞ (wrist) */
+const u8 s_menuEquipJpStr3[] = "@\xB1\xC0\xCF  :";          /* ｱﾀﾏ (head) */
+const u8 s_menuEquipJpStr4[] = "@\xCC\xDE\xB7   :";         /* ﾌﾞｷ (weapon) */
+#endif
+
 void menuEquip_init(void) {
     s32 i;
     u8 lv;
@@ -37,7 +46,7 @@ void menuEquip_inputTabs(void) {
     u8 slot;
     s32 next;
 
-    if (g_padRepeat & BTN_CIRCLE) {
+    if (g_padRepeat & BTN_CANCEL) {
         snd_playSe(SE_CANCEL);
         menuScreen_open(0);
     } else if (g_padRepeat & BTN_SQUARE) {
@@ -63,7 +72,7 @@ void menuEquip_inputTabs(void) {
             menuEquip_setMember(next, 1);
             snd_playSe(SE_PAGE);
         }
-    } else if (g_padRepeat & BTN_CROSS) {
+    } else if (g_padRepeat & BTN_CONFIRM) {
         if (s_menuEquip.tab == EQUIP_TAB_OPTIMIZE) {
             menuEquip_optimize();
         } else {
@@ -77,7 +86,7 @@ void menuEquip_inputSlot(void) {
     u8 slot;
     s32 next;
 
-    if (g_padRepeat & BTN_CIRCLE) {
+    if (g_padRepeat & BTN_CANCEL) {
         snd_playSe(SE_CANCEL);
         s_menuEquip.state = EQUIP_STATE_TABS;
     } else if (g_padRepeat & PAD_UP) {
@@ -100,7 +109,7 @@ void menuEquip_inputSlot(void) {
             snd_playSe(SE_PAGE);
             menuEquip_setMember(next, 1);
         }
-    } else if (g_padRepeat & BTN_CROSS) {
+    } else if (g_padRepeat & BTN_CONFIRM) {
         if (s_menuEquip.tab == EQUIP_TAB_EQUIP) {
             snd_playSe(SE_CURSOR);
             menuEquip_buildItemList();
@@ -121,7 +130,11 @@ void menuEquip_drawInfo(void) {
     rect = &s_menuEquip.infoRect;
     chr = g_gameState->gameData->party[s_menuEquip.slot];
     ui_drawEtchedLine(rect->x + 3, rect->y + EQUIP_INFO_DIV_Y, EQUIP_OTZ_WIN, rect->w - 6);
+#if VERSION_JP
+    ui_drawLabel(rect->x + WIN_TITLE_X, rect->y + WIN_TITLE_Y, EQUIP_OTZ_WIN, (s32)"INFO", UI_LABEL_NORMAL);
+#else
     ui_drawLabel(rect->x + WIN_TITLE_X, rect->y + WIN_TITLE_Y, EQUIP_OTZ_WIN, g_labelInfo, UI_LABEL_NORMAL);
+#endif
     win_drawBox(rect, EQUIP_OTZ_WIN, WIN_STYLE_LINE_RULE);
     ui_drawMemberHeader(rect->x + EQUIP_HEADER_X, rect->y + EQUIP_HEADER_Y, EQUIP_OTZ_TEXT, (MemberSwitch *)&s_menuEquip.header);
     cur.stats[0] = chr->speed;
@@ -157,6 +170,9 @@ void menuEquip_drawInfo(void) {
     menuEquip_drawStatCompare(&cur, NULL);
 }
 
+#if VERSION_JP && !defined(NON_MATCHING) /* (JP: the item's table entry addressed after the icon's argument is stored; the C below has the same effect) */
+INCLUDE_ASM("asm/us/ovl_33/nonmatchings/menu_equip", menuEquip_drawEquipment);
+#else
 void menuEquip_drawEquipment(void) {
     Character *chr;
     RECT *rect;
@@ -173,13 +189,23 @@ void menuEquip_drawEquipment(void) {
     if (s_menuEquip.state == EQUIP_STATE_LIST) {
         return;
     }
-#if VERSION_PAL /* (PAL: the title one layer nearer) */
+#if VERSION_JP
+    ui_drawLabel(rect->x + WIN_TITLE_X, rect->y + WIN_TITLE_Y, EQUIP_OTZ_WIN, (s32)"EQUIPMENT", UI_LABEL_NORMAL);
+#elif VERSION_PAL /* (PAL: the title one layer nearer) */
     ui_drawLabel(rect->x + WIN_TITLE_X, rect->y + WIN_TITLE_Y, EQUIP_OTZ_WIN - 1, g_labelEquipment, UI_LABEL_NORMAL);
 #else
     ui_drawLabel(rect->x + WIN_TITLE_X, rect->y + WIN_TITLE_Y, EQUIP_OTZ_WIN, g_labelEquipment, UI_LABEL_NORMAL);
 #endif
     win_drawBox(rect, EQUIP_OTZ_WIN, WIN_STYLE_BEVEL);
     win_drawShadow(rect, EQUIP_OTZ_WIN, WIN_STYLE_BEVEL);
+#if VERSION_JP /* (JP: the slot's name, no slot sprite) */
+    for (i = 0, grey = 2, y8 = EQUIP_SLOT_ITEM_Y, y12 = EQUIP_SLOT_COLON_Y; i < EQUIP_SLOT_COUNT; i++, y12 += EQUIP_SLOT_ROW_H) {
+        sel = 0;
+        if (s_menuEquip.tab == grey) {
+            sel = (i == 0);
+        }
+        ui_drawSmallDigits(rect->x + EQUIP_SLOT_ICON_X, rect->y + y12, EQUIP_OTZ_TEXT, s_menuEquipSlotNames[i], sel ? grey : TEXT_PAL_WHITE);
+#else
     for (i = 0, grey = 2, y8 = EQUIP_SLOT_ITEM_Y, y12 = EQUIP_SLOT_COLON_Y, y10 = EQUIP_SLOT_ICON_Y; i < EQUIP_SLOT_COUNT; i++) {
         sel = 0;
         if (s_menuEquip.tab == grey) {
@@ -187,6 +213,15 @@ void menuEquip_drawEquipment(void) {
         }
         ui_drawSprite(rect->x + EQUIP_SLOT_ICON_X, rect->y + y10, EQUIP_OTZ_TEXT, i + UI_SPRITE_EQUIP_SLOTS, sel);
         ui_drawSmallDigits(rect->x + EQUIP_SLOT_COLON_X, rect->y + y12, EQUIP_OTZ_TEXT, s_menuEquipColon, sel ? grey : TEXT_PAL_WHITE);
+#endif
+#if VERSION_JP
+        if (chr->equip[i] != ITEM_NONE) {
+            it = &g_itemTable[chr->equip[i]];
+            ui_drawItemIcon(rect->x + EQUIP_SLOT_ITEM_X, rect->y + y8, EQUIP_OTZ_TEXT, chr->equip[i], !sel);
+            text_drawBlock(rect->x + EQUIP_SLOT_NAME_X, rect->y + y8, EQUIP_OTZ_TEXT, g_itemNames + it->name, sel ? grey : TEXT_PAL_WHITE);
+        }
+        y8 += EQUIP_SLOT_ROW_H;
+#else
         if (chr->equip[i] != ITEM_NONE) {
             it = &g_itemTable[chr->equip[i]];
             ui_drawItemIcon(rect->x + EQUIP_SLOT_ITEM_X, rect->y + y8, EQUIP_OTZ_TEXT, chr->equip[i], !sel);
@@ -195,8 +230,10 @@ void menuEquip_drawEquipment(void) {
         y8 += EQUIP_SLOT_ROW_H;
         y12 += EQUIP_SLOT_ROW_H;
         y10 += EQUIP_SLOT_ROW_H;
+#endif
     }
 }
+#endif
 
 void menuEquip_drawAbilities(void) {
     RECT *rect;
@@ -216,14 +253,22 @@ void menuEquip_drawAbilities(void) {
 
     rect = &s_menuEquip.abilityRect;
     chr = g_gameState->gameData->party[s_menuEquip.slot];
+#if VERSION_JP
+    ui_drawLabel(rect->x + WIN_TITLE_X, rect->y + WIN_TITLE_Y, EQUIP_OTZ_LIST_TEXT, (s32)"ABILITY", UI_LABEL_NORMAL);
+#else
     ui_drawLabel(rect->x + WIN_TITLE_X, rect->y + WIN_TITLE_Y, EQUIP_OTZ_LIST_TEXT, g_labelAbility, UI_LABEL_NORMAL);
+#endif
     ui_drawEtchedLine(rect->x + 3, rect->y + EQUIP_ABIL_DIV_Y, EQUIP_OTZ_WIN, rect->w - 6);
     win_drawBox(rect, EQUIP_OTZ_WIN, WIN_STYLE_LINE_RULE);
     if (s_menuEquip.state < EQUIP_STATE_SLOT) {
         return;
     }
+#if VERSION_JP
+    ui_drawSmallDigits(rect->x + EQUIP_SLOT_ICON_X, rect->y + (EQUIP_SLOT_COLON_Y - 1), EQUIP_OTZ_TEXT, s_menuEquipSlotNames[s_menuEquip.equipSlot], TEXT_PAL_WHITE);
+#else
     ui_drawSprite(rect->x + EQUIP_SLOT_ICON_X, rect->y + (EQUIP_SLOT_ICON_Y - 1), EQUIP_OTZ_TEXT, s_menuEquip.equipSlot + UI_SPRITE_EQUIP_SLOTS, 0);
     ui_drawSmallDigits(rect->x + EQUIP_SLOT_COLON_X, rect->y + (EQUIP_SLOT_COLON_Y - 1), EQUIP_OTZ_TEXT, s_menuEquipColon, TEXT_PAL_WHITE);
+#endif
     if (s_menuEquip.state == EQUIP_STATE_SLOT) {
         id = chr->equip[s_menuEquip.equipSlot];
     } else {
@@ -283,6 +328,15 @@ void menuEquip_drawAbilities(void) {
     }
 }
 
+#if VERSION_JP
+/* JP: the item list's titles per slot (s_menuEquipSlotLabel points to them) */
+const u8 s_menuEquipJpStr5[] = "ACCESSORY";
+const u8 s_menuEquipJpStr6[] = "ARMOR";
+const u8 s_menuEquipJpStr7[] = "WRIST";
+const u8 s_menuEquipJpStr8[] = "HEAD";
+const u8 s_menuEquipJpStr9[] = "WEAPON";
+#endif
+
 void menuEquip_drawList(void) {
     RECT sub;
     MenuView view;
@@ -295,9 +349,14 @@ void menuEquip_drawList(void) {
     s32 i;
 
     if (menu->listOpen != 0) {
+#if VERSION_JP /* (JP: the slot's label from s_menuEquipSlotLabel itself, "NUM" at a fixed place) */
+        ui_drawLabel(wd->rect.x + WIN_TITLE_X, rect->y + WIN_TITLE_Y, EQUIP_OTZ_LIST, (s32)s_menuEquipSlotLabel[menu->equipSlot], UI_LABEL_NORMAL);
+        ui_drawLabel(wd->rect.x + EQUIP_COUNT_LABEL_X, rect->y + WIN_TITLE_Y, EQUIP_OTZ_LIST, (s32)"NUM", UI_LABEL_NORMAL);
+#else
         w = ui_measureLabel((u8 *)g_winLabelStrings.itemCount);
         ui_drawLabel(wd->rect.x + WIN_TITLE_X, rect->y + WIN_TITLE_Y, EQUIP_OTZ_LIST, g_winLabelStrings.labels[s_menuEquipSlotLabel[menu->equipSlot]], UI_LABEL_NORMAL);
         ui_drawLabel(wd->rect.x - (w - k), rect->y + WIN_TITLE_Y, EQUIP_OTZ_LIST, g_winLabelStrings.itemCount, UI_LABEL_NORMAL);
+#endif
         win_drawListBox(rect, EQUIP_OTZ_LIST, 1, list);
         menuList_getView(list, &view);
         win_setClip(NULL, EQUIP_OTZ_LIST_TEXT, WIN_STYLE_LINE_RULE);
@@ -315,6 +374,19 @@ void menuEquip_drawList(void) {
     }
 }
 
+#if VERSION_JP
+/* JP: the stat names (s_menuEquipBaseStatText / s_menuEquipBattleStatText point to them) */
+const u8 s_menuEquipJpStr10[] = "@\xB7\xD8\xAE\xB8";                      /* ｷﾘｮｸ (spirit) */
+const u8 s_menuEquipJpStr11[] = "@\xCF\xD8\xAE\xB8";                      /* ﾏﾘｮｸ (magic) */
+const u8 s_menuEquipJpStr12[] = "@\xC1\xB6\xD7";                          /* ﾁｶﾗ (strength) */
+const u8 s_menuEquipJpStr13[] = "@\xBD\xCA\xDE\xD4\xBB";                  /* ｽﾊﾞﾔｻ (speed) */
+const u8 s_menuEquipJpStr14[] = "@\xCF\xCE\xB3\xB6\xB2\xCB";              /* ﾏﾎｳｶｲﾋ (magic evade) */
+const u8 s_menuEquipJpStr15[] = "@\xCF\xCE\xB3\xCE\xDE\xB3\xB7\xDE\xAE";  /* ﾏﾎｳﾎﾞｳｷﾞｮ (magic defense) */
+const u8 s_menuEquipJpStr16[] = "@\xCC\xDE\xC2\xD8\xB6\xB2\xCB";          /* ﾌﾞﾂﾘｶｲﾋ (evade) */
+const u8 s_menuEquipJpStr17[] = "@\xCC\xDE\xC2\xD8\xCE\xDE\xB3\xB7\xDE\xAE"; /* ﾌﾞﾂﾘﾎﾞｳｷﾞｮ (defense) */
+const u8 s_menuEquipJpStr18[] = "@\xCC\xDE\xC2\xD8\xBA\xB3\xB9\xDE\xB7";  /* ﾌﾞﾂﾘｺｳｹﾞｷ (attack) */
+#endif
+
 void menuEquip_drawStatCompare(EquipStatsOut *cur, EquipStatsOut *new) {
     u8 numText[16];
     RECT *rect;
@@ -327,8 +399,13 @@ void menuEquip_drawStatCompare(EquipStatsOut *cur, EquipStatsOut *new) {
     rect = &s_menuEquip.infoRect;
     blink = ((u32)g_menuFrame >> 4) & 1;
     for (i = 0, y = rect->y + EQUIP_BASE_STAT_Y; i < (s32)ARRAY_COUNT(cur->stats); y += EQUIP_STAT_ROW_H, i++) {
+#if VERSION_JP /* (JP: the stat names are strings) */
+        text_formatNumber(cur->stats[i], numText, 2, TEXT_NUM_ASCII);
+        ui_drawSmallDigits(rect->x + EQUIP_STAT_LABEL_X, y, EQUIP_OTZ_TEXT, s_menuEquipBaseStatText[i], TEXT_PAL_WHITE);
+#else
         menuEquip_drawStatLabel(rect->x + EQUIP_STAT_LABEL_X, y, EQUIP_OTZ_TEXT, s_menuEquipBaseStatText[i], TEXT_PAL_WHITE);
         text_formatNumber(cur->stats[i], numText, 2, TEXT_NUM_ASCII);
+#endif
         ui_drawSmallDigits(rect->x + EQUIP_BASE_STAT_X, y, EQUIP_OTZ_TEXT, numText, TEXT_PAL_WHITE);
         if (new != NULL) {
             diff = cur->stats[i] != new->stats[i];
@@ -347,8 +424,13 @@ void menuEquip_drawStatCompare(EquipStatsOut *cur, EquipStatsOut *new) {
         }
     }
     for (i = 0, y = rect->y + EQUIP_BATTLE_STAT_Y; i < (s32)ARRAY_COUNT(cur->defs); y += EQUIP_STAT_ROW_H, i++) {
+#if VERSION_JP /* (JP: the stat names are strings) */
+        text_formatNumber(cur->defs[i], numText, 3, TEXT_NUM_ASCII);
+        ui_drawSmallDigits(rect->x + EQUIP_STAT_LABEL_X, y, EQUIP_OTZ_TEXT, s_menuEquipBattleStatText[i], TEXT_PAL_WHITE);
+#else
         menuEquip_drawStatLabel(rect->x + EQUIP_STAT_LABEL_X, y, EQUIP_OTZ_TEXT, s_menuEquipBattleStatText[i], TEXT_PAL_WHITE);
         text_formatNumber(cur->defs[i], numText, 3, TEXT_NUM_ASCII);
+#endif
         ui_drawSmallDigits(rect->x + EQUIP_BATTLE_STAT_X, y, EQUIP_OTZ_TEXT, numText, TEXT_PAL_WHITE);
         if (new != NULL) {
             diff = cur->defs[i] != new->defs[i];
@@ -607,12 +689,12 @@ void menuEquip_updateAnims(void) {
 
 void menuEquip_inputList(void) {
     if (s_menuEquip.list.scroll == 0) {
-        if (g_padRepeat & BTN_CIRCLE) {
+        if (g_padRepeat & BTN_CANCEL) {
             snd_playSe(SE_CANCEL);
             menuEquip_closeList();
             return;
         }
-        if (g_padRepeat & BTN_CROSS) {
+        if (g_padRepeat & BTN_CONFIRM) {
             menuEquip_equipSelected();
             return;
         }
@@ -759,10 +841,12 @@ void menuEquip_applyEquip(Character *chr) {
     chr->info.b.kind = chr_calcAppearance(chr->info.b.id, (chr->classFlags >> 4) & 1, chr->equip);
 }
 
+#if !VERSION_JP /* (JP: the stat names are strings, drawn with ui_drawSmallDigits) */
 void menuEquip_drawStatLabel(s32 x, s32 y, s32 z, u8 id, s32 color) {
     text_drawBlock(x, y - 4, z, text_get(id), color);
 }
 
 INCLUDE_RODATA("asm/us/ovl_33/nonmatchings/menu_equip", s_menuEquipColon);
+#endif
 
 INCLUDE_RODATA("asm/us/ovl_33/nonmatchings/menu_equip", g_equipMenuText);

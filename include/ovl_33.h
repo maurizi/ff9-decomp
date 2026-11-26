@@ -246,6 +246,19 @@ enum {
 #define EQUIP_OTZ_CURSOR 0x1B /* tab cursor */
 #define EQUIP_OTZ_TEXT 0x1D /* window contents */
 #define EQUIP_OTZ_WIN 0x1E /* tab, INFO, EQUIPMENT and ABILITY windows */
+/* Japanese layout over the defaults above (halfwidth labels where US has text-bank words and slot sprites) */
+#if VERSION_JP
+#define ABIL_INFO_LABEL_X 0xA /* "A P:" / "ｿｳﾋﾞ:" */
+#define ABIL_INFO_AP_LABEL_Y 0xC
+#define ABIL_INFO_EQUIP_LABEL_Y 0x1A
+#undef ABIL_INFO_GAUGE_X
+#define ABIL_INFO_GAUGE_X 0x2B
+#undef EQUIP_SLOT_ITEM_X
+#define EQUIP_SLOT_ITEM_X 0x35
+#undef EQUIP_SLOT_NAME_X
+#define EQUIP_SLOT_NAME_X 0x45
+#define EQUIP_COUNT_LABEL_X 0x86 /* "NUM" */
+#endif
 /* the first halfword of EquipMenu, {tab, state}, read as one by menuEquip_drawInfo */
 #define EQUIP_TAB_STATE(tab, state) ((state) << 8 | (tab))
 
@@ -352,7 +365,11 @@ extern TweenDef s_menuAbilityTargetOpenR;
 extern TweenDef s_menuAbilityTargetOpenL;
 extern s16 s_menuEquipTabCursorX[3][2]; /* cursor x per column */
 extern u8 g_equipMenuText[];
+#if VERSION_JP /* (JP: the strings) */
+extern u8 *s_menuEquipSlotLabel[];
+#else
 extern s32 s_menuEquipSlotLabel[]; /* text index per party slot */
+#endif
 void menuAbility_useOnTarget(void);
 void menuAbility_closeTarget(void);
 s32 menuAbility_getActionState(s32, Character *);
@@ -422,8 +439,15 @@ static inline u8 *menuAbility_updateHelp_suphelp(s32 i) {
 
 void menuEquip_drawStatLabel(s32 x, s32 y, s32 z, u8 id, s32 color);
 extern u8 s_menuEquipArrow[]; /* arrow */
+#if VERSION_JP /* (JP: the strings) */
+extern u8 *s_menuEquipBaseStatText[4];
+extern u8 *s_menuEquipBattleStatText[5];
+extern u8 *D_801F667C_jp[]; /* the equipment slots' names ("@ﾌﾞｷ   :" ...), where US draws the slot sprite and a colon */
+#define s_menuEquipSlotNames D_801F667C_jp
+#else
 extern u8 s_menuEquipBaseStatText[4]; /* stat names */
 extern u8 s_menuEquipBattleStatText[5]; /* attack/defence names */
+#endif
 void menuEquip_drawStatCompare(EquipStatsOut *cur, EquipStatsOut *new);
 
 extern Unk801F34EC s_menuEquipActionTable[]; /* action abilities (ability menu), same layout as s_menuAbilityActionTable */
