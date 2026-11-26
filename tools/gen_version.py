@@ -660,6 +660,8 @@ def main():
                 continue
             done.add(m.group(1))
             name, ua = m.group(1), int(m.group(2), 16)
+            if forced_syms(ver, b).get(name, 0) is None:
+                continue  # (config/<ver>_objects: `sym NAME none`, VER has no such thing)
             if not 0x80010000 <= ua < 0x80200000:
                 continue  # (kernel, hardware: unchanged, splat writes them again)
             owner = b if b != 'main' and ua >= vram_in(b, src) else 'main'
