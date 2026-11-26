@@ -119,9 +119,6 @@ void text_draw(s32 x, s32 y, s32 otz, u8 *str, s32 pal) {
     g_primPtr = (u8 *)sprt + 8;
 }
 
-#if VERSION_JP && !defined(NON_MATCHING) /* (other registers in the glyph branches; the C below has the same effect) */
-INCLUDE_ASM("asm/us/main/nonmatchings/text", text_buildBlock);
-#else
 u8 *text_buildBlock(s32 x, s32 y, u32 *ot, u8 *str, s32 mode, u8 *pkt) {
     s32 w;
     s32 x0;
@@ -132,6 +129,7 @@ u8 *text_buildBlock(s32 x, s32 y, u32 *ot, u8 *str, s32 mode, u8 *pkt) {
     Font *font;
     s32 ch;
     s32 k;
+    s32 code;
 #if VERSION_JP
     Font *kfont;
     GameData *gd;
@@ -247,15 +245,17 @@ u8 *text_buildBlock(s32 x, s32 y, u32 *ot, u8 *str, s32 mode, u8 *pkt) {
         } else {
 #if VERSION_JP
             if (kfont != NULL && ch >= kth) {
-                ch = (ch << 8) + str[1] - kfont->codeBase;
+                code = (ch << 8) + str[1];
                 str++;
+                ch = code - kfont->codeBase;
                 pkt = text_buildGlyph(x, y, ot, *(kfont->glyphs + ch), g_textColor, &w, (SprtWords *)pkt);
                 x += w;
             } else
 #endif
             if (ch >= th) {
-                ch = (ch << 8) + str[1] - font->extCode + font->extBase;
+                code = (ch << 8) + str[1];
                 str++;
+                ch = code - font->extCode + font->extBase;
                 pkt = text_buildGlyph(x, y, ot, *(font->glyphs + ch), g_textColor, &w, (SprtWords *)pkt);
                 x += w;
             } else {
@@ -271,7 +271,6 @@ u8 *text_buildBlock(s32 x, s32 y, u32 *ot, u8 *str, s32 mode, u8 *pkt) {
     pkt += sizeof(DrTpageWords);
     return pkt;
 }
-#endif
 
 u8 *text_buildPlain(s32 x, s32 y, u32 *ot, Character *ch, s32 *w, u8 *pkt) {
     s32 adv;
