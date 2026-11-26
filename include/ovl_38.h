@@ -69,6 +69,11 @@ enum {
 #define STATUS_PAGE_ROW_H 15
 #define STATUS_PAGE_NO_X 0x90 /* "No." page number label, relative to the page window */
 #define STATUS_PAGE_NUM_X 0x9A
+#if VERSION_ES
+#define STATUS_PAGE_LABEL_RIGHT 0xA6 /* PAL: right end of the page label, relative to the page window */
+char *strcpy(char *, const char *);
+extern const u8 s_menuStatusPageSuffix[]; /* ".0": the page label's number, after g_winLabelStrings.labelNo */
+#endif
 #define STATUS_ABIL_NAME_DX 0x10 /* ability row: name after the icon */
 #define STATUS_ABIL_GAUGE_DX 0x70 /* ability row: AP gauge */
 #define STATUS_ABIL_GAUGE_DY 3
@@ -163,7 +168,11 @@ typedef struct {
     StatusEntry v[48];
 } StatusTable;
 typedef struct {
+#if VERSION_ES
+    u8 s[0x156]; /* (PAL: the translated names are longer) */
+#else
     u8 s[0x11E];
+#endif
 } StatusPool; /* battle command names */
 extern StatusTable s_menuStatusCmdTable;
 extern StatusPool s_menuStatusCmdNames;

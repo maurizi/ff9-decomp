@@ -1404,8 +1404,13 @@ void rewards_drawItems(Window *w) {
     if (rw->card != ITEM_NONE) {
         k = off - 0x66;
         ui_drawSpriteDef(win->x + 8, win->y - k, w->otz, &s_rewardsCardIcon, 0);
+#if VERSION_ES /* (PAL: "Carta" before the name) */
+        text_copy(s_rewardsTextBuf, text_get(REWARDS_TEXT_CARD));
+        text_append(s_rewardsTextBuf, (u8 *)card_getName(rw->card));
+#else
         text_copy(s_rewardsTextBuf, (u8 *)card_getName(rw->card));
         text_append(s_rewardsTextBuf, text_get(REWARDS_TEXT_CARD));
+#endif
         text_drawBlock(win->x + REWARDS_ITEM_NAME_X, win->y - k, w->otz, s_rewardsTextBuf, TEXT_PAL_WHITE);
     }
     ui_drawEtchedLine(win->x + 2, win->y - (k3 = off - 0x61), w->otz, win->w - 5);

@@ -41,6 +41,7 @@ s_menuStatusCmdNames = 0x801EE144; // force_not_migration:True [code] battle com
 s_menuStatusHelpArgs = 0x801F12B8; // [code] string and value arguments of help text 0 (func_8002BE44 / func_8002BE74), set by menuStatus_updateHelp
 s_menuStatusHelpArg7 = 0x801F12F0; // [code] string argument 7 of help text 0
 menuStatus_pollFade = 0x801EF9B8; // type:func [code] calls fade_isBusy and drops the result, last call of menuStatus_draw
+s_menuStatusPageSuffix = 0x801EE2A0; // force_not_migration:True [string] ".0", menuStatus_drawAbilityPages
 // address-named US symbols at their es address (tools/gen_version.py)
 D_801EDF00 = 0x801EDF00;
 D_801F1124 = 0x801F1210;

@@ -114,7 +114,11 @@ void timer_enable(u8);
 #define REWARDS_ITEM_COUNT_X 0x88
 /* "LEVEL UP" image: REWARDS_LEVELUP_W x _H, 8-bit at tpage (0x3C0, 0x100), CLUT row 0x1FF; the glow drawn
  * additively over it is the same size, REWARDS_LEVELUP_GLOW_V lower in the page */
+#if VERSION_ES
+#define REWARDS_LEVELUP_W 0x60 /* (PAL: the wider translated picture) */
+#else
 #define REWARDS_LEVELUP_W 0x4C
+#endif
 #define REWARDS_LEVELUP_H 0x14
 #define REWARDS_LEVELUP_V 0xB0
 #define REWARDS_LEVELUP_GLOW_V 0xC4
