@@ -110,6 +110,10 @@ void wm_setupWorldData(void) {
         break;
     }
     if (g_worldTitleId != -1) {
+#if VERSION_JP /* (JP: only the two 128x64 halves side by side) */
+        wm_loadTim((u32 *)files[2], g_worldTitleId * 2 + 5, 0x300, 0x40, 0x280, 0xF4, 0);
+        wm_loadTim((u32 *)files[2], g_worldTitleId * 2 + 6, 0x320, 0x40, 0x290, 0xF4, 0);
+#else
         if (g_worldTitleWide == 0) {
             wm_loadTim((u32 *)files[2], g_worldTitleId * 2 + 5, 0x300, 0x40, 0x280, 0xF4, 0);
             wm_loadTim((u32 *)files[2], g_worldTitleId * 2 + 6, 0x320, 0x40, 0x290, 0xF4, 0);
@@ -117,6 +121,7 @@ void wm_setupWorldData(void) {
             wm_loadTim((u32 *)files[2], g_worldTitleId * 2 + 5, 0x300, 0x40, 0x280, 0xF4, 0);
             wm_loadTim((u32 *)files[2], g_worldTitleId * 2 + 6, 0x300, 0x60, 0x290, 0xF4, 0);
         }
+#endif
     }
     for (i = WM_PACK_MODELS_FIRST; i < WM_PACK_MODELS_END; i++) {
         wm_relocatePack(w_framePackGetPtr(g_worldDataPack, i));
@@ -1651,7 +1656,7 @@ void wm_naviUpdate(void) {
             }
         }
     }
-    if ((wm_getPadHeld() & BTN_CIRCLE) && g_worldNaviCursorDraw != 0) {
+    if ((wm_getPadHeld() & BTN_CANCEL) && g_worldNaviCursorDraw != 0) {
         g_worldNaviVisible = 0;
     } else {
         g_worldNaviVisible = 1;
@@ -1991,13 +1996,21 @@ void wm_drawTitle(void) {
         g_worldTitleId = -1;
     }
     g_worldTitlePrim = (POLY_FT4 *)g_worldPrimPtr;
+#if VERSION_JP /* (JP: drawn every frame, at fade 0 too) */
+    {
+#else
     if (g_worldTitleFade != 0 && g_worldTitlePhase != 0) {
+#endif
         setRGB0(g_worldTitlePrim, g_worldTitleFade, g_worldTitleFade, g_worldTitleFade);
         if (g_worldTitleWide == 0) {
             setXY4(g_worldTitlePrim, 0x60, 0x32, 0xDF, 0x32, 0x60, 0x71, 0xDF, 0x71);
             setUV4(g_worldTitlePrim, 0, 0x40, 0x7F, 0x40, 0, 0x7F, 0x7F, 0x7F);
         } else {
+#if VERSION_JP
+            setXY4(g_worldTitlePrim, 0x60, 0x32, 0x15F, 0x32, 0x60, 0x51, 0x15F, 0x51);
+#else
             setXY4(g_worldTitlePrim, 0x20, 0x32, 0x11F, 0x32, 0x20, 0x51, 0x11F, 0x51);
+#endif
             setUV4(g_worldTitlePrim, 0, 0x40, 0xFF, 0x40, 0, 0x5F, 0xFF, 0x5F);
         }
         g_worldTitlePrim->tpage = getTPage(0, 1, 768, 0);
@@ -2011,7 +2024,11 @@ void wm_drawTitle(void) {
             setXY4(g_worldTitlePrim, 0x60, 0x32, 0xDF, 0x32, 0x60, 0x71, 0xDF, 0x71);
             setUV4(g_worldTitlePrim, 0x80, 0x40, 0xFF, 0x40, 0x80, 0x7F, 0xFF, 0x7F);
         } else {
+#if VERSION_JP
+            setXY4(g_worldTitlePrim, 0x60, 0x32, 0x15F, 0x32, 0x60, 0x51, 0x15F, 0x51);
+#else
             setXY4(g_worldTitlePrim, 0x20, 0x32, 0x11F, 0x32, 0x20, 0x51, 0x11F, 0x51);
+#endif
             setUV4(g_worldTitlePrim, 0, 0x60, 0xFF, 0x60, 0, 0x7F, 0xFF, 0x7F);
         }
         g_worldTitlePrim->tpage = getTPage(0, 2, 768, 0);

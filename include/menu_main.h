@@ -44,6 +44,10 @@ extern u8 s_menuMainGilSuffix[];
 extern RECT *s_menuMainLocationRect;
 extern u8 *s_menuMainEquipLabels[5];
 extern u8 s_menuMainText[]; /* text */
+#if VERSION_JP
+extern const char s_menuMainTimeGilLabel[]; /* (JP: in wm_effect.c's rodata, before the equip labels) */
+extern const char s_menuMainLocationLabel[];
+#endif
 extern RECT s_menuMainPanelRects[6];
 extern TweenDef s_menuMainSlideIn[4];
 extern u8 s_menuMainExpText[16];

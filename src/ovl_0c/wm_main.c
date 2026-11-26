@@ -14,7 +14,7 @@ void wm_main(s32 worldId) {
     do {
         wm_clearOT();
         pad_update();
-        if ((g_padPortPressed & BTN_START) && (g_padPortHeld[0] & (PAD_START | PAD_UP | PAD_RIGHT | PAD_DOWN | PAD_LEFT)) && !(g_padPortHeld[0] & (PAD_SELECT | BTN_CROSS | BTN_SQUARE | BTN_L1 | BTN_R1 | BTN_L2 | BTN_R2))) {
+        if ((g_padPortPressed & BTN_START) && (g_padPortHeld[0] & (PAD_START | PAD_UP | PAD_RIGHT | PAD_DOWN | PAD_LEFT)) && !(g_padPortHeld[0] & (PAD_SELECT | BTN_CONFIRM | BTN_SQUARE | BTN_L1 | BTN_R1 | BTN_L2 | BTN_R2))) {
             wm_togglePause();
         }
         if (!(g_gameState->gameData->flags & GD_PAUSED)) {
@@ -335,7 +335,7 @@ void wm_setupMapObj(void) {
     WorldMap *wm = g_gameState->gameData->ctx.world;
 
     wm->obj = &wm->objData;
-    wm->obj->loadBase = g_loadAreaEnd + 0x5EB00;
+    wm->obj->loadBase = g_loadAreaEnd + (0x5EB00 - LOAD_AREA_JP_DELTA);
     g_modeHeap = (s32)(wm + 1);
 }
 
@@ -375,7 +375,16 @@ s32 wm_findAreaData(obj, areaId)
     WorldMapObj *obj;
     u16 areaId;
 {
+#if VERSION_JP /* (JP: the area's kanji font and its glyph texture, from the area bundle's dependencies) */
+    s32 key = areaId | DB_AREA;
+
+    obj->areaData = db_lookupRegistered(DB_GET_ADDR, key, 0);
+    g_gameState->gameData->kanjiFont = db_lookupRegistered(DB_GET_ADDR, (s32)db_lookupRegistered(DB_GET_KEY_AT_IN, key, DB_FONT), 0);
+    file_loadTim((s32)db_lookupRegistered(DB_GET_ADDR, (s32)db_lookupRegistered(DB_GET_KEY_AT_IN, key, DB_TIM), 0));
+    DrawSync(0);
+#else
     obj->areaData = db_lookupRegistered(DB_GET_ADDR, areaId | DB_AREA, 0);
+#endif
     return 0;
 }
 
@@ -450,10 +459,15 @@ s32 wm_loadFile(WorldMapObj *obj, s32 unused) { /* its caller passes this, unuse
     obj->files[1] = (void *)pack1;
     db_register(pack1, 0);
     palData = (u8 *)db_lookup(pack1, DB_GET_ADDR, DB_PAL_ANIM, 0);
+#if VERSION_JP /* (JP: the next load overwrites the pack from its TIM block on, already in VRAM) */
+    /* (the palette animation fields set among the arguments: the original's instruction order) */
+    obj->loadPtr = (u8 *)db_lookup((s32)obj->files[1], DB_GET_BLOCK, DB_TIM, (obj->palAnimCount = *palData, obj->palAnims = (WmPalAnim *)(palData + 4), 0));
+#else
     obj->palAnimCount = *palData;
     palData += 4;
     obj->palAnims = (WmPalAnim *)palData;
     obj->loadPtr = (u8 *)obj->files[1] + db_getSize((s32)obj->files[1]);
+#endif
     return 0;
 }
 
@@ -1463,7 +1477,7 @@ void wm_saveDepTable(void) {
     u8 *dst;
 
     if (table != (FileTable *)-1) {
-        dst = g_loadAreaEnd + 0x146F00;
+        dst = g_loadAreaEnd + (0x146F00 - LOAD_AREA_JP_DELTA);
         wm_copyViaVram((s32)dst, (s32)table, (table->count * 0x10) | 4);
         DrawSync(0);
         g_gameState->gameData->depTable = (FileTable *)dst;

@@ -5,7 +5,7 @@
 # field/menu campaign). Type 6 loads 3d, which holds no code; type 7 (rewards) loads nothing.
 0a 800A9800 E960  22CC8   # field (confirmed at runtime: resident in the field)
 0b 800A9800 15190 4E234   # battle (confirmed at runtime: resident in battle)
-0c 800A9800 C780  258A4   # world map ("w_movementChange", "MAP JUMP")
+0c 800A9800 17F0  258A4   # world map ("w_movementChange", "MAP JUMP")
 0d 800A9800 A24   C99C    # Tetra Master ("ENEMY CARD SELECT")
 14 800A9800 84    3AC8    # opening / logo sequencer (resident during boot logos and intro FMV)
 15 800A9800 13C   714C    # ending + Blackjack minigame (6-deck shoe, hit/stand/double/split; from its code)

@@ -595,7 +595,11 @@ typedef struct WmEffect {
  * Castle" is at (49042, -121464); R41b saw the upside-down castle in a crater there) */
 #define WM_IPSEN_CASTLE_X 0xBFE0
 #define WM_IPSEN_CASTLE_Z -0x1DA40
+#if VERSION_JP
+#define WM_IPSEN_CASTLE_R 0x3C0 /* (JP: 960) */
+#else
 #define WM_IPSEN_CASTLE_R 0x5A0
+#endif
 /* low-flight effects (wm_controlFly; y grows downward): spray and dust spawn only below these heights, and their
  * strength (g_worldSprayTarget) falls off with the height */
 #define WM_AIRSHIP_SPRAY_ALT -0x800 /* WM_FX_AIRSHIP_SPRAY over water */

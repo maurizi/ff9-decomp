@@ -570,4 +570,8 @@ void wm_freeEffect(WmEffect *fx) {
     g_worldEffectFree.next = fx;
 }
 
+#if VERSION_JP /* (JP: the main menu's window titles are ASCII strings, US takes them from its text bank) */
+const char s_menuMainTimeGilLabel[] = "TIME & GIL";
+const char s_menuMainLocationLabel[] = "LOCATION";
+#endif
 INCLUDE_RODATA("asm/us/ovl_0c/nonmatchings/wm_effect", s_menuMainEquipLabelStrs);
