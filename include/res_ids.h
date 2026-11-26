@@ -104,7 +104,11 @@
 #define FILE_BOOT_SCREEN 0x2718 /* opening_bootScreenLoad */
 #endif
 #define FILE_COMMON_DB 0x271A /* game_loadCommonDb: the resident db (font, common TIMs, sound) */
+#if VERSION_JP
+#define FILE_BTL_COMMON 0x2711 /* btl_loadCommonData */
+#else
 #define FILE_BTL_COMMON 0x271B /* btl_loadCommonData */
+#endif
 #define FILE_ENDING_DATA 0x2F44 /* ending_loadData */
 
 /* Screen: two SCREEN_W-wide buffers side by side at VRAM (0, 0) and (SCREEN_W, 0) (game_setScreenHeight).

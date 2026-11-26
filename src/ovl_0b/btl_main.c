@@ -2,8 +2,8 @@
 
 #if VERSION_ES
 static const char s_btlDiscCoverText[32] = "CIERRA LA CUBIERTA DEL DISCO.\0qp";
-#elif VERSION_IT || VERSION_FR
-extern const char s_btlDiscCoverText[]; /* (Italian, French: in the object before this file's, the overlay's header) */
+#elif VERSION_IT || VERSION_FR || VERSION_JP
+extern const char s_btlDiscCoverText[]; /* (Italian, French, Japanese: in the object before this file's, the overlay's header) */
 #endif
 
 void btl_entry(void) {
@@ -171,7 +171,7 @@ void btl_exitMode(void) {
 
 void btl_allocBattle(void) {
     BattleMem *mem;
-    g_modeHeap = g_loadAreaEnd + 0x61800;
+    g_modeHeap = g_loadAreaEnd + BTL_MEM_OFS;
     mem = (BattleMem *)g_modeHeap;
     g_gameState->gameData->ctx.battle = &mem->battle;
     g_modeHeap = (s32)mem->heap;
@@ -200,6 +200,11 @@ void btl_clearBattle(void) {
 }
 
 s32 btl_loadKanjiFont(void) {
+#if VERSION_JP /* (US: the empty slot) */
+    g_gameState->gameData->kanjiFont = db_lookupRegistered(DB_GET_ADDR, BTL_COMMON_KANJI_FONT, 0);
+    file_loadTim((s32)db_lookupRegistered(DB_GET_ADDR, BTL_COMMON_KANJI_TIM, 0));
+    DrawSync(0);
+#endif
     return 0;
 }
 
@@ -250,7 +255,7 @@ s32 btl_loadCommonData(void) {
     file_copyViaVram((s32)battle->abilities, (s32)db_lookupRegistered(DB_GET_ADDR, BTL_COMMON_ABILITIES, 0), 0xC00, NULL);
     file_copyViaVram((s32)battle->statusSets, (s32)db_lookupRegistered(DB_GET_ADDR, BTL_COMMON_STATUS_SETS, 0), 0x100, NULL);
     DrawSync(0);
-    g_modeHeap = db_lookup(buf, DB_GET_ADDR, BTL_COMMON_PORTRAITS, 0);
+    g_modeHeap = db_lookup(buf, DB_GET_ADDR, BTL_COMMON_HEAP_START, 0);
     return 0;
 }
 
@@ -355,7 +360,7 @@ void btl_allocBuffers(void) {
     work = (Battle11C0 *)g_modeHeap;
     g_modeHeap = (s32)(work + 1);
     work->bundle = (u16 *)((s32)g_gameState->gameData->ctx.battle + 0x5800);
-    work->bgData = (s32)work->bundle + 0x2800;
+    work->bgData = (s32)work->bundle + BTL_BUNDLE_SIZE;
     work->heapStart = (u8 *)(work->bgData + 0x6000);
     g_modeHeap = (s32)work->heapStart + 0x35800;
     for (i = 0; i < 4; i++) {
@@ -373,7 +378,7 @@ void btl_allocBuffers(void) {
     work->prims[0] = g_modeHeap + 0x800;
     work->prims[1] = work->prims[0] + 0x20000;
     g_modeHeap = work->prims[1] + 0x20000;
-    work->loadBuf = (s32 *)(g_loadAreaEnd + 0x136700);
+    work->loadBuf = (s32 *)(g_loadAreaEnd + 0x136700 - LOAD_AREA_JP_DELTA);
 }
 
 void btl_initReturnInfo(void) {
@@ -567,7 +572,7 @@ s32 btl_loadEncounterFile(Battle11C0 *work, s32 battleId) {
     GameData *gd = g_gameState->gameData;
     u8 *cd = gd->cdRead;
     Battle *battle = gd->ctx.battle;
-    cdRead_init(cd, gd->sceneSector[0], gd->sceneSectors[0] << 11, work->bundle, 0, 0x2800, 0);
+    cdRead_init(cd, gd->sceneSector[0], gd->sceneSectors[0] << 11, work->bundle, 0, BTL_BUNDLE_SIZE, 0);
     while (cdRead_update(cd) != 0) {
     }
     battle->files->data[2] = (void *)bundle;
@@ -1765,7 +1770,7 @@ s32 btl_soundCmd(s32 cmd, s32 soundId, s32 param1, s32 param2, s32 param3) {
                 g_gameState->gameData->musicBank[0] = bank;
                 g_gameState->gameData->musicId[0] = soundId;
                 if ((id & 0xFFFF) != MUSIC_VICTORY) { /* resident: btl_loadResidentMusic copied it to musicSeq2 */
-                    g_gameState->gameData->soundLoadDest = (s32)(g_loadAreaEnd + 0x140700);
+                    g_gameState->gameData->soundLoadDest = (s32)(g_loadAreaEnd + 0x140700 - LOAD_AREA_JP_DELTA);
                     g_btlSoundLoadSlot = -1;
                     g_gameState->gameData->soundLoadChunk = 0x16800;
                     g_btlSoundLoadId = id;
@@ -1942,7 +1947,7 @@ stream:
             if (gf->cdRead[0].offset + gf->cdRead[0].chunk < gf->soundBankSize) {
                 gf->soundLoadDest = (s32)gf->cdRead[0].dest;
                 gg = g_gameState->gameData;
-                chunk = (s32)(g_loadAreaEnd + 0x156F00) - gg->soundLoadDest;
+                chunk = (s32)(g_loadAreaEnd + 0x156F00 - LOAD_AREA_JP_DELTA) - gg->soundLoadDest;
                 chunk = chunk / 2048 * 2048;
                 cdRead_init(gg->cdRead, g_btlSoundLoadSector, gg->cdRead[0].size, (void *)gg->soundLoadDest,
                               gg->cdRead[0].offset + gg->cdRead[0].chunk, chunk, btl_onSoundRead);

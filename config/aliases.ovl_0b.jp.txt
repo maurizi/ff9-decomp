@@ -3,7 +3,6 @@ s_cdDirDotDot = 0x80010558;
 g_vramCopyRectIdx = 0x800685BC;
 D_80068BEC = 0x80068B40;
 D_80068BF6 = 0x80068B4A;
-g_portIconSprite1 = 0x80068DE4;
 g_listCursorSprites = 0x80068E04;
 D_8006CB88 = 0x8006C62C;
 D_8006D54C = 0x8006CFF0;

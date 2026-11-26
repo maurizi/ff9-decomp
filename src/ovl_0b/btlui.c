@@ -859,6 +859,14 @@ void btlui_initHelp(void) {
     g_btluiHelp.text = 0;
     g_btluiHelp.frame = 0;
     g_btluiHelpText = btlui_alloc(0x100);
+#if VERSION_JP /* (JP: the help texts' string arguments are this overlay's) */
+    {
+        s32 i;
+        for (i = 0; i < 4; i++) {
+            text_setStringArg(i, g_btluiHelpArgs[i]);
+        }
+    }
+#endif
 }
 
 void btlui_helpInput(void) {
@@ -1140,9 +1148,16 @@ void btlui_drawCmdList(Window *win) {
 
 INCLUDE_RODATA("asm/us/ovl_0b/nonmatchings/btlui", g_battleText);
 
+#if VERSION_JP
+INCLUDE_RODATA("asm/us/ovl_0b/nonmatchings/btlui", s_btluiCommandLabel);
+#endif
+
 #if !VERSION_PAL /* (PAL: one "TRANCE" string, g_btluiHighlightLabel) */
 /* TRANCE label */
 INCLUDE_RODATA("asm/us/ovl_0b/nonmatchings/btlui", s_btluiTranceLabel);
+#if VERSION_JP
+INCLUDE_RODATA("asm/us/ovl_0b/nonmatchings/btlui", s_btluiListLabelText);
+#endif
 #else
 #define s_btluiTranceLabel g_btluiHighlightLabel
 #endif
@@ -1161,7 +1176,7 @@ void btlui_drawCmdOverlay(Window *win) {
         win_setClip(NULL, win->otz, WIN_STYLE_FRAMELESS);
     }
     if (g_btlCmdMenu.unit != NULL && !(btl_hasStatus(g_btlCmdMenu.unit, BTL_STATUS_TRANCE) & 0xFF)) {
-        ui_drawLabel(win->x + WIN_TITLE_X, rect->y + WIN_TITLE_Y, win->otz, g_winLabelStrings.command, win->active ? UI_LABEL_NORMAL : UI_LABEL_DIM);
+        ui_drawLabel(win->x + WIN_TITLE_X, rect->y + WIN_TITLE_Y, win->otz, BTLUI_LABEL_COMMAND, win->active ? UI_LABEL_NORMAL : UI_LABEL_DIM);
     } else if (win->active != 0) {
         btlui_drawTranceLabel(win->x + 6, rect->y - 3, win->otz, s_btluiTranceLabel);
     } else {
@@ -1481,7 +1496,7 @@ void btlui_drawPulseGradient(s32 x, s32 y, s32 ot, s32 w, s32 h, CVECTOR *colors
 void btlui_cmdInput(void) {
     if (g_padRepeat & BTN_TRIANGLE_ALT) {
         btlui_passTurn();
-    } else if (g_padRepeat & BTN_CROSS) {
+    } else if (g_padRepeat & BTN_CONFIRM) {
         btlui_confirmCmd();
     } else if (g_padRepeat & PAD_DOWN) {
         btlui_cmdCursorDown();
@@ -1582,8 +1597,8 @@ void btlui_openAbilityList(s32 cmdEntry) {
     req.cmdNo = g_btlCmdMenu.cmdIds[g_btlCmdMenu.cursor];
     req.cmd = cmdEntry;
     req.trance = g_btlCmdMenu.trance;
-    req.label = g_winLabelStrings.abilityList;
-    req.label2 = g_winLabelStrings.abilityCost;
+    req.label = BTLUI_LABEL_ABILITY_LIST;
+    req.label2 = BTLUI_LABEL_ABILITY_COST;
     btlui_openList(&req);
 }
 
@@ -1592,8 +1607,8 @@ void btlui_openItemList(s32 cmdEntry) {
     req.cmdNo = g_btlCmdMenu.cmdIds[g_btlCmdMenu.cursor];
     req.cmd = cmdEntry;
     req.trance = g_btlCmdMenu.trance;
-    req.label = g_winLabelStrings.itemList;
-    req.label2 = g_winLabelStrings.itemCount;
+    req.label = BTLUI_LABEL_ITEM_LIST;
+    req.label2 = BTLUI_LABEL_ITEM_COUNT;
     btlui_openList(&req);
 }
 
@@ -1602,8 +1617,8 @@ void btlui_openThrowList(s32 cmdEntry) {
     req.cmdNo = g_btlCmdMenu.cmdIds[g_btlCmdMenu.cursor];
     req.cmd = cmdEntry;
     req.trance = g_btlCmdMenu.trance;
-    req.label = g_winLabelStrings.throwList;
-    req.label2 = g_winLabelStrings.itemCount;
+    req.label = BTLUI_LABEL_THROW_LIST;
+    req.label2 = BTLUI_LABEL_THROW_COUNT;
     btlui_openList(&req);
 }
 
@@ -1733,7 +1748,7 @@ void btlui_listInput(void) {
     MenuList *list = (MenuList *)&g_btlUi->windows[2]->list;
     Window *w;
     if (list->scroll == 0) {
-        if (g_padRepeat & BTN_CIRCLE) {
+        if (g_padRepeat & BTN_CANCEL) {
             snd_playSe(SE_CANCEL);
             w = g_btlUi->windows[2];
             btlui_saveCursor(&g_btluiList.unit->menu->cursor, 1, w->list.top, w->list.cursor);
@@ -1742,7 +1757,7 @@ void btlui_listInput(void) {
             } else {
                 g_btluiList.doubleCast--;
             }
-        } else if (g_padRepeat & BTN_CROSS) {
+        } else if (g_padRepeat & BTN_CONFIRM) {
             btlui_listConfirm();
         } else {
             menuList_up(list, g_padRepeat);
@@ -2036,7 +2051,12 @@ void btlui_drawThrowRow(s32 unused, s32 row, s32 index, Window *view) {
             it = &g_itemTable[slot->id];
             y = rect->y + row * BTLUI_LIST_ROW_H + view->y - dy;
             text_formatNumber(count, digits, 2, TEXT_NUM_ASCII);
+#if VERSION_JP /* (JP: the item's icon before its name, as btlui_drawItemRow) */
+            ui_drawItemIcon(x + 5, y, 7, slot->id, 1);
+            text_draw(x + 0x14, y, 7, g_itemNames + it->name, TEXT_PAL_WHITE);
+#else
             text_draw(x + 5, y, 7, g_itemNames + it->name, TEXT_PAL_WHITE);
+#endif
             ui_drawSmallDigits(x + 0x67, y + 4, 7, digits, TEXT_PAL_WHITE);
         }
     }
@@ -2508,8 +2528,8 @@ void btlui_drawTargetListOverlay(Window *win) {
     if (win->state != WIN_STATE_OPEN) {
         win_setClip(NULL, win->otz, WIN_STYLE_FRAMELESS);
     }
-    ui_drawLabel(w->x + BTLUI_TGT_ENEMY_LABEL_X, rect->y + WIN_TITLE_Y, win->otz, g_winLabelStrings.labelEnemy, UI_LABEL_NORMAL);
-    ui_drawLabel(w->x + BTLUI_TGT_PARTY_LABEL_X, rect->y + WIN_TITLE_Y, win->otz, g_winLabelStrings.labelPlayer, UI_LABEL_NORMAL);
+    ui_drawLabel(w->x + BTLUI_TGT_ENEMY_LABEL_X, rect->y + WIN_TITLE_Y, win->otz, BTLUI_LABEL_ENEMY, UI_LABEL_NORMAL);
+    ui_drawLabel(w->x + BTLUI_TGT_PARTY_LABEL_X, rect->y + WIN_TITLE_Y, win->otz, BTLUI_LABEL_PLAYER, UI_LABEL_NORMAL);
     if (win->state != WIN_STATE_OPEN) {
         rc.x = rect->x;
         rc.y = rect->y - 3;
@@ -2621,12 +2641,12 @@ void btlui_onUnitUntargetable(BtlUnit *unit) {
 
 void btlui_targetInput(void) {
     u32 config;
-    if (g_padRepeat & BTN_CIRCLE) {
+    if (g_padRepeat & BTN_CANCEL) {
         snd_playSe(SE_CANCEL);
         btlui_cancelTarget();
         return;
     }
-    if (g_padRepeat & BTN_CROSS) {
+    if (g_padRepeat & BTN_CONFIRM) {
         btlui_confirmTarget();
         return;
     }
@@ -3119,7 +3139,7 @@ void btlui_drawListWindow(Window *win) {
 void btlui_initHeap(void) {
     g_btluiHeap.cursor = g_gameState->gameData->packetBuf;
     g_btluiHeap.base = g_btluiHeap.cursor;
-    g_btluiHeap.free = 0x8000;
+    g_btluiHeap.free = BTLUI_HEAP_SIZE;
     g_btluiHeap.size = g_btluiHeap.free;
     g_btluiHeap.used = 0;
 }
@@ -3188,9 +3208,9 @@ void btlui_initNamePrims(s32 bufIndex) {
         setRGB0(&g_btluiPrims->names[i][bufIndex], 0x80, 0x80, 0x80);
         g_btluiPrims->names[i][bufIndex].x0 = 0x92;
         g_btluiPrims->names[i][bufIndex].h = 0xC;
-        g_btluiPrims->names[i][bufIndex].w = 0x54;
+        g_btluiPrims->names[i][bufIndex].w = BTLUI_NAME_W;
         if (i & 1) {
-            g_btluiPrims->names[i][bufIndex].u0 = 0x54;
+            g_btluiPrims->names[i][bufIndex].u0 = BTLUI_NAME_W;
         } else {
             g_btluiPrims->names[i][bufIndex].u0 = 0;
         }
@@ -3323,7 +3343,7 @@ void btlui_drawPanelHeader(void) {
     for (i = 0; i < 5; label++, i++) {
         if (label->visible != 0) {
             ui_drawLabel((s16)label->x, g_btluiPanel->y + (s16)label->y, 7,
-                          ((s32 *)&g_winLabelStrings)[label->text], UI_LABEL_NORMAL);
+                          BTLUI_PANEL_LABEL(label), UI_LABEL_NORMAL);
         }
     }
     win_setClip(&clipRect, 7, WIN_STYLE_FRAMELESS);
@@ -3347,7 +3367,7 @@ void btlui_drawPanelHighlight(void) {
 void btlui_drawPanelName(s32 unit, u32 row) {
     s32 k = g_btluiPanel->slot[row];
     SPRT *sprt = &g_btluiPrims->names[k][g_drawBufs.cur];
-#if VERSION_PAL
+#if VERSION_PAL || VERSION_JP
     sprt->y0 = g_btluiPanel->y + (row * BTLUI_PANEL_ROW_H + BTLUI_PANEL_NAME_DY);
 #else
     sprt->y0 = g_btluiPanel->y + row * BTLUI_PANEL_ROW_H + BTLUI_PANEL_NAME_DY;
@@ -3427,7 +3447,9 @@ void btlui_initPanel(void) {
     btlui_updatePanel();
     for (i = 0; i < 5; i++) {
         g_btluiPanel->labels[i] = g_btluiPanelLabels[i];
+#if !VERSION_JP /* (JP: the labels are at their places) */
         btlui_alignPanelLabel(&g_btluiPanel->labels[i]);
+#endif
     }
     for (i = 0; i < g_btluiPanel->rowCount; i++) {
         btlui_resetGauges(i);
@@ -3448,7 +3470,7 @@ void btlui_showListHeader(s32 kind) {
     btlui_startLabelSlide(&g_btluiPanel->labels[2], &g_btluiListShowSlide);
     btlui_startLabelSlide(&g_btluiPanel->labels[3], &g_btluiListShowSlide);
     btlui_startLabelSlide(&g_btluiPanel->labels[4], &g_btluiListShowTitleSlide);
-    g_btluiPanel->labels[4].text = g_btluiListTitles[kind].text;
+    g_btluiPanel->labels[4].text = BTLUI_LIST_TITLE(kind);
     btlui_setMenuState(BTLUI_MENU_CLOSING);
 }
 
@@ -3539,11 +3561,13 @@ void btlui_updatePanelRowColor(s32 row) {
     g_btluiPanel->rowColor[row] = ((s32)(u16)(unit->max->maxHp / UI_LOW_STAT_DIV) >= hp) * DIGITS_YELLOW;
 }
 
+#if !VERSION_JP /* (JP: no such function) */
 void btlui_alignPanelLabel(Unk800F412C *label) {
     if (label->align == 1) {
         label->x -= ui_measureLabel(((u8 **)&g_winLabelStrings)[label->text]);
     }
 }
+#endif
 
 void btlui_startLabelSlide(Unk800F412C *label, Unk800F3F10 *slide) {
     label->slide = slide;
@@ -3734,6 +3758,14 @@ void btlui_initDrawBufs(void) {
 }
 
 INCLUDE_RODATA("asm/us/ovl_0b/nonmatchings/btlui", s_btluiCmdIconsSrc);
+
+#if VERSION_JP
+INCLUDE_RODATA("asm/us/ovl_0b/nonmatchings/btlui", s_btluiEnemyLabel);
+
+INCLUDE_RODATA("asm/us/ovl_0b/nonmatchings/btlui", s_btluiPlayerLabel);
+
+INCLUDE_RODATA("asm/us/ovl_0b/nonmatchings/btlui", s_btluiPanelLabelText);
+#endif
 
 INCLUDE_RODATA("asm/us/ovl_0b/nonmatchings/btlui", s_btluiRowsSrcA);
 

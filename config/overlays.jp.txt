@@ -4,7 +4,7 @@
 # {init, update, exit}; type 0 is the main menu, whose screens load D_8006E510[screen] (docs/runtime-findings.md,
 # field/menu campaign). Type 6 loads 3d, which holds no code; type 7 (rewards) loads nothing.
 0a 800A9800 E960  22CC8   # field (confirmed at runtime: resident in the field)
-0b 800A9800 15190 4E234   # battle (confirmed at runtime: resident in battle)
+0b 800A9800 163C  4E234   # battle (confirmed at runtime: resident in battle)
 0c 800A9800 C780  258A4   # world map ("w_movementChange", "MAP JUMP")
 0d 800A9800 A24   C99C    # Tetra Master ("ENEMY CARD SELECT")
 14 800A9800 84    3AC8    # opening / logo sequencer (resident during boot logos and intro FMV)

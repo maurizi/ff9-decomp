@@ -1,0 +1,38 @@
+# ovl_0b objects built from C for JP (tools/gen_version.py forced_objects; docs/jp-build.md, Phase B)
+rodata 0x18 btl_main      # (the disc cover message before it ends the header object, as in Italian and French)
+rodata 0x154 btl_update
+rodata 0x188 btl_cmd
+rodata 0x69C btl_init
+rodata 0x8D8 btl_status
+rodata 0xAC4 btl_mesh
+rodata 0xD00 hi_model
+rodata 0x11D0 hi_vertex
+rodata 0x1364 btlfx_op
+rodata 0x13AC btlui
+text 0x163C btl_main
+text 0x83D0 btl_update
+text 0x94A0 btl_cmd
+text 0x140AC btl_init
+text 0x17D24 btl_status
+text 0x1E914 btl_mesh
+text 0x25074 btl_popup
+text 0x28624 btlbg_asm_b
+text 0x344BC hi_model
+text 0x385A0 hi_vertex
+text 0x3D130 btlfx_op
+text 0x42B0C btlui
+sym main:g_portIconSprite1 0x80068DE4   # (main data only btlui_drawPortIcons uses)
+sym main:g_portIconSprite2 0x80068DEC
+new s_btluiCommandLabel 0x800AAD9C force_not_migration:True [string] "COMMAND", btlui_drawCmdOverlay
+new s_btluiListLabelText 0x800AADAC force_not_migration:True [string] "ABILITY" "MP" "ITEM" "NUM" "THROW", the list titles
+new s_btluiEnemyLabel 0x800AADD4 force_not_migration:True [string] "ENEMY", btlui_drawTargetListOverlay
+new s_btluiPlayerLabel 0x800AADDC force_not_migration:True [string] "PLAYER", btlui_drawTargetListOverlay
+new s_btluiPanelLabelText 0x800AADE4 force_not_migration:True [string] "STATUS" "ATB" "MP" "HP" "NAME", g_btluiPanelLabels
+new g_btluiHelpArgs 0x800FB45C [code] text_setStringArg 0-3 of the help texts, btlui_initHelp
+new g_btluiAbilityListLabel 0x800FB4B4 [code] "ABILITY" title of the ability list, btlui_openAbilityList
+new g_btluiAbilityCostLabel 0x800FB4B8 [code] "MP" second title of the ability list, btlui_openAbilityList
+new g_btluiItemListLabel 0x800FB4BC [code] "ITEM" title of the item list, btlui_openItemList
+new g_btluiItemCountLabel 0x800FB4C0 [code] "NUM" second title of the item list, btlui_openItemList
+new g_btluiThrowListLabel 0x800FB4C4 [code] "THROW" title of the Throw list, btlui_openThrowList
+new g_btluiThrowCountLabel 0x800FB4C8 [code] "NUM" second title of the Throw list, btlui_openThrowList
+new s_btlDiscCoverText 0x800A9804 [string] the battle pause disc cover message

@@ -1617,6 +1617,8 @@ g_sliderGaugeSprites = 0x800688DC; // [code] three 8-byte records left cap, midd
 g_popupMpSprite = 0x80068B3C; // [code] g_uiSprites[163], glyph btl_drawNumberPopup appends after the digits of an MP popup (kind != BTL_POPKIND_HP)
 g_popupDigitSprites = 0x80068B44; // [code] g_uiSprites[164..], one per hex digit, btl_drawPopupDigits
 g_sideFrameSprites = 0x80068DCC; // [code] g_uiSprites[245..247] left piece, middle (texture-window tiled), right piece of btlui_drawSideFrame
+g_portIconSprite1 = 0x80068DE4; // [code] g_uiSprites[248], controller-port icon btlui_drawPortIcons draws while g_btluiPort is 0
+g_portIconSprite2 = 0x80068DEC; // [code] g_uiSprites[256], controller-port icon btlui_drawPortIcons draws while g_btluiPort is 1
 g_portBlinkSprite1 = 0x80068DF4; // [code] g_uiSprites[257], blinking port icon (vsyncTick & 0x20) btlui_drawPortIcons draws for port 0
 g_portBlinkSprite2 = 0x80068DFC; // [code] g_uiSprites[258], blinking port icon for port 1, btlui_drawPortIcons
 g_evtPlayerToLinePointScript = 0x8006E0FC; // [code] script (EVT_OP_MOVE_RESET, EVT_OP_MOVE_TO_LINE_POINT, EVT_OP_RETURN) pushed onto the player by EVT_OP_PLAYER_TO_LINE_POINT, evt_execInstr
