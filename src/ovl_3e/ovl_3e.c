@@ -18,7 +18,9 @@ void discChange_init(void) {
         st->savedFlags[i] = src[i];
         src[i] |= PAD_L2 | PAD_R2;
     }
+#if !VERSION_JP /* (JP: the help callback is left alone) */
     help_setCallback(0);
+#endif
     discChange_loadPicture();
     cd_stopMotor();
     s_discChange.shellOpen = lidOpen = cd_checkShellOpen();
@@ -216,21 +218,21 @@ void discChange_loadPictureHalf(u32 *pixels, s32 i) {
 }
 
 void discChange_inputLidClosed(void) {
-    if (g_padRepeat & BTN_CROSS) {
+    if (g_padRepeat & BTN_CONFIRM) {
         snd_playSe(SE_CURSOR);
         discChange_startCheck();
     }
 }
 
 void discChange_inputLidOpen(void) {
-    if (g_padRepeat & BTN_CROSS) {
+    if (g_padRepeat & BTN_CONFIRM) {
         snd_playSe(SE_CURSOR);
         discChange_startCheck();
     }
 }
 
 void discChange_inputError(void) {
-    if (g_padRepeat & BTN_CROSS) {
+    if (g_padRepeat & BTN_CONFIRM) {
         snd_playSe(SE_CURSOR);
         s_discChange.state = DISC_ST_ERROR_CLOSE;
         fade_out(DISC_FADE_FRAMES);

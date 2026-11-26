@@ -1,7 +1,16 @@
 #include "ovl_3c.h"
 
+#if VERSION_JP /* (JP: window labels are ASCII / halfwidth-katakana strings of the overlay; US's come from main's table) */
+const char s_shopLabelHelp[] = "HELP";
+#define SHOP_LABEL_HELP ((s32)s_shopLabelHelp)
+#define SHOP_PARTY_LABEL(label) (label) /* (JP: the label's address) */
+#else
+#define SHOP_LABEL_HELP g_labelHelp
+#define SHOP_PARTY_LABEL(label) g_winLabelStrings.labels[label] /* (the label table's entry) */
+#endif
+
 void shop_drawMessage(void) {
-    ui_drawLabel(s_shopMessageRect.x + WIN_TITLE_X, s_shopMessageRect.y + WIN_TITLE_Y, s_shop.messageOtz, g_labelHelp, UI_LABEL_NORMAL);
+    ui_drawLabel(s_shopMessageRect.x + WIN_TITLE_X, s_shopMessageRect.y + WIN_TITLE_Y, s_shop.messageOtz, SHOP_LABEL_HELP, UI_LABEL_NORMAL);
     if (s_shop.help != NULL) {
         text_drawBlock(s_shopMessageRect.x + 0xA, s_shopMessageRect.y + 6, s_shop.messageOtz, s_shop.help, TEXT_PAL_WHITE);
     }
@@ -11,7 +20,7 @@ void shop_drawMessage(void) {
 
 void shop_inputMenu(void) {
     if (!fade_isBusy()) {
-        if (g_padRepeat & BTN_CIRCLE) {
+        if (g_padRepeat & BTN_CANCEL) {
             snd_playSe(SE_CANCEL);
             shop_close();
             return;
@@ -26,7 +35,7 @@ void shop_inputMenu(void) {
             s_shop.cursor = s_shop.cursor >= s_shop.entryCount - 1 ? 0 : s_shop.cursor + 1;
             return;
         }
-        if (g_padRepeat & BTN_CROSS) {
+        if (g_padRepeat & BTN_CONFIRM) {
             snd_playSe(SE_CURSOR);
             shop_selectMenu();
         }
@@ -259,7 +268,7 @@ void shopBuy_inputQuantity(void) {
     s32 qty;
     s32 qtyDown;
 
-    if (g_padRepeat & BTN_CIRCLE) {
+    if (g_padRepeat & BTN_CANCEL) {
         snd_playSe(SE_CANCEL);
         shopBuy_closeQuantity();
         return;
@@ -293,7 +302,7 @@ void shopBuy_inputQuantity(void) {
         s_shopBuy.quantity = qty;
         return;
     }
-    if (g_padRepeat & BTN_CROSS) {
+    if (g_padRepeat & BTN_CONFIRM) {
         snd_playSe(SE_SHOP);
         shopBuy_confirm();
     }
@@ -311,11 +320,16 @@ void shopBuy_drawInfo(void) {
     list = &s_shopBuy.list;
     id = s_shopBuy.items[list->top + list->cursor];
     equip = (g_itemTable[id].slots & ITEM_SLOT_EQUIP) != 0;
-    ui_drawLabel(rect->x + WIN_TITLE_X, rect->y + WIN_TITLE_Y, SHOP_OTZ_TEXT, g_labelInfo, UI_LABEL_NORMAL);
+    ui_drawLabel(rect->x + WIN_TITLE_X, rect->y + WIN_TITLE_Y, SHOP_OTZ_TEXT, SHOP_BUY_LABEL_INFO, UI_LABEL_NORMAL);
     win_drawBox(rect, SHOP_OTZ_WIN, WIN_STYLE_LINE_RULE);
     for (i = 0; i < (s32)ARRAY_COUNT(s_shopBuyInfoRowY); i++) {
+#if VERSION_JP /* (JP: the row labels are katakana strings, s_shopBuyInfoRowText their addresses) */
+        ui_drawSmallDigits(rect->x + SHOP_INFO_TEXT_X, rect->y + s_shopBuyInfoRowY[i], SHOP_OTZ_TEXT, s_shopBuyInfoRowText[i],
+                           (s_shopBuyInfoRowAlways[i] | equip) ? TEXT_PAL_WHITE : TEXT_PAL_GREY);
+#else
         text_drawBlock(rect->x + SHOP_INFO_TEXT_X, rect->y + s_shopBuyInfoRowY[i] - 4, SHOP_OTZ_TEXT, text_getFrom(g_shopText, s_shopBuyInfoRowText[i]),
                       (s_shopBuyInfoRowAlways[i] | equip) ? TEXT_PAL_WHITE : TEXT_PAL_GREY);
+#endif
     }
     text_formatNumber(g_gameState->gameData->gil, numText, 7, TEXT_NUM_ASCII);
     strcat(numText, s_shopBuyInfoGil);
@@ -334,9 +348,14 @@ void shopBuy_drawList(void) {
     MenuList *list;
     RECT *rect = &s_shopBuy.listRect;
 
+#if VERSION_JP /* (JP: "PRICE" at a fixed place) */
+    ui_drawLabel(rect->x + SHOP_LIST_LABEL_X, rect->y + WIN_TITLE_Y, SHOP_OTZ_WIN, SHOP_BUY_LABEL_ITEM, UI_LABEL_NORMAL);
+    ui_drawLabel(rect->x + SHOP_PRICE_LABEL_X, rect->y + WIN_TITLE_Y, SHOP_OTZ_WIN, SHOP_BUY_LABEL_PRICE, UI_LABEL_NORMAL);
+#else
     w = ui_measureLabel((u8 *)g_winLabelStrings.shopPrice);
     ui_drawLabel(rect->x + SHOP_LIST_LABEL_X, rect->y + WIN_TITLE_Y, SHOP_OTZ_WIN, g_winLabelStrings.itemList, UI_LABEL_NORMAL);
     ui_drawLabel((rect->x + SHOP_PRICE_LABEL_R) - w, rect->y + WIN_TITLE_Y, SHOP_OTZ_WIN, g_winLabelStrings.shopPrice, UI_LABEL_NORMAL);
+#endif
     list = &s_shopBuy.list;
     win_drawListBox(rect, SHOP_OTZ_WIN, 1, list);
     menuList_getView(list, &view);
@@ -380,7 +399,7 @@ void shopBuy_drawParty(void) {
         return;
     }
     armor = kind > 0;
-    ui_drawLabel(rect->x + WIN_TITLE_X, rect->y + WIN_TITLE_Y, SHOP_OTZ_PARTY_LABEL, ((u8 **)&g_winLabelStrings)[s_shopBuyPartyLabel[armor]], UI_LABEL_NORMAL);
+    ui_drawLabel(rect->x + WIN_TITLE_X, rect->y + WIN_TITLE_Y, SHOP_OTZ_PARTY_LABEL, SHOP_PARTY_LABEL(s_shopBuyPartyLabel[armor]), UI_LABEL_NORMAL);
     for (i = 0; i < s_shop.memberCount; i++) {
         x = SHOP_PARTY_X + i * SHOP_PARTY_COL_W;
         chr = &g_gameState->gameData->characters[(u8)s_shop.members[i]];
@@ -397,7 +416,7 @@ void shopBuy_drawParty(void) {
                 new = shop_sumArmorStat(kind, eq.v);
             }
             if (kind == EQUIP_SLOT_ACCESSORY) {
-                *(s32 *)numText = s_shopBuyNoStat;
+                *(s32 *)numText = *(s32 *)s_shopBuyNoStat;
             } else {
                 text_formatNumber(new, numText, 3, TEXT_NUM_ASCII);
             }
@@ -427,8 +446,13 @@ void shopBuy_drawQuantityWindow(Window *w) {
     ui_drawItemIcon(w->x + SHOP_QTY_ICON_X, w->y + SHOP_QTY_ITEM_Y, w->otz, id, 1);
     text_drawBlock(w->x + SHOP_QTY_NAME_X, w->y + SHOP_QTY_ITEM_Y, w->otz, g_itemNames + it->name, TEXT_PAL_WHITE);
     ui_drawEtchedLine(w->x + 4, w->y + SHOP_QTY_DIV_Y, w->otz, w->w - 9);
+#if VERSION_JP /* (JP: katakana labels at the values' y) */
+    ui_drawSmallDigits(w->x + SHOP_QTY_TEXT_X, w->y + (SHOP_QTY_QUANTITY_Y + 4), w->otz, (u8 *)s_shopBuyLabelQuantity, TEXT_PAL_WHITE);
+    ui_drawSmallDigits(w->x + SHOP_QTY_TEXT_X, w->y + (SHOP_QTY_PRICE_Y + 4), w->otz, (u8 *)s_shopBuyLabelCost, TEXT_PAL_WHITE);
+#else
     text_drawBlock(w->x + SHOP_QTY_TEXT_X, w->y + SHOP_QTY_QUANTITY_Y, w->otz, text_getFrom(g_shopText, SHOP_TEXT_QUANTITY), TEXT_PAL_WHITE);
     text_drawBlock(w->x + SHOP_QTY_TEXT_X, w->y + SHOP_QTY_PRICE_Y, w->otz, text_getFrom(g_shopText, SHOP_TEXT_PRICE), TEXT_PAL_WHITE);
+#endif
     text_formatNumber(buy->quantity, numText, 2, TEXT_NUM_ASCII);
     ui_drawSmallDigits(w->x + SHOP_COUNT_X, w->y + (SHOP_QTY_QUANTITY_Y + 4), w->otz, numText, TEXT_PAL_WHITE);
     text_formatNumber(buy->quantity * it->price, numText, 7, TEXT_NUM_ASCII);
@@ -483,7 +507,7 @@ void shopBuy_openQuantity(void) {
         win_setOnOpened(s_shopBuy.quantityWin, shopBuy_onQuantityOpened);
         win_setOnClosed(s_shopBuy.quantityWin, shopBuy_onQuantityClosed);
         win_setShadow(s_shopBuy.quantityWin, 1);
-        win_setTitle(s_shopBuy.quantityWin, g_labelQuantity);
+        win_setTitle(s_shopBuy.quantityWin, SHOP_BUY_QTY_TITLE);
         snd_playSe(SE_CURSOR);
     } else {
         snd_playSe(SE_BUZZER);
@@ -547,12 +571,12 @@ void shopBuy_inputList(void) {
     MenuList *list = &s_shopBuy.list;
 
     if (list->scroll == 0) {
-        if (g_padRepeat & BTN_CIRCLE) {
+        if (g_padRepeat & BTN_CANCEL) {
             snd_playSe(SE_CANCEL);
             shop_leaveMode();
             return;
         }
-        if (g_padRepeat & BTN_CROSS) {
+        if (g_padRepeat & BTN_CONFIRM) {
             shopBuy_openQuantity();
             return;
         }
@@ -676,7 +700,7 @@ void shopSynth_inputQuantity(void) {
     s32 qty;
     s32 qtyDown;
 
-    if (g_padRepeat & BTN_CIRCLE) {
+    if (g_padRepeat & BTN_CANCEL) {
         snd_playSe(SE_CANCEL);
         shopSynth_closeQuantity();
         return;
@@ -710,7 +734,7 @@ void shopSynth_inputQuantity(void) {
         s_shopSynth.quantity = qty;
         return;
     }
-    if (g_padRepeat & BTN_CROSS) {
+    if (g_padRepeat & BTN_CONFIRM) {
         snd_playSe(SE_SHOP);
         shopSynth_confirm();
     }
@@ -732,10 +756,15 @@ void shopSynth_drawInfo(void) {
     equip = (g_itemTable[recipe->product].slots & ITEM_SLOT_EQUIP) != 0;
     ui_drawEtchedLine(rect->x + 2, rect->y + SHOP_SYNTH_DIV_Y, SHOP_OTZ_WIN, rect->w - 5);
     win_drawBox(rect, SHOP_OTZ_WIN, WIN_STYLE_LINE_RULE);
-    ui_drawLabel(rect->x + WIN_TITLE_X, rect->y + WIN_TITLE_Y, SHOP_OTZ_TEXT, g_labelInfo, UI_LABEL_NORMAL);
+    ui_drawLabel(rect->x + WIN_TITLE_X, rect->y + WIN_TITLE_Y, SHOP_OTZ_TEXT, SHOP_SYNTH_LABEL_INFO, UI_LABEL_NORMAL);
     for (i = 0; i < (s32)ARRAY_COUNT(s_shopSynthInfoRowY); i++) {
+#if VERSION_JP /* (JP: the row labels are katakana strings, s_shopSynthInfoRowText their addresses) */
+        ui_drawSmallDigits(rect->x + SHOP_INFO_TEXT_X, rect->y + s_shopSynthInfoRowY[i], SHOP_OTZ_TEXT, s_shopSynthInfoRowText[i],
+                           (s_shopSynthInfoRowAlways[i] | equip) ? TEXT_PAL_WHITE : TEXT_PAL_GREY);
+#else
         text_drawBlock(rect->x + SHOP_INFO_TEXT_X, rect->y + s_shopSynthInfoRowY[i] - 4, SHOP_OTZ_TEXT, text_getFrom(g_shopText, s_shopSynthInfoRowText[i]),
                       (s_shopSynthInfoRowAlways[i] | equip) ? TEXT_PAL_WHITE : TEXT_PAL_GREY);
+#endif
     }
     text_formatNumber(g_gameState->gameData->gil, numText, 7, TEXT_NUM_ASCII);
     strcat(numText, s_shopSynthInfoGil);
@@ -767,9 +796,14 @@ void shopSynth_drawList(void) {
     MenuList *list;
     RECT *rect = &s_shopSynth.listRect;
 
+#if VERSION_JP /* (JP: "PRICE" at a fixed place) */
+    ui_drawLabel(rect->x + SHOP_LIST_LABEL_X, rect->y + WIN_TITLE_Y, SHOP_OTZ_WIN, SHOP_SYNTH_LABEL_ITEM, UI_LABEL_NORMAL);
+    ui_drawLabel(rect->x + SHOP_PRICE_LABEL_X, rect->y + WIN_TITLE_Y, SHOP_OTZ_WIN, SHOP_SYNTH_LABEL_PRICE, UI_LABEL_NORMAL);
+#else
     w = ui_measureLabel((u8 *)g_winLabelStrings.shopPrice);
     ui_drawLabel(rect->x + SHOP_LIST_LABEL_X, rect->y + WIN_TITLE_Y, SHOP_OTZ_WIN, g_winLabelStrings.itemList, UI_LABEL_NORMAL);
     ui_drawLabel((rect->x + SHOP_PRICE_LABEL_R) - w, rect->y + WIN_TITLE_Y, SHOP_OTZ_WIN, g_winLabelStrings.shopPrice, UI_LABEL_NORMAL);
+#endif
     list = &s_shopSynth.list;
     win_drawListBox(rect, SHOP_OTZ_WIN, 1, list);
     menuList_getView(list, &view);
@@ -813,7 +847,7 @@ void shopSynth_drawParty(void) {
         return;
     }
     armor = kind > 0;
-    ui_drawLabel(rect->x + WIN_TITLE_X, rect->y + WIN_TITLE_Y, SHOP_OTZ_PARTY_LABEL, ((u8 **)&g_winLabelStrings)[s_shopSynthPartyLabel[armor]], UI_LABEL_NORMAL);
+    ui_drawLabel(rect->x + WIN_TITLE_X, rect->y + WIN_TITLE_Y, SHOP_OTZ_PARTY_LABEL, SHOP_PARTY_LABEL(s_shopSynthPartyLabel[armor]), UI_LABEL_NORMAL);
     for (i = 0; i < s_shop.memberCount; i++) {
         x = SHOP_PARTY_X + i * SHOP_PARTY_COL_W;
         chr = &g_gameState->gameData->characters[(u8)s_shop.members[i]];
@@ -830,7 +864,7 @@ void shopSynth_drawParty(void) {
                 new = shop_sumArmorStat(kind, eq.v);
             }
             if (kind == EQUIP_SLOT_ACCESSORY) {
-                *(s32 *)numText = s_shopSynthNoStat;
+                *(s32 *)numText = *(s32 *)s_shopSynthNoStat;
             } else {
                 text_formatNumber(new, numText, 3, TEXT_NUM_ASCII);
             }
@@ -861,11 +895,19 @@ void shopSynth_drawQuantityWindow(Window *w) {
     ui_drawItemIcon(w->x + SHOP_QTY_ICON_X, w->y + SHOP_QTY_ITEM_Y, w->otz, id, 1);
     text_drawBlock(w->x + SHOP_QTY_NAME_X, w->y + SHOP_QTY_ITEM_Y, w->otz, g_itemNames + it->name, TEXT_PAL_WHITE);
     ui_drawEtchedLine(w->x + 4, w->y + SHOP_QTY_DIV_Y, w->otz, w->w - 9);
+#if VERSION_JP /* (JP: katakana labels at the values' y, each before its value) */
+    ui_drawSmallDigits(w->x + SHOP_QTY_TEXT_X, w->y + (SHOP_QTY_QUANTITY_Y + 4), w->otz, (u8 *)s_shopSynthLabelQuantity, TEXT_PAL_WHITE);
+    synth = &s_shopSynth;
+    text_formatNumber(synth->quantity, numText, 2, TEXT_NUM_ASCII);
+    ui_drawSmallDigits(w->x + SHOP_COUNT_X, w->y + (SHOP_QTY_QUANTITY_Y + 4), w->otz, numText, TEXT_PAL_WHITE);
+    ui_drawSmallDigits(w->x + SHOP_QTY_TEXT_X, w->y + (SHOP_QTY_PRICE_Y + 4), w->otz, (u8 *)s_shopSynthLabelCost, TEXT_PAL_WHITE);
+#else
     text_drawBlock(w->x + SHOP_QTY_TEXT_X, w->y + SHOP_QTY_QUANTITY_Y, w->otz, text_getFrom(g_shopText, SHOP_TEXT_QUANTITY), TEXT_PAL_WHITE);
     text_drawBlock(w->x + SHOP_QTY_TEXT_X, w->y + SHOP_QTY_PRICE_Y, w->otz, text_getFrom(g_shopText, SHOP_TEXT_PRICE), TEXT_PAL_WHITE);
     synth = &s_shopSynth;
     text_formatNumber(synth->quantity, numText, 2, TEXT_NUM_ASCII);
     ui_drawSmallDigits(w->x + SHOP_COUNT_X, w->y + (SHOP_QTY_QUANTITY_Y + 4), w->otz, numText, TEXT_PAL_WHITE);
+#endif
     text_formatNumber(synth->quantity * recipe->price, numText, 7, TEXT_NUM_ASCII);
     strcat(numText, s_shopSynthQuantityGil);
     ui_drawSmallDigits(w->x + SHOP_GIL_X, w->y + (SHOP_QTY_PRICE_Y + 4), w->otz, numText, TEXT_PAL_WHITE);
@@ -977,7 +1019,7 @@ void shopSynth_openQuantity(void) {
         win_setOnOpened(m3->quantityWin, shopSynth_onQuantityOpened);
         win_setOnClosed(m3->quantityWin, shopSynth_onQuantityClosed);
         win_setShadow(m3->quantityWin, 1);
-        win_setTitle(m3->quantityWin, g_labelQuantity);
+        win_setTitle(m3->quantityWin, SHOP_SYNTH_QTY_TITLE);
         snd_playSe(SE_CURSOR);
     } else {
         snd_playSe(SE_BUZZER);
@@ -1045,12 +1087,12 @@ void shopSynth_inputList(void) {
     MenuList *list = &s_shopSynth.list;
 
     if (list->scroll == 0) {
-        if (g_padRepeat & BTN_CIRCLE) {
+        if (g_padRepeat & BTN_CANCEL) {
             snd_playSe(SE_CANCEL);
             shop_leaveMode();
             return;
         }
-        if (g_padRepeat & BTN_CROSS) {
+        if (g_padRepeat & BTN_CONFIRM) {
             shopSynth_openQuantity();
             return;
         }
@@ -1128,7 +1170,7 @@ void shopSell_inputQuantity(void) {
     s32 qty;
     s32 qtyDown;
 
-    if (g_padRepeat & BTN_CIRCLE) {
+    if (g_padRepeat & BTN_CANCEL) {
         snd_playSe(SE_CANCEL);
         shopSell_closeQuantity();
         return;
@@ -1162,7 +1204,7 @@ void shopSell_inputQuantity(void) {
         s_shopSell.quantity = qty;
         return;
     }
-    if (g_padRepeat & BTN_CROSS) {
+    if (g_padRepeat & BTN_CONFIRM) {
         snd_playSe(SE_SHOP);
         shopSell_confirm();
     }
@@ -1177,11 +1219,18 @@ void shopSell_drawList(void) {
     s32 idx;
     MenuList *list = &s_shopSell.list;
 
+#if VERSION_JP /* (JP: "ITEM" and "NUM" per column, at fixed places) */
+    ui_drawLabel(s_shopSellListRectPtr->x + SHOP_LIST_LABEL_X, s_shopSellListRectPtr->y + WIN_TITLE_Y, SHOP_OTZ_WIN, (s32)s_shopSellLabelItem, UI_LABEL_NORMAL);
+    ui_drawLabel(s_shopSellListRectPtr->x + SHOP_SELL_COUNT_LABEL_X, s_shopSellListRectPtr->y + WIN_TITLE_Y, SHOP_OTZ_WIN, (s32)s_shopSellLabelNum, UI_LABEL_NORMAL);
+    ui_drawLabel(s_shopSellListRectPtr->x + (SHOP_LIST_LABEL_X + SHOP_SELL_COL_W), s_shopSellListRectPtr->y + WIN_TITLE_Y, SHOP_OTZ_WIN, (s32)s_shopSellLabelItem, UI_LABEL_NORMAL);
+    ui_drawLabel(s_shopSellListRectPtr->x + (SHOP_SELL_COUNT_LABEL_X + SHOP_SELL_COL_W), s_shopSellListRectPtr->y + WIN_TITLE_Y, SHOP_OTZ_WIN, (s32)s_shopSellLabelNum, UI_LABEL_NORMAL);
+#else
     ui_drawLabel(s_shopSellListRectPtr->x + SHOP_LIST_LABEL_X, s_shopSellListRectPtr->y + WIN_TITLE_Y, SHOP_OTZ_WIN, g_winLabelStrings.itemList, UI_LABEL_NORMAL);
     ui_drawLabel(s_shopSellListRectPtr->x + (SHOP_LIST_LABEL_X + SHOP_SELL_COL_W), s_shopSellListRectPtr->y + WIN_TITLE_Y, SHOP_OTZ_WIN, g_winLabelStrings.itemList, UI_LABEL_NORMAL);
     w = ui_measureLabel((u8 *)g_winLabelStrings.itemCount);
     ui_drawLabel((s_shopSellListRectPtr->x + SHOP_SELL_COUNT_LABEL_R) - w, s_shopSellListRectPtr->y + WIN_TITLE_Y, SHOP_OTZ_WIN, g_winLabelStrings.itemCount, UI_LABEL_NORMAL);
     ui_drawLabel((s_shopSellListRectPtr->x + (SHOP_SELL_COUNT_LABEL_R + SHOP_SELL_COL_W)) - w, s_shopSellListRectPtr->y + WIN_TITLE_Y, SHOP_OTZ_WIN, g_winLabelStrings.itemCount, UI_LABEL_NORMAL);
+#endif
     menuList_getView(list, &view);
     win_drawListBox(s_shopSellListRectPtr, SHOP_OTZ_WIN, 1, list);
     idx = view.first * 2;
@@ -1214,11 +1263,19 @@ void shopSell_drawQuantityWindow(Window *w) {
     ui_drawItemIcon(w->x + SHOP_QTY_ICON_X, w->y + SHOP_QTY_ITEM_Y, w->otz, id, 1);
     text_drawBlock(w->x + SHOP_QTY_NAME_X, w->y + SHOP_QTY_ITEM_Y, w->otz, g_itemNames + it->name, TEXT_PAL_WHITE);
     ui_drawEtchedLine(w->x + 4, w->y + SHOP_QTY_DIV_Y, w->otz, w->w - 9);
+#if VERSION_JP /* (JP: katakana labels at the values' y, each before its value) */
+    ui_drawSmallDigits(w->x + SHOP_QTY_TEXT_X, w->y + (SHOP_QTY_QUANTITY_Y + 4), w->otz, (u8 *)s_shopSellLabelQuantity, TEXT_PAL_WHITE);
+    sell = &s_shopSell;
+    text_formatNumber(sell->quantity, numText, 2, TEXT_NUM_ASCII);
+    ui_drawSmallDigits(w->x + SHOP_COUNT_X, w->y + (SHOP_QTY_QUANTITY_Y + 4), w->otz, numText, TEXT_PAL_WHITE);
+    ui_drawSmallDigits(w->x + SHOP_QTY_TEXT_X, w->y + (SHOP_QTY_PRICE_Y + 4), w->otz, (u8 *)s_shopSellLabelCost, TEXT_PAL_WHITE);
+#else
     text_drawBlock(w->x + SHOP_QTY_TEXT_X, w->y + SHOP_QTY_QUANTITY_Y, w->otz, text_getFrom(g_shopText, SHOP_TEXT_QUANTITY), TEXT_PAL_WHITE);
     text_drawBlock(w->x + SHOP_QTY_TEXT_X, w->y + SHOP_QTY_PRICE_Y, w->otz, text_getFrom(g_shopText, SHOP_TEXT_PRICE), TEXT_PAL_WHITE);
     sell = &s_shopSell;
     text_formatNumber(sell->quantity, numText, 2, TEXT_NUM_ASCII);
     ui_drawSmallDigits(w->x + SHOP_COUNT_X, w->y + (SHOP_QTY_QUANTITY_Y + 4), w->otz, numText, TEXT_PAL_WHITE);
+#endif
     text_formatNumber(sell->quantity * price, numText, 7, TEXT_NUM_ASCII);
     strcat(numText, s_shopSellQuantityGil);
     ui_drawSmallDigits(w->x + SHOP_GIL_X, w->y + (SHOP_QTY_PRICE_Y + 4), w->otz, numText, TEXT_PAL_WHITE);
@@ -1237,8 +1294,13 @@ void shopSell_drawInfoWindow(Window *w) {
     slot = &g_gameState->gameData->items.slots[(list->top + list->cursor) * 2 + list->col];
     equip = (g_itemTable[slot->id].slots & ITEM_SLOT_EQUIP) != 0;
     for (i = 0; i < (s32)ARRAY_COUNT(s_shopSellInfoRowY); i++) {
+#if VERSION_JP
+        ui_drawSmallDigits(rect->x + SHOP_QTY_TEXT_X, rect->y + s_shopSellInfoRowY[i], w->otz, s_shopSellInfoRowText[i],
+                           (s_shopSellInfoRowAlways[i] | equip) ? TEXT_PAL_WHITE : TEXT_PAL_GREY);
+#else
         text_drawBlock(rect->x + SHOP_QTY_TEXT_X, rect->y + s_shopSellInfoRowY[i] - 4, w->otz, text_getFrom(g_shopText, s_shopSellInfoRowText[i]),
                       (s_shopSellInfoRowAlways[i] | equip) ? TEXT_PAL_WHITE : TEXT_PAL_GREY);
+#endif
     }
     text_formatNumber(g_gameState->gameData->gil, numText, 7, TEXT_NUM_ASCII);
     strcat(numText, s_shopSellInfoGil);
@@ -1288,7 +1350,7 @@ void shopSell_openQuantity(void) {
             win_setOnClosed(s_shopSell.wins[i], shopSell_onQuantityClosed);
             win_setOpenAnim(s_shopSell.wins[i], WIN_ANIM_ZOOM);
             win_setShadow(s_shopSell.wins[i], 1);
-            win_setTitle(s_shopSell.wins[i], g_winLabelStrings.labels[s_shopSellWindows[i].label]);
+            win_setTitle(s_shopSell.wins[i], SHOP_PARTY_LABEL(s_shopSellWindows[i].label));
         }
         snd_playSe(SE_CURSOR);
     } else {
@@ -1359,12 +1421,12 @@ void shopSell_inputList(void) {
     MenuList *list = &s_shopSell.list;
 
     if (list->scroll == 0) {
-        if (g_padRepeat & BTN_CIRCLE) {
+        if (g_padRepeat & BTN_CANCEL) {
             snd_playSe(SE_CANCEL);
             shop_leaveMode();
             return;
         }
-        if (g_padRepeat & BTN_CROSS) {
+        if (g_padRepeat & BTN_CONFIRM) {
             shopSell_openQuantity();
             return;
         }
@@ -1400,9 +1462,15 @@ void shopSell_drawRow(s32 col, s32 row, s32 i, MenuView *view) {
         it = &g_itemTable[slot->id];
         x = col * SHOP_SELL_COL_W;
         y = view->y + (row * SHOP_ROW_H + k);
+#if VERSION_JP /* (JP: the icon first) */
+        ui_drawItemIcon(x + SHOP_SELL_ICON_X, y, SHOP_OTZ_TEXT, slot->id, 1);
+        text_formatNumber(slot->count, numText, 2, TEXT_NUM_ASCII);
+        text_drawBlock(x + SHOP_SELL_NAME_X, y, SHOP_OTZ_TEXT, g_itemNames + it->name, TEXT_PAL_WHITE);
+#else
         text_formatNumber(slot->count, numText, 2, TEXT_NUM_ASCII);
         text_drawBlock(x + SHOP_SELL_NAME_X, y, SHOP_OTZ_TEXT, g_itemNames + it->name, TEXT_PAL_WHITE);
         ui_drawItemIcon(x + SHOP_SELL_ICON_X, y, SHOP_OTZ_TEXT, slot->id, 1);
+#endif
         ui_drawSmallDigits(x + SHOP_SELL_COUNT_X, y + 4, SHOP_OTZ_TEXT, numText, TEXT_PAL_WHITE);
     }
 }
@@ -1465,6 +1533,41 @@ INCLUDE_RODATA("asm/us/ovl_3c/nonmatchings/ovl_3c", g_shopSynthText);
 
 INCLUDE_RODATA("asm/us/ovl_3c/nonmatchings/ovl_3c", g_shopSellText);
 
-INCLUDE_RODATA("asm/us/ovl_3c/nonmatchings/ovl_3c", s_shopBuyNoStat);
-
-INCLUDE_RODATA("asm/us/ovl_3c/nonmatchings/ovl_3c", s_shopSynthNoStat);
+/* "???" shown for accessories (Buy, Synth) */
+#if VERSION_JP /* (JP: with the labels of each mode; a byte the original link left after the last of each mode's) */
+const char s_shopBuyLabelEquipped[] = "@\xBF\xB3\xCB\xDE\xBD\xB3:"; /* "@ｿｳﾋﾞｽｳ:" (equipped) */
+const char s_shopBuyLabelOwned[] = "@\xBC\xAE\xBC\xDE\xBD\xB3:"; /* "@ｼｮｼﾞｽｳ:" (owned) */
+const char s_shopBuyLabelGil[] = "\xB7\xDE   \xD9:"; /* "ｷﾞ   ﾙ:" (gil) */
+const char s_shopBuyLabelInfo[] = "INFO";
+const char s_shopBuyLabelItem[] = "ITEM";
+const char s_shopBuyLabelPrice[] = "PRICE";
+const char s_shopBuyLabelDefence[] = "DEFENCE";
+const char s_shopBuyLabelAttack[] = "ATTACK";
+const char s_shopBuyNoStat[] = "???";
+const char s_shopBuyLabelQuantity[] = "@\xBA\xBD\xB3:"; /* "@ｺｽｳ:" (quantity) */
+const char s_shopBuyLabelCost[8] = "@\xC8\xC0\xDE\xDD:\0o"; /* "@ﾈﾀﾞﾝ:" (price) */
+const char s_shopSynthLabelRequired[] = "@\xCB\xC2\xD6\xB3\xC5@\xB1\xB2\xC3\xD1"; /* "@ﾋﾂﾖｳﾅ@ｱｲﾃﾑ" (required items) */
+const char s_shopSynthLabelEquipped[] = "@\xBF\xB3\xCB\xDE\xBD\xB3:"; /* "@ｿｳﾋﾞｽｳ:" (equipped) */
+const char s_shopSynthLabelOwned[] = "@\xBC\xAE\xBC\xDE\xBD\xB3:"; /* "@ｼｮｼﾞｽｳ:" (owned) */
+const char s_shopSynthLabelGil[] = "\xB7\xDE   \xD9:"; /* "ｷﾞ   ﾙ:" (gil) */
+const char s_shopSynthLabelInfo[] = "INFO";
+const char s_shopSynthLabelItem[] = "ITEM";
+const char s_shopSynthLabelPrice[] = "PRICE";
+const char s_shopSynthLabelDefence[] = "DEFENCE";
+const char s_shopSynthLabelAttack[] = "ATTACK";
+const char s_shopSynthNoStat[] = "???";
+const char s_shopSynthLabelQuantity[] = "@\xBA\xBD\xB3:";
+const char s_shopSynthLabelCost[8] = "@\xC8\xC0\xDE\xDD:\0\x04";
+const char s_shopSellLabelItem[] = "ITEM";
+const char s_shopSellLabelNum[] = "NUM";
+const char s_shopSellLabelQuantity[] = "@\xBA\xBD\xB3:";
+const char s_shopSellLabelCost[] = "@\xC8\xC0\xDE\xDD:";
+const char s_shopSellLabelEquipped[] = "@\xBF\xB3\xCB\xDE\xBD\xB3:"; /* "@ｿｳﾋﾞｽｳ:" (equipped) */
+const char s_shopSellLabelOwned[] = "@\xBC\xAE\xBC\xDE\xBD\xB3:"; /* "@ｼｮｼﾞｽｳ:" (owned) */
+const char s_shopSellLabelGil[] = "\xB7\xDE   \xD9:"; /* "ｷﾞ   ﾙ:" (gil) */
+const char s_shopSellLabelInfo[] = "INFO";
+const char s_shopSellLabelNumber[8] = "NUMBER\0f";
+#else
+const char s_shopBuyNoStat[] = "???";
+const char s_shopSynthNoStat[] = "???";
+#endif

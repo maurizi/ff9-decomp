@@ -1,0 +1,5 @@
+# ovl_32 objects built from C for JP (tools/gen_version.py forced_objects; docs/jp-build.md, Phase B)
+rodata 0x4 ovl_32    # (JP: the label strings first)
+text 0x94D4 ovl_32
+new s_menuChocographSelectedLabel 0x801F8FA0 [code] JP label "@ｴﾗﾝﾀﾞ@ﾁｮｺｸﾞﾗﾌ", menuChocograph_drawSelected
+new s_menuChocographRequiredLabel 0x801F8FB0 [code] JP label "@ﾋﾂﾖｳﾅ@ｱﾋﾞﾘﾃｨ", menuChocograph_drawHint

@@ -1,5 +1,20 @@
 #include "ovl_32.h"
 
+#if VERSION_JP /* (JP: the window labels are ASCII / halfwidth-katakana strings of the overlay, US's the label table) */
+static const char s_menuChocographLabelChocograph[] = "CHOCOGRAPH";
+static const char s_menuChocographLabelAbility[] = "CHOCOBO ABILITY";
+static const char s_menuChocographLabelOwned[] = "@\xD3\xAF\xC3\xB2\xD9@\xC1\xAE\xBA\xB8\xDE\xD7\xCC:"; /* "@ﾓｯﾃｲﾙ@ﾁｮｺｸﾞﾗﾌ:" */
+static const char s_menuChocographLabelFound[] = "@\xD0\xC2\xB9\xC0@\xCE\xDF\xB2\xDD\xC4   :"; /* "@ﾐﾂｹﾀ@ﾎﾟｲﾝﾄ   :" */
+static const char s_menuChocographLabelHint[] = "HINT";
+#define CHOCO_LABEL_CHOCOGRAPH ((s32)s_menuChocographLabelChocograph)
+#define CHOCO_LABEL_ABILITY    ((s32)s_menuChocographLabelAbility)
+#define CHOCO_LABEL_HINT       ((s32)s_menuChocographLabelHint)
+#else
+#define CHOCO_LABEL_CHOCOGRAPH g_labelChocograph
+#define CHOCO_LABEL_ABILITY    g_labelChocoboAbility
+#define CHOCO_LABEL_HINT       g_labelHint
+#endif
+
 INCLUDE_RODATA("asm/us/ovl_32/nonmatchings/ovl_32", s_menuChocographIcons);
 
 /* text bank for this menu (count + {offset, info} table, then strings) */
@@ -30,17 +45,19 @@ void menuChocograph_init(void) {
     if (g_gameState->gameData->chocograph != 0) {
         menuChocograph_scrollTo(g_gameState->gameData->chocograph - 1);
     }
+#if !VERSION_JP
     s_menuChocograph.textPtr = s_menuChocograph.textBuf + (g_gameState->gameData->drawBuf << 12);
+#endif
 }
 
 void menuChocograph_inputTabs(void) {
     u8 tab;
     ChocographMenu *st;
 
-    if (g_padRepeat & BTN_CIRCLE) {
+    if (g_padRepeat & BTN_CANCEL) {
         snd_playSe(SE_CANCEL);
         menu_close();
-    } else if (g_padRepeat & BTN_CROSS) {
+    } else if (g_padRepeat & BTN_CONFIRM) {
         if (s_menuChocograph.tab == CHOCO_TAB_SELECT) {
             s_menuChocograph.mode = CHOCO_MODE_LIST;
             snd_playSe(SE_CURSOR);
@@ -81,12 +98,12 @@ void menuChocograph_inputList(void) {
     s32 abilityLv;
 
     if (list->scroll == 0) {
-        if (g_padRepeat & BTN_CIRCLE) {
+        if (g_padRepeat & BTN_CANCEL) {
             snd_playSe(SE_CANCEL);
             s_menuChocograph.mode = CHOCO_MODE_TABS;
             return;
         }
-        if (g_padRepeat & BTN_CROSS) {
+        if (g_padRepeat & BTN_CONFIRM) {
             st = &s_menuChocograph;
             idx = list->top + list->cursor;
             if (st->owned & (1 << idx)) {
@@ -110,7 +127,11 @@ void menuChocograph_drawSelected(void) {
 
     win_drawBox(rect, CHOCO_OTZ_WIN, WIN_STYLE_BEVEL);
     win_drawShadow(rect, CHOCO_OTZ_SHADOW, WIN_STYLE_BEVEL);
+#if VERSION_JP
+    ui_drawSmallDigits(rect->x + CHOCO_SEL_LABEL_X, rect->y + CHOCO_SEL_LABEL_Y, CHOCO_OTZ_TEXT, s_menuChocographSelectedLabel, TEXT_PAL_WHITE);
+#else
     ui_drawLabel(rect->x + CHOCO_LABEL_X, rect->y + WIN_TITLE_Y, CHOCO_OTZ_TEXT, g_labelSelected, UI_LABEL_NORMAL);
+#endif
     sel = g_gameState->gameData->chocograph;
     if (sel != 0) {
         menuChocograph_drawIcon(rect->x + CHOCO_SEL_ICON_X, rect->y + CHOCO_SEL_ICON_Y, CHOCO_OTZ_TEXT, (s_menuChocograph.found & (1 << (sel - 1))) ? CHOCO_ICON_CHOCOGRAPH + 1 : CHOCO_ICON_CHOCOGRAPH, 0);
@@ -127,7 +148,7 @@ void menuChocograph_drawList(void) {
     RECT *rect = &s_menuChocograph.listRect;
     MenuList *list;
 
-    ui_drawLabel(rect->x + CHOCO_LIST_LABEL_X, rect->y + WIN_TITLE_Y, CHOCO_OTZ_TEXT, g_labelChocograph, UI_LABEL_NORMAL);
+    ui_drawLabel(rect->x + CHOCO_LIST_LABEL_X, rect->y + WIN_TITLE_Y, CHOCO_OTZ_TEXT, CHOCO_LABEL_CHOCOGRAPH, UI_LABEL_NORMAL);
     list = &s_menuChocograph.list;
     win_drawListBox(rect, CHOCO_OTZ_WIN, 1, list);
     win_drawShadow(rect, CHOCO_OTZ_WIN, WIN_STYLE_LINE_RULE);
@@ -151,8 +172,13 @@ void menuChocograph_drawCounts(void) {
 
     win_drawBox(rect, CHOCO_OTZ_WIN, WIN_STYLE_BEVEL);
     win_drawShadow(rect, CHOCO_OTZ_SHADOW, WIN_STYLE_BEVEL);
+#if VERSION_JP
+    ui_drawSmallDigits(rect->x + CHOCO_COUNT_TEXT_X, rect->y + (CHOCO_COUNT_INV_Y + CHOCO_COUNT_JP_LABEL_DY), CHOCO_OTZ_TEXT, (u8 *)s_menuChocographLabelOwned, TEXT_PAL_WHITE);
+    ui_drawSmallDigits(rect->x + CHOCO_COUNT_TEXT_X, rect->y + (CHOCO_COUNT_FOUND_Y + CHOCO_COUNT_JP_LABEL_DY), CHOCO_OTZ_TEXT, (u8 *)s_menuChocographLabelFound, TEXT_PAL_WHITE);
+#else
     text_drawBlock(rect->x + CHOCO_COUNT_TEXT_X, rect->y + CHOCO_COUNT_INV_Y, CHOCO_OTZ_TEXT, text_get(CHOCO_TEXT_INVENTORY), TEXT_PAL_WHITE);
     text_drawBlock(rect->x + CHOCO_COUNT_TEXT_X, rect->y + CHOCO_COUNT_FOUND_Y, CHOCO_OTZ_TEXT, text_get(CHOCO_TEXT_FOUND), TEXT_PAL_WHITE);
+#endif
     st = &s_menuChocograph;
     text_formatNumber(st->ownedCount, numText, 2, TEXT_NUM_ASCII);
     ui_drawSmallDigits(rect->x + CHOCO_COUNT_DIGITS_X, rect->y + (CHOCO_COUNT_INV_Y + 4), CHOCO_OTZ_TEXT, numText, TEXT_PAL_WHITE);
@@ -168,15 +194,20 @@ void menuChocograph_drawHint(void) {
     s32 i;
 
     id = st->list.top + st->list.cursor;
-    ui_drawLabel(rect->x + CHOCO_LABEL_X, rect->y + WIN_TITLE_Y, CHOCO_OTZ_TEXT, g_labelHint, UI_LABEL_NORMAL);
+    ui_drawLabel(rect->x + CHOCO_LABEL_X, rect->y + WIN_TITLE_Y, CHOCO_OTZ_TEXT, CHOCO_LABEL_HINT, UI_LABEL_NORMAL);
     win_drawBox(rect, CHOCO_OTZ_WIN, WIN_STYLE_LINE_RULE);
     win_drawShadow(rect, CHOCO_OTZ_SHADOW, WIN_STYLE_LINE_RULE);
     if (st->mode == CHOCO_MODE_LIST && (st->owned & (1 << id))) {
         menuChocograph_getRequiredAbility(id);
         menuChocograph_drawPicture(rect->x + (CHOCO_HINT_FRAME_X + CHOCO_FRAME_INSET), rect->y + (CHOCO_HINT_FRAME_Y + CHOCO_FRAME_INSET), CHOCO_OTZ_TEXT, id, 0);
         menuChocograph_drawFrame(rect->x + CHOCO_HINT_FRAME_X, rect->y + CHOCO_HINT_FRAME_Y, CHOCO_OTZ_TEXT, 0);
+#if VERSION_JP
+        text_drawBlock(rect->x + CHOCO_CLUE_X, rect->y + CHOCO_CLUE_Y, CHOCO_OTZ_TEXT, text_get(id + CHOCO_TEXT_CLUE), TEXT_PAL_WHITE);
+        ui_drawSmallDigits(rect->x + CHOCO_REQ_X, rect->y + CHOCO_REQ_TEXT_Y, CHOCO_OTZ_TEXT, s_menuChocographRequiredLabel, TEXT_PAL_WHITE);
+#else
         st->textPtr = text_buildBlock(rect->x + CHOCO_CLUE_X, rect->y + CHOCO_CLUE_Y, &g_ot[CHOCO_OTZ_TEXT], text_get(id + CHOCO_TEXT_CLUE), TEXT_PAL_WHITE, st->textPtr);
         text_drawBlock(rect->x + CHOCO_REQ_X, rect->y + CHOCO_REQ_TEXT_Y, CHOCO_OTZ_TEXT, text_get(CHOCO_TEXT_ABILITY), TEXT_PAL_WHITE);
+#endif
         reqAbility = menuChocograph_getRequiredAbility(id);
         for (i = 0; i <= reqAbility; i++) {
             menuChocograph_drawIcon(rect->x + CHOCO_REQ_X + i * CHOCO_ABIL_ICON_W, rect->y + CHOCO_REQ_ICON_Y, CHOCO_OTZ_TEXT, i < st->ability ? i : CHOCO_ICON_LOCKED, i >= st->ability);
@@ -404,7 +435,9 @@ void menuChocograph_drawFrame(s32 x, s32 y, s32 otz, u8 dim) {
 }
 
 void menuChocograph_update(void) {
+#if !VERSION_JP
     s_menuChocograph.textPtr = s_menuChocograph.textBuf + (g_gameState->gameData->drawBuf << 12);
+#endif
     menuChocograph_input();
     menuChocograph_draw();
     menuChocograph_updateList();
@@ -470,7 +503,7 @@ void menuChocograph_drawAbilities(void) {
     s32 x;
     RECT *rect = &s_menuChocograph.abilityRect;
 
-    ui_drawLabel(rect->x + CHOCO_LABEL_X, rect->y + WIN_TITLE_Y, CHOCO_OTZ_TEXT, g_labelChocoboAbility, UI_LABEL_NORMAL);
+    ui_drawLabel(rect->x + CHOCO_LABEL_X, rect->y + WIN_TITLE_Y, CHOCO_OTZ_TEXT, CHOCO_LABEL_ABILITY, UI_LABEL_NORMAL);
     win_drawBox(rect, CHOCO_OTZ_WIN, WIN_STYLE_BEVEL);
     win_drawShadow(rect, CHOCO_OTZ_SHADOW, WIN_STYLE_BEVEL);
     for (i = 0; i < s_menuChocograph.ability; i++) {

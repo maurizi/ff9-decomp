@@ -1,0 +1,3 @@
+# ovl_3e objects built from C for JP (tools/gen_version.py forced_objects; docs/jp-build.md, Phase B)
+rodata 0x4 ovl_3e
+text 0x815C ovl_3e

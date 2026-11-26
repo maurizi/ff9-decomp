@@ -136,8 +136,8 @@ g_shopText = 0x801F3C9C; // force_not_migration:True [code] text bank of the sho
 g_shopBuyText = 0x801F3EA4; // force_not_migration:True [code] text bank set by shopBuy_init
 g_shopSynthText = 0x801F3F30; // force_not_migration:True [code] text bank set by shopSynth_init
 g_shopSellText = 0x801F3FD4; // force_not_migration:True [code] text bank set by shopSell_init
-s_shopBuyNoStat = 0x801F4060; // force_not_migration:True [code] "--" drawn for accessories, shopBuy_drawParty
-s_shopSynthNoStat = 0x801F4064; // force_not_migration:True [code] "--" drawn for accessories, shopSynth_drawParty
+s_shopBuyNoStat = 0x801F4060; // [code] "--" drawn for accessories, shopBuy_drawParty
+s_shopSynthNoStat = 0x801F4064; // [code] "--" drawn for accessories, shopSynth_drawParty
 shop_onUpdate = 0x801F4858; // type:func [code] empty, last call of shop_update when no shop mode is open
 // address-named US symbols at their es address (tools/gen_version.py)
 D_801EDF00 = 0x801EDF00;

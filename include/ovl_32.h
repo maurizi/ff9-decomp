@@ -16,15 +16,25 @@ enum { CHOCO_TAB_SELECT, CHOCO_TAB_CANCEL };
 #define CHOCOGRAPH_COUNT 24
 #define CHOCO_LIST_ROWS  7 /* visible list rows (menuList_init) */
 /* Chocograph screen layout (screen coordinates unless noted) */
+#if VERSION_JP
+#define CHOCO_TITLE_WIN_X 0xF0 /* "Chocograph" title */
+#define CHOCO_TITLE_WIN_Y 8
+#define CHOCO_TITLE_WIN_W 0x44
+#else
 #define CHOCO_TITLE_WIN_X 0xE4 /* "Chocograph" title */
 #define CHOCO_TITLE_WIN_Y 8
 #define CHOCO_TITLE_WIN_W 0x50
+#endif
 #define CHOCO_TITLE_WIN_H 0x1A
 #define CHOCO_TITLE_TEXT_X 7
 #define CHOCO_TEXT_Y 6 /* title / tab text */
 #define CHOCO_TABS_WIN_X 8 /* Select / Cancel tabs */
 #define CHOCO_TABS_WIN_Y 8
+#if VERSION_JP
+#define CHOCO_TABS_WIN_W 0xE4
+#else
 #define CHOCO_TABS_WIN_W 0xD8
+#endif
 #define CHOCO_TABS_WIN_H 0x1A
 #define CHOCO_TAB_TEXT_X 0x2C /* first tab text, relative to the window */
 #define CHOCO_TAB_W 0x60 /* tab spacing */
@@ -34,12 +44,23 @@ enum { CHOCO_TAB_SELECT, CHOCO_TAB_CANCEL };
 #define CHOCO_SELECTED_WIN_Y 0x26
 #define CHOCO_SELECTED_WIN_W 0xB7
 #define CHOCO_SELECTED_WIN_H 0x43
+#if VERSION_JP /* (JP: the katakana label inside the window, the name under it, the picture on the right) */
+#define CHOCO_SEL_LABEL_X 0x10 /* s_menuChocographSelectedLabel */
+#define CHOCO_SEL_LABEL_Y 8
+#define CHOCO_SEL_ICON_X 0x10 /* relative to the window */
+#define CHOCO_SEL_ICON_Y 0x1D
+#define CHOCO_SEL_NAME_X 0x21
+#define CHOCO_SEL_NAME_Y 0x1F
+#define CHOCO_SEL_FRAME_X 0x7A /* picture frame */
+#define CHOCO_SEL_FRAME_Y 0xF
+#else
 #define CHOCO_SEL_ICON_X 0x10 /* relative to the window */
 #define CHOCO_SEL_ICON_Y 0x2C
 #define CHOCO_SEL_NAME_X 0x21
 #define CHOCO_SEL_NAME_Y 0x2E
 #define CHOCO_SEL_FRAME_X 0x48 /* picture frame */
 #define CHOCO_SEL_FRAME_Y 7
+#endif
 #define CHOCO_FRAME_INSET 4 /* the picture inside its frame */
 #define CHOCO_FRAME_SHADOW_D 3 /* the frame's drop shadow offset */
 #define CHOCO_ABIL_WIN_X 0xBF /* CHOCOBO ABILITY window: the abilities learnt */
@@ -57,13 +78,18 @@ enum { CHOCO_TAB_SELECT, CHOCO_TAB_CANCEL };
 #define CHOCO_COUNT_INV_Y 3
 #define CHOCO_COUNT_FOUND_Y 0xF
 #define CHOCO_COUNT_DIGITS_X 0x5E /* (digits 4 below their label's y) */
+#define CHOCO_COUNT_JP_LABEL_DY 4 /* (JP: the katakana labels at the digits' y) */
 #define CHOCO_LIST_WIN_X 8 /* CHOCOGRAPH list */
 #define CHOCO_LIST_WIN_Y 0x6B
 #define CHOCO_LIST_WIN_W 0x86
 #define CHOCO_LIST_WIN_H 0x71
 #define CHOCO_LIST_LABEL_X 0x10
 #define CHOCO_ROW_H 0xF
+#if VERSION_JP
+#define CHOCO_ROW_ICON_X 0x18 /* row (screen x) */
+#else
 #define CHOCO_ROW_ICON_X 0xE /* row (screen x) */
+#endif
 #define CHOCO_ROW_NAME_DX 0x11
 #define CHOCO_LIST_CURSOR_Y 0x74 /* list cursor on row 0 (screen) */
 #define CHOCO_HINT_WIN_X 0x8E /* HINT window: picture, clue and Ability Required */
@@ -75,7 +101,11 @@ enum { CHOCO_TAB_SELECT, CHOCO_TAB_CANCEL };
 #define CHOCO_CLUE_X 0xC
 #define CHOCO_CLUE_Y 0x31
 #define CHOCO_REQ_X 0x42 /* "Ability Required" and its icons */
+#if VERSION_JP
+#define CHOCO_REQ_TEXT_Y 0xA /* (JP: s_menuChocographRequiredLabel) */
+#else
 #define CHOCO_REQ_TEXT_Y 6
+#endif
 #define CHOCO_REQ_ICON_Y 0x16
 #define CHOCO_LABEL_X 8 /* window labels */
 #define CHOCO_OTZ_CURSOR 0x1B
@@ -105,12 +135,18 @@ enum { CHOCO_TAB_SELECT, CHOCO_TAB_CANCEL };
 #define CHOCO_TEXT_SELECT     1    /* "Select", then 2 "Cancel" (+ tab) */
 #define CHOCO_TEXT_HELP_TAB   3    /* help of the tabs (+ tab) */
 #define CHOCO_TEXT_INADEQUATE 5    /* "Inadequate ability, kupo!" appended to the hint */
-#define CHOCO_TEXT_INVENTORY  7    /* "Inventory" */
-#define CHOCO_TEXT_FOUND      8    /* "Loc. Found" */
+#define CHOCO_TEXT_INVENTORY  7    /* "Inventory" (not drawn in JP) */
+#define CHOCO_TEXT_FOUND      8    /* "Loc. Found" (not drawn in JP) */
+#if VERSION_JP /* (JP: no "Ability Required" text, a katakana label in .data) */
+#define CHOCO_TEXT_NAME       9    /* + id: chocograph names */
+#define CHOCO_TEXT_HINT       0x21 /* + id: moogle hints, shown as help */
+#define CHOCO_TEXT_CLUE       0x39 /* + id: clue text in the info window */
+#else
 #define CHOCO_TEXT_ABILITY    9    /* "Ability Required" */
 #define CHOCO_TEXT_NAME       0xA  /* + id: chocograph names ("Streamside", ...) */
 #define CHOCO_TEXT_HINT       0x22 /* + id: moogle hints, shown as help */
 #define CHOCO_TEXT_CLUE       0x3A /* + id: clue text in the info window */
+#endif
 
 /* s_menuChocographIcons entries (menuChocograph_drawIcon) */
 #define CHOCO_ICON_LOCKED     0xB /* ability level not reached */
@@ -134,13 +170,20 @@ typedef struct {
     RECT countRect;    /* menuChocograph_drawCounts */
     RECT listRect;     /* menuChocograph_drawList */
     RECT infoRect;     /* menuChocograph_drawHint */
+#if !VERSION_JP /* (JP draws the clue with text_drawBlock) */
     u8 textBuf[0x2000]; /* two 0x1000 halves, picked by frame parity, for text_buildBlock */
     u8 *textPtr;
+#endif
 } ChocographMenu;
 extern ChocographMenu s_menuChocograph;
 
 extern void (*s_menuChocographInputFuncs[])(void);
 extern u8 s_menuChocographHelpBuf[]; /* help text buffer */
+#if VERSION_JP
+/* JP labels (halfwidth katakana, '@' a spacer) in .data, drawn with ui_drawSmallDigits */
+extern u8 s_menuChocographSelectedLabel[]; /* "@ｴﾗﾝﾀﾞ@ﾁｮｺｸﾞﾗﾌ" (the chocograph chosen) */
+extern u8 s_menuChocographRequiredLabel[]; /* "@ﾋﾂﾖｳﾅ@ｱﾋﾞﾘﾃｨ" (ability required) */
+#endif
 extern RECT s_menuChocographIconClutRect;
 extern RECT s_menuChocographIconRect;
 extern RECT s_menuChocographFrameClutRect;

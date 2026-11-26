@@ -44,6 +44,8 @@ s_menuChocographFramePieces = 0x801F8FF8; // [code] the 4 frame pieces drawn by 
 s_menuChocographFrameShadowPieces = 0x801F9018; // [code] the 2 frame pieces menuChocograph_drawFrame draws again as a shadow
 menuChocograph_onLoadImages = 0x801F8F0C; // type:func [code] empty, first call of menuChocograph_loadImages before the LoadImages
 s_menuChocographPictureImages = 0x801EF010; // force_not_migration:True type:u8 size:0x7A40 [code] s_menuChocographPictures[1..24] (0x518 bytes past it), the 24 chocograph pictures menuChocograph_loadImages loads while slot 0 receives the saved VRAM
+s_menuChocographSelectedLabel = 0x801F8FA0; // [code] JP label "@ｴﾗﾝﾀﾞ@ﾁｮｺｸﾞﾗﾌ", menuChocograph_drawSelected
+s_menuChocographRequiredLabel = 0x801F8FB0; // [code] JP label "@ﾋﾂﾖｳﾅ@ｱﾋﾞﾘﾃｨ", menuChocograph_drawHint
 // address-named US symbols at their jp address (tools/gen_version.py)
 D_801F9860 = 0x801F912C;
 D_801F9870 = 0x801F913C;

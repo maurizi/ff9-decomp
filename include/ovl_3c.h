@@ -38,6 +38,7 @@ enum { SHOP_MODE_INIT, SHOP_MODE_UPDATE, SHOP_MODE_EXIT }; /* s_shopModes[kind][
 #define SHOP_LIST_ROWS_EQUIP 7
 #define SHOP_LIST_LABEL_X 0xE /* "Item" label */
 #define SHOP_PRICE_LABEL_R 0xA6 /* right edge of the "Price" label */
+#define SHOP_PRICE_LABEL_X 0x88 /* (JP: "PRICE" at a fixed place) */
 #define SHOP_ROW_ICON_X 0x18 /* row (screen x): item icon */
 #define SHOP_ROW_NAME_DX 0x10 /* name after the icon */
 #define SHOP_ROW_PRICE_DX 0x72 /* price digits after the icon */
@@ -88,6 +89,7 @@ enum { SHOP_MODE_INIT, SHOP_MODE_UPDATE, SHOP_MODE_EXIT }; /* s_shopModes[kind][
 #define SHOP_SELL_NAME_X 0x28
 #define SHOP_SELL_COUNT_X 0x84
 #define SHOP_SELL_COUNT_LABEL_R 0x8A /* right edge of each column's count label */
+#define SHOP_SELL_COUNT_LABEL_X 0x77 /* (JP: "NUM" at a fixed place) */
 #define SHOP_SELL_CURSOR_Y 0x34 /* sell list cursor on row 0 (x: column * SHOP_SELL_COL_W) */
 #define SHOP_SELL_QTY_WIN_Y 0x40 /* sell quantity popup */
 #define SHOP_SELL_INFO_WIN_Y 0x87 /* sell INFO popup under it */
@@ -207,7 +209,7 @@ typedef struct {
     s32 style; /* win_openFree 3rd argument */
     void (*draw)(Window *);
     s32 otz;
-    s32 label; /* index into g_winLabelStrings */
+    s32 label; /* index into g_winLabelStrings (JP: the label string's address) */
 } ShopWinDef;
 extern ShopWinDef s_shopSellWindows[2];
 void shopSell_onQuantityOpened(Window *);
@@ -250,28 +252,40 @@ s32 chr_getPortrait(s32); /* main.c defines it returning u8; used unmasked */
 typedef struct {
     u8 v[5];
 } Equip5; /* Character.unk39 copied as a whole */
-extern s32 s_shopBuyPartyLabel[2]; /* buy: text ids, weapon / armor */
+extern s32 s_shopBuyPartyLabel[2]; /* buy: label table indices, weapon / armor (JP: the label strings' addresses) */
 extern u8 s_shopBuyStatIcon[5];  /* buy: icon per equip slot */
 extern u16 s_shopBuyEquipMask[];  /* buy: equip mask per character kind */
-extern s32 s_shopBuyNoStat;    /* buy: "--" shown for accessories */
+extern const char s_shopBuyNoStat[];    /* buy: "???" shown for accessories */
 extern s32 s_shopSynthPartyLabel[2]; /* synth: as s_shopBuyPartyLabel */
 extern u8 s_shopSynthStatIcon[5];
 extern u16 s_shopSynthEquipMask[];
-extern s32 s_shopSynthNoStat;
+extern const char s_shopSynthNoStat[];
 s32 item_getCount(s32); /* main.c defines it returning u8 */
 s32 item_countEquipped(s32);
 extern s32 s_shopBuyInfoRowY[3]; /* row y offsets */
 extern u8 s_shopBuyInfoRowAlways[4];
 extern u8 s_shopBuyInfoGil[]; /* gil suffix */
+#if VERSION_JP
+extern u8 *s_shopBuyInfoRowText[3]; /* (JP: row label strings) */
+#else
 extern s32 s_shopBuyInfoRowText[3]; /* row label text ids */
+#endif
 extern s32 s_shopSynthInfoRowY[4];
 extern u8 s_shopSynthInfoRowAlways[4];
 extern u8 s_shopSynthInfoGil[]; /* gil suffix */
+#if VERSION_JP
+extern u8 *s_shopSynthInfoRowText[4];
+#else
 extern s32 s_shopSynthInfoRowText[4];
+#endif
 extern s32 s_shopSellInfoRowY[3]; /* sell: row y offsets */
 extern u8 s_shopSellInfoRowAlways[4];
 extern u8 s_shopSellInfoGil[]; /* gil suffix */
+#if VERSION_JP
+extern u8 *s_shopSellInfoRowText[3];
+#else
 extern s32 s_shopSellInfoRowText[3]; /* sell: row label text ids */
+#endif
 void ui_drawItemIcon(s32, s32, s32, s32, u8);
 extern u8 g_shopSynthText[];
 extern u8 g_shopSellText[];
@@ -352,6 +366,36 @@ void shopBuy_updateList(void);
 void shopBuy_confirm(void);
 void shopBuy_loadList(void);
 void shopSell_confirm(void);
+
+/* Window labels: US's from main's label table, JP's ASCII / halfwidth-katakana strings ('@' a spacer) of the
+ * overlay, a set per mode (ovl_3c.c defines them; the data tables point at some of them) */
+#if VERSION_JP
+extern const char s_shopLabelHelp[];
+extern const char s_shopBuyLabelEquipped[], s_shopBuyLabelOwned[], s_shopBuyLabelGil[], s_shopBuyLabelInfo[];
+extern const char s_shopBuyLabelItem[], s_shopBuyLabelPrice[], s_shopBuyLabelDefence[], s_shopBuyLabelAttack[];
+extern const char s_shopBuyLabelQuantity[], s_shopBuyLabelCost[];
+extern const char s_shopSynthLabelRequired[], s_shopSynthLabelEquipped[], s_shopSynthLabelOwned[], s_shopSynthLabelGil[];
+extern const char s_shopSynthLabelInfo[], s_shopSynthLabelItem[], s_shopSynthLabelPrice[], s_shopSynthLabelDefence[];
+extern const char s_shopSynthLabelAttack[], s_shopSynthLabelQuantity[], s_shopSynthLabelCost[];
+extern const char s_shopSellLabelItem[], s_shopSellLabelNum[], s_shopSellLabelQuantity[], s_shopSellLabelCost[];
+extern const char s_shopSellLabelEquipped[], s_shopSellLabelOwned[], s_shopSellLabelGil[], s_shopSellLabelInfo[];
+extern const char s_shopSellLabelNumber[];
+extern u8 s_shopBuyQuantityTitle[]; /* .data: "NUMBER", the quantity window's title */
+extern u8 s_shopSynthQuantityTitle[];
+#define SHOP_BUY_LABEL_INFO    ((s32)s_shopBuyLabelInfo)
+#define SHOP_BUY_LABEL_ITEM    ((s32)s_shopBuyLabelItem)
+#define SHOP_BUY_LABEL_PRICE   ((s32)s_shopBuyLabelPrice)
+#define SHOP_BUY_QTY_TITLE     ((s32)s_shopBuyQuantityTitle)
+#define SHOP_SYNTH_LABEL_INFO  ((s32)s_shopSynthLabelInfo)
+#define SHOP_SYNTH_LABEL_ITEM  ((s32)s_shopSynthLabelItem)
+#define SHOP_SYNTH_LABEL_PRICE ((s32)s_shopSynthLabelPrice)
+#define SHOP_SYNTH_QTY_TITLE   ((s32)s_shopSynthQuantityTitle)
+#else
+#define SHOP_BUY_LABEL_INFO    g_labelInfo
+#define SHOP_BUY_QTY_TITLE     g_labelQuantity
+#define SHOP_SYNTH_LABEL_INFO  g_labelInfo
+#define SHOP_SYNTH_QTY_TITLE   g_labelQuantity
+#endif
 
 #if VERSION_DE
 #undef SHOP_MENU_CURSOR_X

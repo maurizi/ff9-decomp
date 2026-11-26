@@ -1,0 +1,43 @@
+# ovl_3c objects built from C for JP (tools/gen_version.py forced_objects; docs/jp-build.md, Phase B)
+rodata 0x4 ovl_3c    # (JP: "HELP" first; the modes' label strings after the text banks)
+text 0x611C ovl_3c
+# JP's label tables in .data hold the strings' addresses where US's hold label / text ids
+sym s_shopBuyInfoRowText 0x801FAF58
+sym s_shopBuyPartyLabel 0x801FAF68
+sym s_shopSynthInfoRowText 0x801FAFBC
+sym s_shopSynthPartyLabel 0x801FAFD0
+sym s_shopSellInfoRowText 0x801FB1A8
+new s_shopBuyQuantityTitle 0x801FAF94 [code] JP "NUMBER", the quantity window title, shopBuy_openQuantity
+new s_shopSynthQuantityTitle 0x801FAFFC [code] JP "NUMBER", the quantity window title, shopSynth_openQuantity
+# the JP label strings (ovl_3c.c)
+new s_shopLabelHelp 0x801EDF04 [code] JP "HELP", shop_drawMessage
+new s_shopBuyLabelEquipped 0x801F3F0C [code] JP INFO row label, s_shopBuyInfoRowText
+new s_shopBuyLabelOwned 0x801F3F18 [code] JP INFO row label, s_shopBuyInfoRowText
+new s_shopBuyLabelGil 0x801F3F24 [code] JP INFO row label, s_shopBuyInfoRowText
+new s_shopBuyLabelInfo 0x801F3F2C [code] JP "INFO", shopBuy_drawInfo
+new s_shopBuyLabelItem 0x801F3F34 [code] JP "ITEM", shopBuy_drawList
+new s_shopBuyLabelPrice 0x801F3F3C [code] JP "PRICE", shopBuy_drawList
+new s_shopBuyLabelDefence 0x801F3F44 [code] JP "DEFENCE", s_shopBuyPartyLabel
+new s_shopBuyLabelAttack 0x801F3F4C [code] JP "ATTACK", s_shopBuyPartyLabel
+new s_shopBuyLabelQuantity 0x801F3F58 [code] JP quantity label, shopBuy_drawQuantityWindow
+new s_shopBuyLabelCost 0x801F3F60 [code] JP price label, shopBuy_drawQuantityWindow
+new s_shopSynthLabelRequired 0x801F3F68 [code] JP INFO row label, s_shopSynthInfoRowText
+new s_shopSynthLabelEquipped 0x801F3F74 [code] JP INFO row label, s_shopSynthInfoRowText
+new s_shopSynthLabelOwned 0x801F3F80 [code] JP INFO row label, s_shopSynthInfoRowText
+new s_shopSynthLabelGil 0x801F3F8C [code] JP INFO row label, s_shopSynthInfoRowText
+new s_shopSynthLabelInfo 0x801F3F94 [code] JP "INFO", shopSynth_drawInfo
+new s_shopSynthLabelItem 0x801F3F9C [code] JP "ITEM", shopSynth_drawList
+new s_shopSynthLabelPrice 0x801F3FA4 [code] JP "PRICE", shopSynth_drawList
+new s_shopSynthLabelDefence 0x801F3FAC [code] JP "DEFENCE", s_shopSynthPartyLabel
+new s_shopSynthLabelAttack 0x801F3FB4 [code] JP "ATTACK", s_shopSynthPartyLabel
+new s_shopSynthLabelQuantity 0x801F3FC0 [code] JP quantity label, shopSynth_drawQuantityWindow
+new s_shopSynthLabelCost 0x801F3FC8 [code] JP price label, shopSynth_drawQuantityWindow
+new s_shopSellLabelItem 0x801F3FD0 [code] JP "ITEM", shopSell_drawList
+new s_shopSellLabelNum 0x801F3FD8 [code] JP "NUM", shopSell_drawList
+new s_shopSellLabelQuantity 0x801F3FDC [code] JP quantity label, shopSell_drawQuantityWindow
+new s_shopSellLabelCost 0x801F3FE4 [code] JP price label, shopSell_drawQuantityWindow
+new s_shopSellLabelEquipped 0x801F3FEC [code] JP INFO row label, s_shopSellInfoRowText
+new s_shopSellLabelOwned 0x801F3FF8 [code] JP INFO row label, s_shopSellInfoRowText
+new s_shopSellLabelGil 0x801F4004 [code] JP INFO row label, s_shopSellInfoRowText
+new s_shopSellLabelInfo 0x801F400C [code] JP "INFO", s_shopSellWindows
+new s_shopSellLabelNumber 0x801F4014 [code] JP "NUMBER", s_shopSellWindows

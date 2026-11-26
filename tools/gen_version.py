@@ -200,6 +200,19 @@ def forced_syms(ver, b):
     return _FORCED_SYMS[(ver, b)]
 
 
+def forced_new(ver, b):
+    """`new NAME ADDRESS [ATTRIBUTES]` lines of config/<ver>_objects.<bin>.txt: a symbol only VER has (as NEW), e.g. a
+    JP label string in an overlay's .data that the forced object's C names. [(name, address, attributes)]"""
+    out = []
+    path = C(f'{ver}_objects.{b}.txt')
+    if os.path.exists(path):
+        for l in open(path):
+            f = l.split('#')[0].split(None, 3)
+            if len(f) >= 3 and f[0] == 'new':
+                out.append((f[1], int(f[2], 16), f[3].strip() if len(f) > 3 else ''))
+    return out
+
+
 def forced_objects(ver, b):
     """config/<ver>_objects.<bin>.txt: objects built from C for VER at given places although the code search did not
     find them unchanged (their C has `#if VERSION_JP` parts): lines `text|rodata OFFSET OBJECT`, OFFSET as in the yaml
@@ -590,6 +603,7 @@ def main():
         b = 'ovl_' + o
         o3, e3, d3 = write_symbols(C(f'symbols.{b}.{src}.txt'), None, b)
         o3 += [f'{n} = 0x{a:08X}; // {attr}' for n, a, attr in NEW.get(ver, {}).get(b, [])]
+        o3 += [f'{n} = 0x{a:08X}; // {attr}' for n, a, attr in forced_new(ver, b)]
         open(C(f'symbols.{b}.{ver}.txt'), 'w').write('\n'.join(o3 + [f'// address-named US symbols at their {ver} '
                                                                        f'address (tools/gen_version.py)'] + e3) + '\n')
         report.append((b, d3))
