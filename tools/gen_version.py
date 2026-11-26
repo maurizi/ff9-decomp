@@ -29,6 +29,8 @@ FIXUPS = {
 }
 FIX = []
 VER = []
+OVERLAY_AREA = 0x800A7000  # main's image from here up is the overlays' load area (zeros in the exe)
+MAIN_OVERLAY_NAMES = []
 # US symbols the version doesn't have (the shared C leaves them out under #if)
 DROPS = {
     'es': {('ovl_0b', 's_btluiTranceLabel'),  # one "TRANCE" string, g_btluiHighlightLabel's
@@ -230,6 +232,11 @@ def main():
                 continue
             if va in used:
                 continue
+            if b == 'main' and sizes.get((b, name), (0,))[0] >= OVERLAY_AREA:
+                # main's names for overlay entry points it calls (splat labels them in main's zero-filled overlay
+                # area): linker-only, since symbols.VER.txt is applied to every overlay's split too
+                MAIN_OVERLAY_NAMES.append(f'{name} = 0x{va:08X};')
+                continue
             used.add(va)
             extra.append(f'{name} = 0x{va:08X};')
             seen.add(name)
@@ -336,6 +343,8 @@ def main():
                 continue
             rows.append(f'{name} = 0x{va:08X};')
         rows += [f'{n} = 0x{a:08X};' for n, a in ALIASES.get(ver, {}).get(b, {}).items()]
+        if b == 'main':
+            rows += MAIN_OVERLAY_NAMES
         name = f'aliases.{ver}.txt' if b == 'main' else f'aliases.{b}.{ver}.txt'
         open(C(name), 'w').write(''.join(r + '\n' for r in rows))
         report.append((name, miss))

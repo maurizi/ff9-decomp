@@ -301,8 +301,11 @@ def main():
                 lo = bisect.bisect_left(ref_addrs, ua)
                 hi = bisect.bisect_left(ref_addrs, ua + max(size, 1))
                 votes = collections.Counter()
-                for a in ref_addrs[lo:hi]:
-                    votes.update(by_addr[a])
+                if ua in by_addr:
+                    votes.update(by_addr[ua])  # references to the symbol itself beat those to its inside
+                else:
+                    for a in ref_addrs[lo:hi]:
+                        votes.update(by_addr[a])
                 if votes:
                     d, n = votes.most_common(1)[0]
                     va, how = ua + d, f'ref:{n}'
