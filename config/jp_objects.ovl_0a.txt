@@ -1,0 +1,16 @@
+# ovl_0a objects built from C for JP (tools/gen_version.py forced_objects; docs/jp-build.md, Phase B)
+rodata 0x4 fld_main
+rodata 0x40 fld_movie
+rodata 0x90 tu_800B0124
+rodata 0x134 fld_disc     # (JP: the movie functions' jump tables follow, 0x194)
+rodata 0x1D0 bgi
+rodata 0x808 menu_main    # ("TIME & GIL", "LOCATION", the equipment labels, the text bank)
+text 0x9D4 fld_main
+text 0x33DC fld_movie
+text 0x82F8 tu_800B0124
+text 0xD1D0 fld_disc      # (JP: fld_movieCommand .. fld_movieRequestStop follow, 0xDB24)
+text 0x1DB38 bgi
+text 0x2112C menu_main
+sym fld_findAreaItem 0x800AAF18  # (JP: also loads the area's kanji font and its TIM)
+sym fld_movieGo 0x800B8110
+sym fld_movieRequestStop 0x800B8138

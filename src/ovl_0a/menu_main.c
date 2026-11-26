@@ -1,5 +1,13 @@
 #include "ovl_0a.h"
 
+#if VERSION_JP /* (JP: the panel titles are ASCII strings of the overlay, not the label table's) */
+#define MENU_MAIN_LABEL_TIME_GIL (s32)"TIME & GIL"
+#define MENU_MAIN_LABEL_LOCATION (s32)"LOCATION"
+#else
+#define MENU_MAIN_LABEL_TIME_GIL g_labelTimeAndGil
+#define MENU_MAIN_LABEL_LOCATION g_labelLocation
+#endif
+
 void menuMain_initPanels(void) {
     u8 *name;
     u8 *locName;
@@ -13,9 +21,11 @@ void menuMain_initPanels(void) {
         name = text_get(MENU_MAIN_TEXT_NO_LOCATION);
     }
     w = text_measureStyle(name, 0) + MENU_MAIN_LOCATION_PAD_W;
+#if !VERSION_JP /* (JP: no minimum width) */
     if (w < MENU_MAIN_LOCATION_MIN_W) {
         w = MENU_MAIN_LOCATION_MIN_W;
     }
+#endif
     s_menuMainPanelRects[5].w = w;
     s_menuMainPanelRects[5].x = MENU_MAIN_LOCATION_RIGHT - w;
     for (i = 0; i < (s32)ARRAY_COUNT(s_menuMain.panels); i++) {
@@ -31,10 +41,10 @@ void menuMain_initPanels(void) {
 }
 
 void menuMain_inputCommand(void) {
-    if (g_padRepeat & BTN_CIRCLE) {
+    if (g_padRepeat & BTN_CANCEL) {
         snd_playSe(SE_CANCEL);
         menuScreen_close();
-    } else if (g_padRepeat & BTN_CROSS) {
+    } else if (g_padRepeat & BTN_CONFIRM) {
         menuMain_selectCommand();
     } else if (g_padRepeat & PAD_UP) {
         snd_playSe(SE_CURSOR);
@@ -50,11 +60,11 @@ void menuMain_inputMember(void) {
     s32 old;
     s32 new;
 
-    if (g_padRepeat & BTN_CIRCLE) {
+    if (g_padRepeat & BTN_CANCEL) {
         snd_playSe(SE_CANCEL);
         s_menuMain.state = MENUMAIN_COMMAND;
         return;
-    } else if (g_padRepeat & BTN_CROSS) {
+    } else if (g_padRepeat & BTN_CONFIRM) {
         snd_playSe(SE_CURSOR);
         menuScreen_open(s_menuMain.cursor + 1);
         return;
@@ -77,7 +87,7 @@ void menuMain_inputMember(void) {
 }
 
 void menuMain_inputOrder(void) {
-    if (g_padRepeat & BTN_CIRCLE) {
+    if (g_padRepeat & BTN_CANCEL) {
         snd_playSe(SE_CANCEL);
         if (s_menuMain.orderPicked == 0) {
             s_menuMain.state = MENUMAIN_COMMAND;
@@ -98,7 +108,7 @@ void menuMain_inputOrder(void) {
         } else {
             s_menuMain.orderTarget = s_menuMain.orderTarget < PARTY_SIZE - 1 ? s_menuMain.orderTarget + 1 : 0;
         }
-    } else if (g_padRepeat & BTN_CROSS) {
+    } else if (g_padRepeat & BTN_CONFIRM) {
         if (s_menuMain.orderPicked == 0) {
             snd_playSe(SE_CURSOR);
             s_menuMain.orderPicked = 1;
@@ -232,14 +242,14 @@ void menuMain_drawTimeGil(void) {
     text_formatNumber(g_gameState->gameData->gil, numText, MENU_MAIN_GIL_WIDTH, TEXT_NUM_ASCII);
     strcat(numText, s_menuMainGilSuffix);
     ui_drawSmallDigits(s_menuMainTimeGilRect->x + MENU_MAIN_TIMEGIL_DIGITS_X, s_menuMainTimeGilRect->y + MENU_MAIN_GIL_DIGITS_Y, MENU_MAIN_OTZ_TEXT, numText, TEXT_PAL_WHITE);
-    ui_drawLabel(s_menuMainTimeGilRect->x + MENU_MAIN_TIMEGIL_ICON_X, s_menuMainTimeGilRect->y + WIN_TITLE_Y, MENU_MAIN_OTZ_TEXT, g_labelTimeAndGil, UI_LABEL_NORMAL);
+    ui_drawLabel(s_menuMainTimeGilRect->x + MENU_MAIN_TIMEGIL_ICON_X, s_menuMainTimeGilRect->y + WIN_TITLE_Y, MENU_MAIN_OTZ_TEXT, MENU_MAIN_LABEL_TIME_GIL, UI_LABEL_NORMAL);
     win_drawBox(s_menuMainTimeGilRect, MENU_MAIN_OTZ_PANEL, WIN_STYLE_BEVEL);
 }
 
 void menuMain_drawLocation(void) {
     GameData *gd;
 
-    ui_drawLabel(s_menuMainLocationRect->x + MENU_MAIN_LOCATION_TEXT_X, s_menuMainLocationRect->y + WIN_TITLE_Y, MENU_MAIN_OTZ_TEXT, g_labelLocation, UI_LABEL_NORMAL);
+    ui_drawLabel(s_menuMainLocationRect->x + MENU_MAIN_LOCATION_TEXT_X, s_menuMainLocationRect->y + WIN_TITLE_Y, MENU_MAIN_OTZ_TEXT, MENU_MAIN_LABEL_LOCATION, UI_LABEL_NORMAL);
     win_drawBox(s_menuMainLocationRect, MENU_MAIN_OTZ_PANEL, WIN_STYLE_BEVEL);
     win_drawShadow(s_menuMainLocationRect, MENU_MAIN_OTZ_PANEL, WIN_STYLE_BEVEL);
     gd = g_gameState->gameData;
@@ -568,5 +578,15 @@ void fld_loadImagePack(s32 *pack) {
         data += rect.w * rect.h * 2;
     }
 }
+
+#if VERSION_JP
+/* the equipment labels s_menuMainEquipLabels (data) points to, in half-width kana: accessory, body, arm, head, weapon
+ * (US keeps the same strings in this place, read as the tail of bgi.c's s_bgiStrInvNy) */
+const u8 s_menuMainEquipLabelAccessory[] = "\xb1\xb8\xbe\xbb\xd8:";
+const u8 s_menuMainEquipLabelBody[] = "@\xb6\xd7\xc0\xde  :";
+const u8 s_menuMainEquipLabelArm[] = "@\xb3\xc3\xde   :";
+const u8 s_menuMainEquipLabelHead[] = "@\xb1\xc0\xcf  :";
+const u8 s_menuMainEquipLabelWeapon[] = "@\xcc\xde\xb7   :";
+#endif
 
 INCLUDE_RODATA("asm/us/ovl_0a/nonmatchings/menu_main", s_menuMainText);

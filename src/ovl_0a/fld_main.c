@@ -23,13 +23,13 @@ void fld_main(s32 fieldId) {
     do {
         fld_beginFrame();
         pad_update();
-        if ((g_padPortPressed & BTN_START) && (g_padPortHeld[0] & (PAD_START | PAD_UP | PAD_RIGHT | PAD_DOWN | PAD_LEFT)) && !(g_padPortHeld[0] & (PAD_SELECT | BTN_CROSS | BTN_TRIANGLE | BTN_SQUARE | BTN_L1 | BTN_R1 | BTN_L2 | BTN_R2))) {
+        if ((g_padPortPressed & BTN_START) && (g_padPortHeld[0] & (PAD_START | PAD_UP | PAD_RIGHT | PAD_DOWN | PAD_LEFT)) && !(g_padPortHeld[0] & (PAD_SELECT | BTN_CONFIRM | BTN_TRIANGLE | BTN_SQUARE | BTN_L1 | BTN_R1 | BTN_L2 | BTN_R2))) {
             fld_togglePause();
         }
         if (!(g_gameState->gameData->flags & GD_PAUSED)) {
             fld_movieUpdate();
             if (!(g_gameState->gameData->flags & GD_MENU_DISABLED) && (g_padPortPressed & BTN_TRIANGLE) && (g_padPortHeld[0] & (PAD_UP | PAD_RIGHT | PAD_DOWN | PAD_LEFT | BTN_TRIANGLE)) &&
-                !(g_padPortHeld[0] & (PAD_SELECT | PAD_START | BTN_CROSS | BTN_SQUARE | BTN_L1 | BTN_R1 | BTN_L2 | BTN_R2 | BTN_START))) {
+                !(g_padPortHeld[0] & (PAD_SELECT | PAD_START | BTN_CONFIRM | BTN_SQUARE | BTN_L1 | BTN_R1 | BTN_L2 | BTN_R2 | BTN_START))) {
                 g_gameState->gameData->flags |= GD_MENU_OPEN;
                 menu_open(MENU_MAIN, 0);
                 evt_onMenuOpen();
@@ -129,7 +129,9 @@ void fld_gameOver(void) {
         }
         fld_soundCommand(SND_MUSIC_STOP, g_gameState->gameData->musicId[0], 0, 0, 0);
     }
+#if !VERSION_JP /* (JP: no boot screen, nothing counts the resets) */
     g_resetCount++;
+#endif
 }
 
 void fld_init(void) {
@@ -296,7 +298,16 @@ s32 fld_findAreaItem(obj, areaId)
     FieldMapObj *obj;
     u16 areaId;
 {
+#if VERSION_JP /* (JP: the area bundle's first font is the kanji font of its text, the first TIM its glyphs) */
+    s32 key = areaId | DB_AREA;
+
+    obj->msgTable = db_lookupRegistered(DB_GET_ADDR, key, 0);
+    g_gameState->gameData->kanjiFont = (Font *)db_lookupRegistered(DB_GET_ADDR, (s32)db_lookupRegistered(DB_GET_KEY_AT_IN, key, DB_FONT), 0);
+    file_loadTim((s32)db_lookupRegistered(DB_GET_ADDR, (s32)db_lookupRegistered(DB_GET_KEY_AT_IN, key, DB_TIM), 0));
+    DrawSync(0);
+#else
     obj->msgTable = db_lookupRegistered(DB_GET_ADDR, areaId | DB_AREA, 0);
+#endif
     return 0;
 }
 
@@ -333,7 +344,11 @@ s32 fld_readAreaFile(FieldMapObj *obj, s32 areaId) {
     }
     obj->areaFile = (void *)g_modeHeap;
     db_register(g_modeHeap, 0);
+#if VERSION_JP /* (JP: the heap goes on from the bundle's TIM block; its images only go to VRAM) */
+    g_modeHeap = db_lookup((s32)obj->areaFile, DB_GET_BLOCK, DB_TIM, 0);
+#else
     g_modeHeap += db_getSize((s32)obj->areaFile);
+#endif
     return 0;
 }
 
@@ -624,7 +639,7 @@ void fld_refindSectors(void) {
         gd2 = gd;
         dirTbl = gs2->dirs;
         firstSector = dirTbl[0].tableSector;
-        base = g_loadAreaEnd + ((firstSector << 11) + 0x14C700);
+        base = g_loadAreaEnd + ((firstSector << 11) + (0x14C700 - LOAD_AREA_JP_DELTA));
         start = (FieldDirEnt *)(base + ((dirTbl[4].tableSector - firstSector) << 11));
         dirEnt = &start[dirTbl[4].count] - 1;
         key = fieldMap->area->scene->nextId;

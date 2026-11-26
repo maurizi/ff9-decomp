@@ -1,3 +1,4 @@
+#ifndef FLD_MOVIE_PLAY_ONLY
 #include "ovl_0a.h"
 
 s32 fld_queueModelBundle(s32 uid) {
@@ -1122,6 +1123,11 @@ void fld_calcShadowMatrix(FieldObjEnt *ent, FieldObjSlot *obj, MATRIX *out) {
     }
 }
 
+#endif /* FLD_MOVIE_PLAY_ONLY */
+
+/* JP links fld_movieCommand .. fld_movieRequestStop after fld_disc.c's functions: fld_disc.c includes this file with
+ * FLD_MOVIE_PLAY_ONLY for them */
+#if !VERSION_JP || defined(FLD_MOVIE_PLAY_ONLY)
 /* field request dispatcher */
 s32 fld_movieCommand(s32 cmd, s32 param1, s32 param2) {
     switch (cmd & 0xF) {
@@ -1218,7 +1224,9 @@ void fld_movieUpdate(void) {
             }
             g_gameState->vsyncMode = 4;
             akao_sendCmdE4(0);
+#if !VERSION_JP
             akao_sendCmdE2();
+#endif
             DrawSync(0);
             MBG_init(MBG_INIT_ONE_BUF, &g_gameState->gameData->ctx.field->area->scene->movieWork);
             mbg_setRgb24(g_gameState->gameData->ctx.field->area->scene->movieRgb24);
@@ -1325,6 +1333,9 @@ void fld_movieRequestStop(void) {
     fld_movieCommand(FLD_MOVIE_CMD_STOP, 0, 0);
 }
 
+#endif
+
+#ifndef FLD_MOVIE_PLAY_ONLY
 void fld_beginFrame(void) {
     if (g_gameState->gameData->ctx.field->flags & FLD_MAP_SHADOW_MASK) {
         ClearOTag(g_gameState->gameData->ot[g_gameState->gameData->drawBuf], OT_LEN);
@@ -1339,6 +1350,9 @@ void fld_beginFrame(void) {
 }
 
 /* end of frame: flip buffers, draw and apply the queued flag changes */
+#if VERSION_JP && !defined(NON_MATCHING) /* (other registers; the C below has the same effect) */
+INCLUDE_ASM("asm/us/ovl_0a/nonmatchings/fld_movie", fld_endFrame);
+#else
 void fld_endFrame(void) {
     s32 i;
     s32 j;
@@ -1348,7 +1362,18 @@ void fld_endFrame(void) {
         g_gameState->flags |= GS_RESET;
     }
     DrawSync(0);
-    if (!(mbg_getStatus() & MBG_STATUS_PLAYING)) {
+#if VERSION_JP /* (JP: the field paces the movie, 4 VBlanks a frame and 3 every 50th; mbg_update doesn't) */
+    if (mbg_getStatus() & MBG_STATUS_PLAYING) {
+        if (g_mbgFrame != 0 && g_mbgFrame % 50 == 0) {
+            g_gameState->vsyncMode = 3;
+        } else {
+            g_gameState->vsyncMode = 4;
+        }
+    } else
+#else
+    if (!(mbg_getStatus() & MBG_STATUS_PLAYING))
+#endif
+    {
         if ((g_gameState->gameData->flags & GD_HIDE_ALL) == GD_HIDE_ALL && (g_gameState->gameData->ctx.field->flags & FLD_MAP_ACTIVE)) {
             g_gameState->vsyncMode = 0;
         } else {
@@ -1401,6 +1426,7 @@ void fld_endFrame(void) {
         }
     }
 }
+#endif
 
 void fld_startEncounter(void) {
     g_gameState->gameData->ctx.field->area->scene->encounterStep = 0;
@@ -1456,11 +1482,13 @@ void fld_updateEncounter(void) {
         if (g_gameState->gameData->sfxSlotId[1] != SE_NONE && (g_gameState->gameData->flags & GD_SFX1_PLAYING)) {
             akao_fadeSeVolume((s32)g_gameState->gameData->sfxSlotBuf[1], SND_SE_GROUP_SLOT(1), FLD_ENCOUNTER_FADE, 0);
         }
+#if !VERSION_JP /* (JP: the vibration and the sound effects are left as they are) */
         for (i = 1; i >= 0; i--) {
             g_padActuator[i].largeMotor = 0;
             g_padActuator[i].smallMotor = 0;
         }
         akao_sendCmdE2();
+#endif
         g_gameState->gameData->ctx.field->area->scene->encounterStep++;
     } else {
         if (!(g_gameState->gameData->ctx.field->area->scene->flags & FLD_SCN_ENCOUNTER_LOADED)) {
@@ -1750,3 +1778,5 @@ void fld_resetSprite(FieldSprite *spr) {
     spr->sprite = NULL;
     spr->otOffset = 0;
 }
+
+#endif /* FLD_MOVIE_PLAY_ONLY */

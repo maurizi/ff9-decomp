@@ -389,12 +389,13 @@ typedef struct {
  * centre, and the scroll position's distance from the background's left / top edge (fldbg_*) */
 #define FLD_SCREEN_CX (SCREEN_W / 2)
 #define FLD_SCREEN_CY (SCREEN_H / 2)
-/* the field's work RAM after the load area (offsets from g_loadAreaEnd). Evidence: [code] */
-#define FLD_WORK_SIZE 0x156F00 /* streamed sound banks and the battle preload may fill up to here */
-#define FLD_WORK_SWIRL 0x153F00 /* the encounter swirl's buffer (g_swirlBuf) fills the last 0x3000; field preloads stop */
+/* the field's work RAM after the load area (offsets from g_loadAreaEnd; fixed addresses, so 0x2800 less in JP:
+ * LOAD_AREA_JP_DELTA). Evidence: [code] */
+#define FLD_WORK_SIZE (0x156F00 - LOAD_AREA_JP_DELTA) /* streamed sound banks and the battle preload may fill up to here */
+#define FLD_WORK_SWIRL (0x153F00 - LOAD_AREA_JP_DELTA) /* the encounter swirl's buffer (g_swirlBuf) fills the last 0x3000; field preloads stop */
                                 /* below it, and outside an active map sound bank loads leave it free */
 #define FLD_WORK_SWIRL_SIZE (FLD_WORK_SIZE - FLD_WORK_SWIRL)
-#define FLD_WORK_SOUND_PARK 0x146F00 /* the field's own sound bank is copied here through VRAM and uploaded from it */
+#define FLD_WORK_SOUND_PARK (0x146F00 - LOAD_AREA_JP_DELTA) /* the field's own sound bank is copied here through VRAM and uploaded from it */
 #define FLD_SOUND_BANK (DB_SOUND_BANK | 0x164) /* that bank: fld_readSoundBank finds it among the registered dbs */
 
 /* fld_needsSplashImage: the one field exit that shows the splash TIM (fld_showSplashImage: 60 frames fade in, 120

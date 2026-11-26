@@ -1,0 +1,8 @@
+# ovl_64 objects built from C for JP (tools/gen_version.py forced_objects; docs/jp-build.md, Phase B)
+rodata 0x0 mbg
+text 0x9A0 mbg
+text 0x3020 mbg_stream
+sym g_mbgSectorLogFrame 0x8019DCF4  # (JP: scalars, the last read only)
+sym g_mbgSectorLogSlot 0x8019DCF8
+sym mbg_streamPushAudio none  # (JP: mbg_update calls akao_streamPushBlock itself)
+sym mbg_streamStart 0x8019C0F0  # (was 0x8019C100)

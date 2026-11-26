@@ -29,7 +29,7 @@ mbg_applyMask = 0x8019B330; // type:func [code] ORs D_8019DC84 (0x8000 STP) into
 mbg_drawStreamDebug = 0x8019B720; // type:func [code] debug bar of the CD ring one POLY_F4 per sector, colour per slot, brighter when ready (0x8000)
 mbg_streamOnVideoSector = 0x8019B9CC; // type:func [code] after CdGetSector of a 0x914-byte video sector into the ring (func_8019C434), checks frame number, marks slot ready, ff9-ds docs/decomp-requests.md F28
 mbg_streamOnAudioSector = 0x8019BC44; // type:func [code] after CdGetSector of a 2048-byte sector into the audio buffer, copies camera record/flags, end frame from +0x60, ff9-ds docs/decomp-requests.md F28
-mbg_streamStart = 0x8019C100; // type:func [code] computes the start sector from base sector + (startFrame-1)*sectors per frame, resets counters, starts CD reading with func_8019C434
+mbg_streamStart = 0x8019C0F0; // type:func [code] computes the start sector from base sector + (startFrame-1)*sectors per frame, resets counters, starts CD reading with func_8019C434
 mbg_streamGetFrame = 0x8019C244; // type:func [code] returns the next ready ring slot's data/header/camera/mask, 3 not ready, 5 stream ended or failed
 mbg_streamReadyCallback = 0x8019C384; // type:func [code] CD ready callback passed to func_80022F1C reads the sector header, routes to audio or video sector handler, retries on timeout
 mbg_streamReset = 0x8019C71C; // type:func [code] returns 4 unless ring and audio buffers are set, else clears the stream status bytes and channel
@@ -39,7 +39,6 @@ mbg_streamSetAudioBuffer = 0x8019C88C; // type:func [code] sets the 2048-byte-se
 mbg_streamSetBaseSector = 0x8019C8BC; // type:func [code] sets D_8019DE10.unk1C, the movie's first sector used by mbg_streamStart
 mbg_streamGetCameraSelect = 0x8019C8CC; // type:func [code] *out = D_8019DE10.unk10
 mbg_streamSetCameraSelect = 0x8019C8E4; // type:func [code] D_8019DE10.unk10 = 0/1, selects s->unk14[0/1] in mbg_streamOnAudioSector
-mbg_streamPushAudio = 0x800563DC; // type:func [code] when >=2 audio sectors are queued, consumes them and passes the stream to func_80056488
 mbg_streamSeek = 0x8019C904; // type:func [code] frees all slots, waits for CD idle, restarts reading at loc with mbg_streamReadyCallback
 mbg_streamGetStartPos = 0x8019C968; // type:func [code] copies the start CdlLOC D_8019DE10.unk20
 mbg_streamGetPos = 0x8019C9A8; // type:func [code] CdIntToPos of the next sector D_8019DE10.unk44
@@ -81,7 +80,8 @@ MDEC_in = 0x8019CFF8; // type:func [code] MDEC_in_sync then starts DMA0 (MDEC in
 MDEC_out = 0x8019D088; // type:func [code] MDEC_out_sync then starts the MDEC out DMA, called by DecDCTout
 g_mbgScratchpadMsg = 0x8019903C; // force_not_migration:True [string] "Using scratchpad\n", printed by mbg_play when the VLC table is on the scratchpad
 g_mbgSectorLogCount = 0x8019DCF0; // [code] entries in g_mbgSectorLogFrame/g_mbgSectorLogSlot, reset per movie, counted per video sector read (mbg_streamOnVideoSector)
-g_mbgSectorLogSlot = 0x801A05CC; // [code] ring slot of each logged sector read
+g_mbgSectorLogFrame = 0x8019DCF4; // [code] frame number of each logged sector read
+g_mbgSectorLogSlot = 0x8019DCF8; // [code] ring slot of each logged sector read
 g_mbgSlotRumble = 0x8019F6AC; // [code] per ring slot - the frame's pad vibration (MbgRumble), copied to the actuator bytes D_800739B0 by mbg_readFrame
 g_mbgStartCameraId = 0x8019F158; // [code] id (Ovl64FrameInfo.id) of the first frame's camera, saved with g_mbgStartCamera by mbg_readFrame and returned by mbg_getStartCamera
 fldbg_setCamera = 0x800C33D4; // type:func [code] ovl_0a function at this address (ovl_0a is loaded alongside this overlay)

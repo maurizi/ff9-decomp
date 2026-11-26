@@ -44,11 +44,11 @@ segments:
     vram: 0x80198700
     bss_size: 0x0
     subsegments:
-      - [0x0, rodata]  # jp: changed objects
+      - [0x0, .rodata, mbg]
       - [0x950, .rodata, psyq_8019CD60]
-      - [0x9A0, asm]  # jp: changed objects
+      - [0x9A0, c, mbg]
       - [0x26A0, c, mbg_vlc_asm]
-      - [0x3020, asm]  # jp: changed objects
+      - [0x3020, c, mbg_stream]
       - [0x4548, c, psyq_8019CD60]
       - [0x4BD8, c, psyq_8019D3F0]
       - [0x4BE4, data]
