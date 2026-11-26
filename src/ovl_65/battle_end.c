@@ -846,7 +846,11 @@ void rewards_updateLearnWins(void) {
                         rr->h = REWARDS_LEARN_WIN_H;
                         w->win = win_openFree(rr, REWARDS_OTZ_POPUP, WIN_STYLE_BEVEL);
                         w->win->userData = i;
+#if VERSION_ES
+                        win_setTitle(w->win, g_winLabelStrings.labelLearned);
+#else
                         win_setTitle(w->win, (s32)s_rewardsLearnLabel);
+#endif
                         win_setDrawContent(w->win, rewards_drawLearnWin);
                         win_setOnClosed(w->win, rewards_onLearnWinClosed);
                         win_setOpenAnim(w->win, WIN_ANIM_ZOOM);

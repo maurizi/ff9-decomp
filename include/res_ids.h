@@ -98,7 +98,11 @@
 #define FILE_TM_DATA 0x2715 /* tm_loadDataFile */
 #define FILE_WM_DATA_LATE 0x2716 /* wm_getWorldDataFileId, from story 0x2B52 on */
 #define FILE_OPENING_DATA 0x2717 /* opening_loadData */
+#if VERSION_ES
+#define FILE_BOOT_SCREEN 0x2719 /* opening_bootScreenLoad (PAL: the next file of the directory, its own picture) */
+#else
 #define FILE_BOOT_SCREEN 0x2718 /* opening_bootScreenLoad */
+#endif
 #define FILE_COMMON_DB 0x271A /* game_loadCommonDb: the resident db (font, common TIMs, sound) */
 #define FILE_BTL_COMMON 0x271B /* btl_loadCommonData */
 #define FILE_ENDING_DATA 0x2F44 /* ending_loadData */

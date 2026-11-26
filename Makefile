@@ -7,11 +7,18 @@ VERSION  ?= us
 DISC_DIR ?= disks/$(VERSION)/raw
 
 DISKS    := disks/$(VERSION)
-MAIN     := SLUS_012.51
-SPLAT_YAML := config/slus_012.51.yaml
+# Versions (docs/versions.md): us = NTSC-U 1.0 and 1.1 (the same code), es = PAL Spanish. The configs of a version
+# other than us come from tools/vermap.py + tools/gen_version.py; the C is shared, with `#if VERSION_ES` where the
+# code differs.
+MAIN_us  := SLUS_012.51
+MAIN_es  := SLES_029.69
+MAIN     := $(MAIN_$(VERSION))
+MAIN_LC  := $(shell echo $(MAIN) | tr A-Z a-z)
+SPLAT_YAML := config/$(MAIN_LC).yaml
+OVL_YAML_SUFFIX := $(if $(filter us,$(VERSION)),,.$(VERSION))
 BUILD_DIR := build/$(VERSION)
-LD_SCRIPT := $(BUILD_DIR)/slus_012.51.ld
-ELF      := $(BUILD_DIR)/slus_012.51.elf
+LD_SCRIPT := $(BUILD_DIR)/$(MAIN_LC).ld
+ELF      := $(BUILD_DIR)/$(MAIN_LC).elf
 EXE      := $(BUILD_DIR)/$(MAIN)
 
 ### Toolchain (paths are inside the docker image) ###
@@ -32,24 +39,27 @@ ASPSX_VERSION ?= 2.77
 # Checks that never change code: every call needs a declaration in scope (a port compiles src/ with a
 # modern compiler, which rejects implicit declarations; tools/decl_check.py compares them with the definitions).
 CC_CHECKS := -Werror-implicit-function-declaration
-CPP_FLAGS := -nostdinc -Iinclude -undef -D__GNUC__=2 -Dmips -D__mips__ -D_LANGUAGE_C -DLANGUAGE_C
+CPP_FLAGS := -nostdinc -Iinclude -undef -D__GNUC__=2 -Dmips -D__mips__ -D_LANGUAGE_C -DLANGUAGE_C \
+             -DVERSION_$(shell echo $(VERSION) | tr a-z A-Z)=1
 ASFLAGS   := -march=r3000 -mabi=32 -EL -no-pad-sections -O0 -Iinclude
 LDFLAGS   := -T $(LD_SCRIPT) \
              -T config/undefined_funcs_auto.$(VERSION).txt \
              -T config/undefined_syms_auto.$(VERSION).txt \
              -T config/xrefs.$(VERSION).txt \
+             $(if $(filter-out us,$(VERSION)),-T config/aliases.$(VERSION).txt) \
              --no-check-sections -nostdlib \
              -Map $(ELF:.elf=.map)
 
 # FF9.IMG dir-0 code overlays (identical on all discs); see config/overlays.us.txt
 OVLS      := $(shell awk '/^[0-9a-f]/ {print $$1}' config/overlays.$(VERSION).txt)
 OVL_BINS  := $(foreach o,$(OVLS),$(BUILD_DIR)/ovl_$(o).bin)
-YAMLS     := $(SPLAT_YAML) $(foreach o,$(OVLS),config/ovl_$(o).yaml)
+YAMLS     := $(SPLAT_YAML) $(foreach o,$(OVLS),config/ovl_$(o)$(OVL_YAML_SUFFIX).yaml)
 
 # FF9.IMG dir-13 battle effect modules (one binary each; docs/ff9img.md, config/fxmods.us.txt).
 # Built and verified once `make extract-fxmod` has put their images in disks/us/fxmod/.
 FXMOD_DIR := $(DISKS)/fxmod
-ifneq ($(wildcard $(FXMOD_DIR)/fx_000.bin),)
+# (the same 380 binaries in every version: built and verified with the us one)
+ifneq ($(and $(filter us,$(VERSION)),$(wildcard $(FXMOD_DIR)/fx_000.bin)),)
 FXMODS    := $(shell awk '/^fx_/ {print $$1}' config/fxmods.$(VERSION).txt)
 endif
 FX_BINS   := $(foreach m,$(FXMODS),$(BUILD_DIR)/$(m).bin)
@@ -114,6 +124,8 @@ $(BUILD_DIR)/%_o1.c.o: CC_FLAGS := -O1 -G0
 $(BUILD_DIR)/%.c.o: %.c $(wildcard include/*.h include/fxmod/*.h)
 	@mkdir -p $(dir $@)
 	$(CPP) $(CPP_FLAGS) $< -o $(@:.o=.i)
+	@# the source's INCLUDE_ASM/INCLUDE_RODATA name the US split; other versions include their own
+	$(if $(filter-out us,$(VERSION)),sed -i 's#"asm/us/#"asm/$(VERSION)/#g' $(@:.o=.i))
 	$(CC1) -quiet $(CC_FLAGS) $(CC_CHECKS) $(@:.o=.i) -o $(@:.o=.cc1.s)
 	@# gcc 8-aligns jump tables (.align 3); originals were separate objects packed at 4, so
 	@# in a C file that merges several of them that alignment lands differently. Use 4 there.
@@ -132,6 +144,7 @@ define OVL_RULES
 $(BUILD_DIR)/ovl_$(1).elf: $(BUILD_DIR)/ovl_$(1).ld
 	$(LD) -T $$< -T config/undefined_funcs_auto.ovl_$(1).$(VERSION).txt \
 		-T config/undefined_syms_auto.ovl_$(1).$(VERSION).txt \
+		$(if $(filter-out us,$(VERSION)),-T config/aliases.ovl_$(1).$(VERSION).txt) \
 		--no-check-sections -nostdlib -Map $$(@:.elf=.map) -o $$@ $$(filter %.o,$$^)
 $(BUILD_DIR)/ovl_$(1).bin: $(BUILD_DIR)/ovl_$(1).elf
 	$(OBJCOPY) -O binary $$< $$@

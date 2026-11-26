@@ -60,7 +60,11 @@ enum { CONFIG_SLIDE_NONE, CONFIG_SLIDE_RIGHT, CONFIG_SLIDE_LEFT }; /* ConfigMenu
 #define CONFIG_PORT_CURSOR_X 0x65 /* controller port window cursor */
 #define CONFIG_EXIT_TEXT_X 0x2A /* "Press Start / Circle to exit." in the second custom window */
 #define CONFIG_EXIT_TEXT_Y 8
+#if VERSION_ES
+#define CONFIG_PAD_NEW_LABEL_X WIN_TITLE_X /* button mapping window: "New" / "Normal" column labels (PAL: a longer word) */
+#else
 #define CONFIG_PAD_NEW_LABEL_X 0xB /* button mapping window: "New" / "Normal" column labels */
+#endif
 #define CONFIG_PAD_NORMAL_LABEL_X 0x2D
 #define CONFIG_PAD_ROW_Y 0xB /* button mapping rows: button icons */
 #define CONFIG_PAD_NEW_X 0x10 /* the button now mapped to the action */

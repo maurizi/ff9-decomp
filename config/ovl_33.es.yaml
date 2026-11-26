@@ -1,0 +1,53 @@
+name: ovl_33
+sha1: 3a52a90737471731ffbf966b08588cf75f17650e
+options:
+  symbol_name_format: $VRAM_es
+  basename: ovl_33
+  target_path: disks/es/ovl/33.bin
+  base_path: ..
+  platform: psx
+  compiler: GCC
+
+  asm_path: asm/es/ovl_33
+  src_path: src/ovl_33
+  build_path: build/es
+  ld_script_path: build/es/ovl_33.ld
+  ld_dependencies: yes
+  elf_path: build/es/ovl_33.elf
+
+  symbol_addrs_path:
+    - config/symbols.es.txt
+    - config/symbols.psyq.es.txt
+    - config/symbols.ovl_33.es.txt
+  undefined_funcs_auto_path: config/undefined_funcs_auto.ovl_33.es.txt
+  undefined_syms_auto_path: config/undefined_syms_auto.ovl_33.es.txt
+
+  find_file_boundaries: yes
+  use_legacy_include_asm: no
+  migrate_rodata_to_functions: yes
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+  asm_jtbl_label_macro: jlabel
+  ld_bss_is_noload: false
+  subalign: 4
+  ld_align_section_vram_end: false
+  ld_align_segment_vram_end: false
+
+segments:
+  - name: ovl_33
+    type: code
+    start: 0x0
+    vram: 0x801EDF00
+    bss_size: 0x0
+    subsegments:
+      - [0x0, rodata]   # overlay header word (overlay id), an object of its own
+      - [0x4, .rodata, menu_ability]
+      - [0x76C, .rodata, menu_equip]
+      - [0x8D4, c, menu_ability]
+      - [0x3264, c, menu_equip]
+      - [0x54BC, data]
+
+  - [0x10800]

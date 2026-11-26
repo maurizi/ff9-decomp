@@ -173,7 +173,11 @@ void menuEquip_drawEquipment(void) {
     if (s_menuEquip.state == EQUIP_STATE_LIST) {
         return;
     }
+#if VERSION_ES /* (PAL: the title one layer nearer) */
+    ui_drawLabel(rect->x + WIN_TITLE_X, rect->y + WIN_TITLE_Y, EQUIP_OTZ_WIN - 1, g_labelEquipment, UI_LABEL_NORMAL);
+#else
     ui_drawLabel(rect->x + WIN_TITLE_X, rect->y + WIN_TITLE_Y, EQUIP_OTZ_WIN, g_labelEquipment, UI_LABEL_NORMAL);
+#endif
     win_drawBox(rect, EQUIP_OTZ_WIN, WIN_STYLE_BEVEL);
     win_drawShadow(rect, EQUIP_OTZ_WIN, WIN_STYLE_BEVEL);
     for (i = 0, grey = 2, y8 = EQUIP_SLOT_ITEM_Y, y12 = EQUIP_SLOT_COLON_Y, y10 = EQUIP_SLOT_ICON_Y; i < EQUIP_SLOT_COUNT; i++) {

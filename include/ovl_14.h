@@ -232,7 +232,11 @@ extern u8 g_attractSkipped;
 #define ATTRACT_LEFT_W 0xC0 /* the 16-bit SCREEN_W x SCREEN_H image is drawn as two sprites split here */
 #define BOOT_SCREEN_FRAMES 0xD2 /* boot screen (opening_bootScreen) shown this long, centred */
 #define BOOT_FADE_FRAMES 0x3C /* fading in at the start, out over the last this-many frames */
+#if VERSION_ES
+#define BOOT_SCREEN_TIM (DB_TIM | 20401) /* the boot screen image in FILE_BOOT_SCREEN (opening_bootScreenLoad) */
+#else
 #define BOOT_SCREEN_TIM (DB_TIM | 20400) /* the boot screen image in FILE_BOOT_SCREEN (opening_bootScreenLoad) */
+#endif
 /* New Game (opening_startLeave): the first field, "Opening-For FMV" by its script name (tools/field_maps.py) */
 #define NEW_GAME_FIELD 70
 #define NEW_GAME_AREA 2

@@ -2296,7 +2296,9 @@ typedef struct {
     s32 command; /* title of the battle command window (btlui_drawCmdOverlay) */
     u8 pad34[0x3C - 0x34];
     s32 labelEnemy; /* "ENEMY" */
-    u8 pad40[0x68 - 0x40];
+    u8 pad40[0x4C - 0x40];
+    s32 labelLearned; /* "LEARNED" (PAL: the rewards' learn window; NTSC-U has its own copy, s_rewardsLearnLabel) */
+    u8 pad50[0x68 - 0x50];
     s32 itemList; /* title of item lists (menuItem_drawList, btlui_openItemList, shopBuy_drawList) */
     u8 pad6C[0x7C - 0x6C];
     s32 abilityCost; /* second title of ability lists (cost column) */

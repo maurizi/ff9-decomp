@@ -1140,8 +1140,12 @@ void btlui_drawCmdList(Window *win) {
 
 INCLUDE_RODATA("asm/us/ovl_0b/nonmatchings/btlui", g_battleText);
 
+#if !VERSION_ES /* (PAL: one "TRANCE" string, g_btluiHighlightLabel) */
 /* TRANCE label */
 INCLUDE_RODATA("asm/us/ovl_0b/nonmatchings/btlui", s_btluiTranceLabel);
+#else
+#define s_btluiTranceLabel g_btluiHighlightLabel
+#endif
 
 void btlui_drawCmdOverlay(Window *win) {
     u8 st = win->state;
