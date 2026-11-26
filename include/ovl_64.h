@@ -19,7 +19,11 @@ u8 cd_pauseAsync(void (*)(u8 *));
 s32 cd_pause(void);
 void CdSetDebug(s32);
 s32 akao_sendCmdE8(s32, s32);
+#if VERSION_JP
+s32 akao_streamPushBlock(); /* (void *unused): JP's mbg_update calls it with nothing in $a0 */
+#else
 s32 akao_streamPushBlock(void *);
+#endif
 int SetGraphDebug(int level);
 int CdPosToInt(CdlLOC *p);
 
@@ -64,7 +68,9 @@ typedef struct {
     u8 unk5; /* write-only (cleared) */
     s8 firstFrame; /* set by mbg_play; mbg_readFrame keeps the first frame's camera in g_mbgStartCamera and clears it */
     s8 vsyncStep; /* PAL: 0, 1, 2 over the movie frames: 4 vblanks at 0, 3 otherwise (mbg_update) */
+#if !VERSION_JP /* (JP: mbg_update leaves the pacing to the caller, ending_movieSwap) */
     s32 shortFrame; /* set by mbg_update on every 50th movie frame, the next frame then waits vsyncMode 3 instead of 4 and clears it */
+#endif
     CdlLOC startPos; /* stream start position */
     u8 pad10[0x24 - 0x10];
     CdlLOC streamPos; /* stream position (seek target after a bad frame) */
@@ -263,8 +269,10 @@ typedef struct {
     u32 audioSectors; /* audio buffer size in sectors */
     u32 audioWrite; /* next audio sector */
     u32 audioLast; /* audio sector just written */
+#if !VERSION_JP /* (JP: no pending count, the player does not push the audio itself) */
     u32 audioPending; /* written, not yet pushed (mbg_streamPushAudio takes 2) */
     u32 audioPendingMax;
+#endif
     u8 *audioBuf;
 } Ovl64Stream;
 /* Ovl64Stream.endState */
@@ -340,7 +348,9 @@ typedef struct {
 } Ovl64Stp;
 extern Ovl64Stp g_mbgMaskStp[2];
 s32 mbg_stop(void);
+#if !VERSION_JP
 s32 mbg_streamPushAudio(void);
+#endif
 /* PsyQ libpress */
 int DecDCTin(u32 *, int);
 int DecDCTinSync(int);
@@ -392,8 +402,13 @@ void mbg_mdecOutCallback(void);
 /* mbg_streamReadyCallback: the two cross-jumped timeout blocks (one inline, called twice) */
 s32 cd_restartAt(s32); /* main exe */
 s32 DecDCToutSync(s32);
+#if VERSION_JP /* (JP: the last read only) */
+extern s32 g_mbgSectorLogFrame;
+extern s32 g_mbgSectorLogSlot;
+#else
 extern s32 g_mbgSectorLogFrame[];
 extern s32 g_mbgSectorLogSlot[];
+#endif
 static inline void mbg_streamReadyCallback_retry(void) {
     s32 limit;
 

@@ -170,10 +170,12 @@ void mbg_streamOnAudioSector(void) {
     }
     cur = g_mbgStream.audioWrite;
     g_mbgStream.audioLast = cur;
+#if !VERSION_JP
     g_mbgStream.audioPending++;
     if (g_mbgStream.audioPending > g_mbgStream.audioPendingMax) {
         g_mbgStream.audioPendingMax = g_mbgStream.audioPending;
     }
+#endif
     if (++g_mbgStream.audioWrite >= g_mbgStream.audioSectors) {
         g_mbgStream.audioWrite = 0;
     }
@@ -214,6 +216,10 @@ s32 mbg_streamStart(s32 unused, u32 startFrame, s32 lastFrame, void (*frameCallb
         g_mbgStream.startSector += (startFrame - 1) * g_mbgStream.frameSectors;
     }
     g_mbgSectorLogCount = 0;
+#if VERSION_JP
+    g_mbgSectorLogFrame = 0;
+    g_mbgSectorLogSlot = 0;
+#endif
     g_mbgStream.channel = -1;
     g_mbgStream.startFrame = startFrame;
     g_mbgStream.lastFrame = lastFrame;
@@ -314,6 +320,11 @@ void mbg_streamReadyCallback(u8 status, u8 *result) {
             }
             h = &g_mbgStream.ringHdrs[prev];
             if (!(h->status & MBG_RING_FREE)) {
+#if VERSION_JP /* (JP: only the last read is kept, before the address is worked out) */
+                g_mbgSectorLogCount = 1;
+                g_mbgSectorLogSlot = prev;
+                g_mbgSectorLogFrame = g_mbgStream.frame;
+#endif
                 {
                     /* `last` is never read: assigning it inside the expression stops fold from
                      * rewriting `a - (b - 1)` as `(a + 1) - b`, as in the original. */
@@ -322,15 +333,22 @@ void mbg_streamReadyCallback(u8 status, u8 *result) {
                 }
                 addr = g_mbgStream.ringData + sect * MBG_SECTOR_DATA;
                 addr -= MBG_SECTOR_HDR;
+#if !VERSION_JP
                 g_mbgSectorLogFrame[g_mbgSectorLogCount] = g_mbgStream.frame;
                 g_mbgSectorLogSlot[g_mbgSectorLogCount] = prev;
                 g_mbgSectorLogCount++;
+#endif
                 CdGetSector(addr, CD_FORM2_WORDS);
                 g_cdLoad.bytesRead += 0x800;
                 cd_pause();
                 mbg_streamOnVideoSector();
                 g_mbgStream.stalled = 1;
+#if VERSION_JP
+                g_mbgStreamBusy = 0;
+                return;
+#else
                 goto end;
+#endif
             }
             h->status = (h->status & ~MBG_RING_STATE) | MBG_RING_BUSY | MBG_RING_FILLING;
         }
@@ -403,8 +421,10 @@ s32 mbg_streamSetAudioBuffer(u8 *audioBuf, s32 mode, u32 sectors) {
     g_mbgStream.audioSectors = sectors;
     g_mbgStream.audioWrite = 0;
     g_mbgStream.audioLast = 0;
+#if !VERSION_JP
     g_mbgStream.audioPending = 0;
     g_mbgStream.audioPendingMax = 0;
+#endif
     g_mbgStream.audioBuf = audioBuf;
     return 0;
 }
@@ -427,6 +447,7 @@ s32 mbg_streamSetCameraSelect(u32 camera) {
     return 0;
 }
 
+#if !VERSION_JP /* (JP has no mbg_streamPushAudio) */
 s32 mbg_streamPushAudio(void) {
     if (g_mbgStream.audioPending < 2) {
         return 6;
@@ -435,6 +456,7 @@ s32 mbg_streamPushAudio(void) {
     akao_streamPushBlock(&g_mbgStream);
     return 0;
 }
+#endif
 
 s32 mbg_streamSeek(CdlLOC *loc) {
     s32 pos;

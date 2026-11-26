@@ -366,7 +366,9 @@ s32 mbg_play(u32 movie, s32 idx) {
     st->vsyncStep = 0;
     g_mbgPalVsyncStart = -1;
 #endif
+#if !VERSION_JP
     st->shortFrame = 0;
+#endif
     st->audioFrames = 0;
     g_mbgState++;
     return func_8019_decode_first();
@@ -411,7 +413,11 @@ s32 mbg_update(s32 putDisp) {
         mbg_stop();
         return 0;
     }
+#if VERSION_JP /* (JP: the audio block is pushed each frame, without the stream's count of sectors read) */
+    if (akao_streamPushBlock(REG_PASSTHROUGH(NULL)) >= 0) {
+#else
     if (mbg_streamPushAudio() == 0) {
+#endif
         if (st->audioFrames++ == st->volumeDelay) {
             akao_sendCmdE5(st->volumeFade, st->volume);
         }
@@ -491,6 +497,7 @@ s32 mbg_update(s32 putDisp) {
         mbg_streamSeek(&g_mbgPlayer.streamPos);
     }
     func_8019_wait_frame(&g_mbgDecode);
+#if !VERSION_JP /* (JP: the caller paces the movie) */
     g_gameState->vsyncMode = 4;
 #if PAL_TV
     /* PAL: 4, 3, 3 vblanks a movie frame, 15 frames a second at 50 Hz */
@@ -510,6 +517,7 @@ s32 mbg_update(s32 putDisp) {
         g_gameState->vsyncMode--;
         g_mbgPlayer.shortFrame = 0;
     }
+#endif
     if (putDisp != 0) {
         env = (DISPENV *)(g_gameState->gameData->drawBuf * 20 + (s32)g_gameState->dispEnv);
         VSync(0);
