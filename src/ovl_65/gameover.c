@@ -98,7 +98,7 @@ void gameover_initDisp(DispBuf *bufs) {
         setRGB0(&bufs[i].fade, 0, 0, 0);
         SetSemiTrans(&bufs[i].fade, 1);
     }
-#if VERSION_PAL /* (PAL: the picture centred in the TV's 288 lines) */
+#if PAL_TV /* (PAL: the picture centred in the TV's 288 lines) */
     bufs[0].disp.screen.y = bufs[1].disp.screen.y = (SCREEN_H_TV - SCREEN_H) / 2;
 #endif
 }

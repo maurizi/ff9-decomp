@@ -1,6 +1,11 @@
 #ifndef FF9_H
 #define FF9_H
 
+/* PAL builds' TV and timing: 50 Hz clocks and pacing, the 288-line picture (docs/versions.md). A port that runs a
+ * PAL build's content at 60 Hz defines PAL_TV 0; their text and layout stay VERSION_PAL / VERSION_<language>. */
+#ifndef PAL_TV
+#define PAL_TV VERSION_PAL
+#endif
 #include "common.h"
 #include "psyq.h"
 #include "ff9_ids.h"
@@ -519,7 +524,7 @@ extern GameState *g_gameState;
  * that was in before. */
 #define DISC_NONE 0xFF /* no disc read (file_initImg, db.c reset) */
 /* VBlanks a second: the play time, the event timer and their displays count them (PAL 50 Hz) */
-#if VERSION_PAL
+#if PAL_TV
 #define VBLANK_HZ 50
 #else
 #define VBLANK_HZ 60

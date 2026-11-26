@@ -109,7 +109,7 @@ typedef struct {
 #define MBG_AUDIO_SECTORS 0xC /* mbg_streamSetAudioBuffer: audio sectors buffered */
 #define MBG_AUDIO_BUF_SIZE (MBG_AUDIO_SECTORS * 0x800)
 #define MBG_NO_LAST_FRAME 99999 /* mbg_streamStart lastFrame from mbg_play: none, play to the stream's end */
-#if VERSION_PAL
+#if PAL_TV
 #define MBG_SHORT_FRAME_PERIOD 72 /* mbg_update: every 72nd movie frame waits one vblank less (g_mbgPlayer.shortFrame) */
 #else
 #define MBG_SHORT_FRAME_PERIOD 50 /* mbg_update: every 50th movie frame waits one vblank less (g_mbgPlayer.shortFrame) */

@@ -58,6 +58,8 @@ The C names US asm paths (`INCLUDE_ASM("asm/us/...")`); for another version the 
 
 ## Conventions for versions
 
+- `#if PAL_TV` for the PAL TV and timing (50 Hz clocks, fades and ATB steps, movie pacing, the 288-line picture,
+  SetVideoMode); it defaults to VERSION_PAL, and a port running PAL content at 60 Hz defines `PAL_TV 0`.
 - `#if VERSION_PAL` for what every PAL build shares (LibCrypt, 50 Hz timing, the 288-line picture, the PAL label
   font, layout for longer words); `#if VERSION_ES` / `_IT` / `_DE` for one language (its strings, a position).
 - A function whose C has the version's effect but not its instruction order stays asm for that version:

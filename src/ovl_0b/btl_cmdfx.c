@@ -16,7 +16,7 @@ void btl_setShadowSize(BtlUnit *unit, s32 width, u32 depth) {
 
 void btl_setUnitFade(BtlUnit *unit, s32 level) {
     BtlBgHeader *bg = btlbg_getHeader();
-#if VERSION_PAL
+#if PAL_TV
     btl_setModelAbr(unit->model, TPAGE_ABR(3));
     btl_fillModelRgb(unit->model, (s16)(bg->lightR * level / BTL_BRIGHTNESS_STEPS), (s16)(bg->lightG * level / BTL_BRIGHTNESS_STEPS), (s16)(bg->lightB * level / BTL_BRIGHTNESS_STEPS));
 #else

@@ -4464,7 +4464,7 @@ void btl_makePartyGreyCluts(void);
 void btl_saveEnemyCluts(u32 *);
 void btl_savePartyCluts(u32 *);
 /* btl_resetAtbSpeed: the ATB gauge's step a frame at the Battle Speed settings (PAL: faster, for 50 frames a second) */
-#if VERSION_PAL
+#if PAL_TV
 #define BTL_ATB_SPEED_SLOW 10
 #define BTL_ATB_SPEED_NORMAL 12
 #define BTL_ATB_SPEED_FAST 16
@@ -4485,7 +4485,7 @@ void btl_savePartyCluts(u32 *);
 #endif
 /* btl_setUnitBrightness: brightness 0 (black) .. STEPS - 1 (full), the light colour scaled to it. PAL fades over
  * 26 steps (about the time of NTSC's 32 at 50 Hz) */
-#if VERSION_PAL
+#if PAL_TV
 #define BTL_BRIGHTNESS_STEPS 26
 #define BTL_BRIGHTNESS_SCALE(c, b) ((s32)((c) * (b)) / BTL_BRIGHTNESS_STEPS)
 #define BTL_BRIGHTNESS_SHADE(c, b) ((s32)((c) * (b)) / BTL_BRIGHTNESS_STEPS)

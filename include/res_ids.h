@@ -126,7 +126,7 @@
 #define PAL_LOC_DIR "loc_gr"
 #endif
 /* the TV picture's lines, which game_setScreenHeight centres the display in (PAL 288) */
-#if VERSION_PAL
+#if PAL_TV
 #define SCREEN_H_TV 288
 #else
 #define SCREEN_H_TV SCREEN_H_NTSC
