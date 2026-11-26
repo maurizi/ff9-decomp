@@ -718,7 +718,7 @@ void btl_showCmdName(BtlCmd *cmd) {
                 break;
             case 0xFE:
                 name = nameBuf;
-#if VERSION_PAL /* (PAL: the word before the ability's name) */
+#if VERSION_ES || VERSION_IT /* (Spanish, Italian: the word before the ability's name) */
                 text_copy(name, (u8 *)text_getFrom(g_btlCmdNameTexts, 0));
                 text_append(name, btl_getAbilityName(cmd->subNo));
 #else

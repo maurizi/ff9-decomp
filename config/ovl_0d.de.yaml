@@ -1,0 +1,54 @@
+name: ovl_0d
+sha1: d22c4d890b332596ac18e2a52def254b44e9ec24
+options:
+  symbol_name_format: $VRAM_de
+  basename: ovl_0d
+  target_path: disks/de/ovl/0d.bin
+  base_path: ..
+  platform: psx
+  compiler: GCC
+
+  asm_path: asm/de/ovl_0d
+  src_path: src/ovl_0d
+  build_path: build/de
+  ld_script_path: build/de/ovl_0d.ld
+  ld_dependencies: yes
+  elf_path: build/de/ovl_0d.elf
+
+  symbol_addrs_path:
+    - config/symbols.de.txt
+    - config/symbols.psyq.de.txt
+    - config/symbols.ovl_0d.de.txt
+  undefined_funcs_auto_path: config/undefined_funcs_auto.ovl_0d.de.txt
+  undefined_syms_auto_path: config/undefined_syms_auto.ovl_0d.de.txt
+
+  find_file_boundaries: yes
+  use_legacy_include_asm: no
+  migrate_rodata_to_functions: yes
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+  asm_jtbl_label_macro: jlabel
+  ld_bss_is_noload: false
+  subalign: 4
+  ld_align_section_vram_end: false
+  ld_align_segment_vram_end: false
+
+segments:
+  - name: ovl_0d
+    type: code
+    start: 0x0
+    vram: 0x800A7000
+    bss_size: 0x0
+    subsegments:
+      - [0x0, rodata]   # overlay header word (overlay id), an object of its own
+      - [0x4, .rodata, tm_main]
+      - [0x50, .rodata, tm_game]
+      - [0x520, c, tm_main]
+      - [0xE04, c, tm_game]
+      - [0xC72C, .data, tm_main]
+      - [0xC730, data]
+
+  - [0xD000]

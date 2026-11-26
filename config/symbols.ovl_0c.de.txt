@@ -1,0 +1,704 @@
+w_movementChange = 0x800B1568; // type:func [string] "w_movementChange  %d -> %d"
+w_frameSetParameter = 0x800B7424; // type:func [string] "w_frameSetParameter illigal function #%d"
+w_frameGetParameter = 0x800B7A40; // type:func [string] "w_frameGetParameter illigal function #%d"
+w_memorymanHeapAlloc = 0x800B88EC; // type:func [string] "w_memorymanHeapAlloc ..."
+w_memorymanHeapFree = 0x800B89DC; // type:func [string] "w_memorymanHeapFree ..."
+w_memorymanDestructor = 0x800B8AE8; // type:func [string] "w_memorymanDestructor (Error) Memory leak ..."
+w_frmbufRequest = 0x800C225C; // type:func [string] prints s_wmStrFrmbufReqOver "w_frmbufRequest reqover [%d/%d]"
+w_musicUpdate = 0x800C3ED8; // type:func [string] "w_musicUpdate  Play/Ready/Waiting"
+w_musicGetID = 0x800C4010; // type:func [string] "w_musicGetID  Illigal SE Number #%d"
+w_musicRequestSend = 0x800C42DC; // type:func [string] prints the "w_musicRequestSend  ..." strings
+w_readtxRequest = 0x800C1DD0; // type:func [string] "w_readtxRequest/reqover[%d/%d]", "-- w_readtxRequest Error --"
+s_menuMainText = 0x800A8678; // force_not_migration:True [code] text bank menuMain_init passes to text_setBank (ovl_0a s_menuMainText)
+w_movementChangeSP1 = 0x800B31E4; // type:func [string] "w_movementChange SP1  %d -> %d"
+w_movementChangeSP2 = 0x800B3298; // type:func [string] prints s_wmStrMovementChangeSP2 "w_movementChange SP2"
+w_frameMapDestructor = 0x800B8050; // type:func [string] prints s_wmStrFrameMapDestructor "w_frameMapDestructor"
+w_frameSystemDestructor = 0x800B8094; // type:func [string] prints s_wmStrFrameSystemDestructor "w_frameSystemDestructor", ends with w_memorymanDestructor
+w_frameExtruct = 0x800B82B8; // type:func [string] prints s_wmStrFrameExtructExtract "w_frameExtruct  extract data [Address%x /Figure  %d]" and s_wmStrFrameExtructAlready "w_frameExtruct  already extracted"
+w_framePackGetPtr = 0x800B83B4; // type:func [string] prints s_wmStrFramePackGetPtrRange "w_framePackGetPtr  attempt to get %d element with %d max"
+g_worldMapDebugFlags = 0x800CCE7C; // [code] each bit gates a group of the overlay's debug printfs (4 w_music, 8 encounter, 0x20 w_movementChange, 0x40 w_memoryman and destructors, 0x100 w_frameExtruct, 0x200 texture)
+g_worldMapErrorMsg = 0x800CCE98; // [code] sprintf target printed as "==== ERROR ===== / %s" by w_readtxRequest, w_frmbufRequest and the no-polygon check
+g_worldMapError = 0x800CCE95; // [code] set to 1 beside every "==== ERROR ===== / %s" print
+wm_loadFile = 0x800A9C3C; // type:func [code] reads the world file at GameData.unk7FC[1], sets GameData.unk7E4 to its dependency table (block 0x14)
+wm_depFindBattle = 0x800A9E44; // type:func [code] dependency-table entry 0x110000|battle -> encounter bundle sector/length (world exit reason 2)
+wm_depFindBackground = 0x800A9EE4; // type:func [code] resolves the battle entry's link -> background sector/length (world exit reason 2)
+wm_depFindField = 0x800A9FE0; // type:func [code] dependency-table entry 0x50000|id -> field file sector/length (world exit reasons 1 and 3)
+wm_depFindArea = 0x800AA080; // type:func [code] resolves a field entry's link (0x06 area bundle) (world exit reasons 1 and 3)
+wm_getEncounterEntry = 0x800BBBD4; // type:func [code] [string] "- Encount Information -" debug print, picks the random-encounter entry for the player's area -> zone, topography and fog (main evt_rollEncounter)
+wm_applyEncounterEvents = 0x800BADC4; // type:func [code] for each set bit of event vars 0xC2 | 0xC6 << 8, copies battle[2] over battle[3] in the listed g_worldEncounterTable entries
+g_worldEncounterTable = 0x800CF480; // [code] 10-byte entries {u16 battle[4], u8 topography << 2 | pattern, u8 zone << 1 | fog}, world data pack entry 3 (func_800BA58C, wm_getEncounterEntry)
+g_worldEncounterZoneStart = 0x800D3108; // [code] first g_worldEncounterTable entry per zone, 2 x running sum of g_worldZoneEncounterCount (func_800BA58C)
+g_worldAreaZone = 0x800CCFE0; // [code] [string] area (cell attribute bits 8-13) -> zone, printed as "Now Zone" by wm_getEncounterEntry
+g_worldZoneEncounterCount = 0x800CD020; // [code] half the number of g_worldEncounterTable entries per zone (func_800BA58C)
+g_worldDataSet = 0x800CF474; // [code] 1, or 4 when the story counter is >= 0x2B52 (func_800B69B4), selects world data 0x41B.. or 0x41E.. and the +0xFE encounter entries
+g_worldFog = 0x800CCE77; // [string] printed as "Now Fog" by wm_getEncounterEntry, matched against the encounter entries' fog bit
+g_worldEncounterEventRows = 0x800D3314; // [code] world data pack entry 4 rows of 12 u16 entry numbers used by wm_applyEncounterEvents
+wm_blockVertsFog = 0x800B429C; // type:func [code] vertex pass (NCT, DPCS lit/fog colours, curvature, RTPT) that func_800BA2DC runs on a world block while g_worldFog is set, func_800BB07C passes the blocks of D_800D3758
+wm_blockVertsFar = 0x800B5428; // type:func [code] vertex pass func_800BA2DC runs on a block without fog when its view z (func_800BBE24) is outside -10000..11000 (func_800BB07C)
+wm_blockVertsNear = 0x800B6364; // type:func [code] vertex pass func_800BA2DC runs on a block without fog when its view z is inside -10000..11000, NCT colour only
+wm_blockFacesFog = 0x800B5000; // type:func [code] face pass (fog POLY_G3 + POLY_GT3 per front face) after wm_blockVertsFog in func_800BA2DC
+wm_blockFacesFar = 0x800B58AC; // type:func [code] face pass after wm_blockVertsFar in func_800BA2DC
+wm_blockFacesNear = 0x800B65C4; // type:func [code] face pass after wm_blockVertsNear in func_800BA2DC, culls off-screen faces, no fog primitive
+wm_modelVerts = 0x800B474C; // type:func [code] vertex pass with curvature that func_800BA458 runs (modes 0, 1) on the pack models it places with ScaleMatrix/CompMatrix
+wm_modelVertsFlat = 0x800B4C08; // type:func [code] vertex pass without the curvature that func_800BA458 runs in mode 2
+wm_modelFaces = 0x800B5CFC; // type:func [code] face pass (semi-transparent POLY_GT3) func_800BA458 runs in modes 0 and 2
+wm_modelFacesFog = 0x800B5FFC; // type:func [code] face pass func_800BA458 runs in mode 1 wm_modelFaces plus fog POLY_G3s
+s_menuMain = 0x800D5468; // [code] world-map copy of ovl_0a s_menuMain (same source linked into both overlays)
+menuMain_init = 0x800CC710; // type:func [code] D_8006E5B0[0].init (world screen table), copy of ovl_0a menuMain_init
+menuMain_update = 0x800CC7EC; // type:func [code] D_8006E5B0[0].update, copy of ovl_0a menuMain_update
+menuMain_exit = 0x800CC81C; // type:func [code] D_8006E5B0[0].exit, copy of ovl_0a menuMain_exit
+menuMain_setCursor = 0x800CC84C; // type:func [code] main func_80036560 calls it in mode 3 (world), copy of ovl_0a menuMain_setCursor
+menuMain_initPanels = 0x800CB460; // type:func [code] copy of ovl_0a menuMain_initPanels
+menuMain_input = 0x800CC858; // type:func [code] copy of ovl_0a menuMain_input (table s_menuMainInput)
+menuMain_inputCommand = 0x800CB5C0; // type:func [code] s_menuMainInput[0], copy of ovl_0a menuMain_inputCommand
+menuMain_inputMember = 0x800CB690; // type:func [code] s_menuMainInput[1], copy of ovl_0a menuMain_inputMember
+menuMain_inputOrder = 0x800CB768; // type:func [code] s_menuMainInput[2], copy of ovl_0a menuMain_inputOrder
+menuMain_selectCommand = 0x800CC578; // type:func [code] copy of ovl_0a menuMain_selectCommand
+menuMain_reorder = 0x800CB8F4; // type:func [code] copy of ovl_0a menuMain_reorder
+menuMain_swapPortraits = 0x800CBA04; // type:func [code] copy of ovl_0a menuMain_swapPortraits
+menuMain_onSlideInDone = 0x800CC5F8; // type:func [code] done-callback of the last s_menuMainSlideIn tween, copy of ovl_0a menuMain_onSlideInDone
+menuMain_updatePanels = 0x800CC8F4; // type:func [code] copy of ovl_0a menuMain_updatePanels
+menuMain_draw = 0x800CC8BC; // type:func [code] copy of ovl_0a menuMain_draw
+menuMain_drawParty = 0x800CC96C; // type:func [code] copy of ovl_0a menuMain_drawParty
+menuMain_drawMember = 0x800CBB78; // type:func [code] copy of ovl_0a menuMain_drawMember
+menuMain_drawPortraitShade = 0x800CBE24; // type:func [code] copy of ovl_0a menuMain_drawPortraitShade
+menuMain_drawTimeGil = 0x800CBF44; // type:func [code] copy of ovl_0a menuMain_drawTimeGil
+menuMain_drawLocation = 0x800CC07C; // type:func [code] copy of ovl_0a menuMain_drawLocation
+menuMain_drawCursor = 0x800CC168; // type:func [code] copy of ovl_0a menuMain_drawCursor
+menuMain_updateHelp = 0x800CC350; // type:func [code] help callback set by menuMain_init, copy of ovl_0a menuMain_updateHelp
+menuMain_setExpHelp = 0x800CC40C; // type:func [code] copy of ovl_0a menuMain_setExpHelp
+menuMain_setEquipHelp = 0x800CC604; // type:func [code] copy of ovl_0a menuMain_setEquipHelp
+s_menuMainInput = 0x800CDFEC; // [code] {menuMain_inputCommand, menuMain_inputMember, menuMain_inputOrder}, copy of ovl_0a s_menuMainInput
+s_menuMainPanelRects = 0x800CDFF8; // [code] copy of ovl_0a s_menuMainPanelRects
+s_menuMainSlideIn = 0x800CE038; // [code] copy of ovl_0a s_menuMainSlideIn, the last entry calls menuMain_onSlideInDone
+s_menuMainTimeGilRect = 0x800CE078; // [code] = &s_menuMain.panels[4] rect, menuMain_drawTimeGil
+s_menuMainLocationRect = 0x800CE080; // [code] = &s_menuMain.panels[5] rect, menuMain_drawLocation
+s_menuMainGilSuffix = 0x800CE07C; // [code] glyph strcat'd after the gil number, menuMain_drawTimeGil
+s_menuMainEquipLabels = 0x800CE084; // [string] weapon/head/arm/body/accessory kana labels, menuMain_setEquipHelp
+s_menuMainExpText = 0x800D5448; // [code] exp buffer of menuMain_setExpHelp
+s_menuMainNextText = 0x800D5458; // [code] exp-to-next buffer of menuMain_setExpHelp
+wm_projectMesh = 0x800C7940; // type:func [code] byte-identical C to ovl_0a fldmdl_projectMesh, w_movement func_800AF66C before the asm group drawer func_800C709C
+wm_initModel = 0x800C7BD4; // type:func [code] identical C to fldmdl_initModel, wm_main func_800AA15C with the world allocation pointer
+wm_buildPackets = 0x800C7D20; // type:func [code] identical C to fldmdl_buildPackets, wm_main func_800AA15C after wm_initModel
+wm_drawMeshC = 0x800C897C; // type:func [code] fldmdl_drawMeshC with OT index (sum z)>>6 instead of >>4, no callers (the asm func_800C709C is used)
+wm_applyScale = 0x800C94B0; // type:func [code] identical C to fldmdl_applyScale, func_800AF66C after building the world matrix
+wm_cullBehindCamera = 0x800C95F4; // type:func [code] identical C to fldmdl_cullBehindCamera, no callers
+wm_calcBoneMatrices = 0x800C96D8; // type:func [code] identical C to fldmdl_calcBoneMatrices (only the animation header type differs), func_800AF66C with the object's animation frame
+wm_projectMeshClipY = 0x800C9FF8; // type:func [code] identical C to fldmdl_projectMeshClipY, func_800AF66C when the object is in a zone with depth (y limit = pos.y - depth + 100)
+wm_drawMeshClipY = 0x800CA204; // type:func [code] fldmdl_drawMeshClipY with OT shift >>5/>>3 instead of >>4/>>2, paired with wm_projectMeshClipY in func_800AF66C
+wm_getSpriteFrameCount = 0x800CAE2C; // type:func [code] returns WmSprHdr.unk0 & 0x7FFF, which wm_drawSprite3D uses as the frame count, func_800C53DC/func_800C5A48 wrap frames with it
+wm_drawSprite3D = 0x800CAE38; // type:func [code] places a WmSprHdr frame (frame % count) at pos with optional rotation/scale/ABR, sets the GTE matrices and emits it with the asm func_800CB1EC, returns the packet pointer
+wm_loadImagePack = 0x800CB0C8; // type:func [code] LoadImage of every image (RECT header + pixels) and then every CLUT RECT of an image pack, func_800BA58C
+wm_drawMesh = 0x800C70C8; // type:func [code] hand-written asm group drawer called right after wm_projectMesh (the C twin is wm_drawMeshC)
+wm_initEffects = 0x800C4A88; // type:func [code] called by w_frame init, links 60 WmNodes into the free list and empties the active list, resets the block-effect angles/counters
+wm_spawnEffect = 0x800C6F2C; // type:func [code] (x,y,z,type,size) takes a node off the free list, inserts it in the active list with sprite w_framePackGetPtr(pack, type+7), w_movement spawns wakes/dust behind the player
+wm_freeEffect = 0x800C707C; // type:func [code] unlinks a node and pushes it on the free list (D_800D4848)
+wm_updateEffects = 0x800C5408; // type:func [code] per-frame (w_frame mode 1/2), smooths the speed ratio, moves each active node by type, ages it and frees it at its lifetime or last sprite frame
+wm_drawEffects = 0x800C4E04; // type:func [code] w_frame draw step, projects each active node (func_800BBE24) and draws its sprite frame with func_800CAE0C, per-type rotation/scale
+wm_updateBlockFx = 0x800C6A20; // type:func [code] (block attr unk21) called per visible block from tu_800BA528, advances the block's model angles and spawns effects from emitter table pack entry id+0x28
+wm_drawBlockFx = 0x800C5A74; // type:func [code] (block attr unk21) called per drawn block from tu_800BA528, draws the block's extra pack models 0x35-0x41 (ids 4, 6, 7) with their own light/back colour
+wm_termEffects = 0x800C6F24; // type:func [code] empty, called by w_frameSystemDestructor, the effect module's teardown slot
+g_worldEffectFree = 0x800D4878; // [code] free-list head, wm_initEffects/wm_spawnEffect/wm_freeEffect
+g_worldEffectActive = 0x800D53D0; // [code] active-list head walked by wm_updateEffects/wm_drawEffects, wm_spawnEffect inserts after it
+g_worldEffectNodes = 0x800D4A70; // [code] WmNode[60] pool linked into the free list by wm_initEffects
+g_worldEffectFreeTail = 0x800D5418; // [code] free-list tail sentinel (unk8 NULL), wm_initEffects
+g_worldEffectActiveTail = 0x800D48F0; // [code] active-list tail sentinel, wm_initEffects
+g_worldEffectSpeedTarget = 0x800D53F8; // [code] abs(player speed D_800CE3C0 << 12 / vehicle max D_800CE3C8->unk2), wm_updateEffects
+g_worldEffectSpeed = 0x800D4A68; // [code] g_worldEffectSpeedTarget smoothed 1/32 per frame, scales types 14/15/18/19/22 in wm_drawEffects
+wm_entry = 0x800A8880; // type:func [code] main's mode-3 case calls it after game_loadModeOverlay(3) (like btl_entry), wm_init, wm_main until gameState flags 0x1001, wm_shutdown
+wm_main = 0x800A88E4; // type:func [code] per-map loop (arg GameData.unk7DC world id) - wm_load, per-frame update/draw until flags 0x3001, then wm_exit, counterpart of fld_main
+wm_init = 0x800A8B34; // type:func [code] once per mode-3 entry - allocates the WorldMap context, vsyncMode 3, sets GameData callbacks unk838/83C/8BC, loads world data, sounds, shadow texture
+wm_shutdown = 0x800A8CC4; // type:func [code] end of wm_entry - zeroes both pad actuator buffers D_800739B0, w_frameSystemDestructor, wm_freeWorldData
+wm_allocContext = 0x800A8D10; // type:func [code] places the 0x3000-byte WorldMap context at D_80067944+0x32000 into GameData.unk8E4 and advances the allocator g_modeHeap
+wm_resetContext = 0x800A8D48; // type:func [code] zeroes the WorldMap context fields (unk10 = -1, unk14[0x34] cleared)
+wm_loadSoundBanks = 0x800A8D98; // type:func [code] items 0x9017B and 0x90139 (0x9xxxx = sound, see wm_soundCommand) - 0x17B is parked in VRAM (size in WorldMap.unk10), 0x139 goes to func_80055E14
+wm_loadResidentMusic = 0x800A8F38; // type:func [code] copies music item 0x70064 (id 100) to GameData.unk818, which wm_soundCommand plays in slot 1 when asked for music 100
+wm_loadShadowTexture = 0x800A8FAC; // type:func [code] moves TIM 0x42774 to clut 0x280,0xDE / pixels 0x330,0xB0 - the same VRAM spots wm_initShadowPrims gives the shadow POLY_FT4s
+wm_loadWorldData = 0x800A9010; // type:func [code] reads dir-1 file wm_getWorldDataFileId (from the preload cache if present) to D_80067944+0x34000, registers it, stores it in WorldMap.unkC
+wm_freeWorldData = 0x800A91D4; // type:func [code] db_unregister of WorldMap.unkC (registered by wm_loadWorldData), called from wm_shutdown
+wm_getWorldDataFileId = 0x800A9248; // type:func [code] returns 0x2712, or 0x2716 when story counter g_evtGlobalVars.h[0] >= 0x2B52 (same test as g_worldDataSet)
+wm_load = 0x800A926C; // type:func [code] per-map load (arg = world id) - stores GameData.unk7DC, wm_loadFile, area/map lookups, evt_init on the map file, model slots, counterpart of fld_load
+wm_exit = 0x800A95C0; // type:func [code] after the map loop - frees the map, then switches on WorldMapObj.unk1B (2 battle, 3 world, 1 field) to set sectors/ids and the next game mode, counterpart of fld_exit
+wm_setupMapObj = 0x800A98D8; // type:func [code] points WorldMap.unk8 at the embedded object unk48, sets its load buffer to D_80067944+0x5EB00, allocator after the context
+wm_resetMapObj = 0x800A9918; // type:func [code] resets every WorldMapObj field (exit reason unk1B = 3, swirl centre 160,109, unk24/unk26 = -1)
+wm_findAreaData = 0x800A99E4; // type:func [code] WorldMapObj.unk14 = registered item 0x60000|arg1 (area bundle, GameData.unk7DE)
+wm_findMapScript = 0x800A9A24; // type:func [code] WorldMapObj.unk10 = registered item 0x50000|id, the data wm_load passes to evt_init and func_80049ED8
+wm_fetchParkedSound = 0x800A9A64; // type:func [code] StoreImage of the VRAM rect wm_loadSoundBanks used (WorldMap.unk10 bytes) back to D_80067944+0x91800
+wm_uploadParkedSound = 0x800A9B74; // type:func [code] after the music load finishes (wm_soundCommand 0xC00 = 0) sends the D_80067944+0x91800 copy to func_80055E14, sets WorldMap.unk10 = -1
+wm_freeFile = 0x800A9E04; // type:func [code] db_unregister of WorldMapObj.unk34[1], which wm_loadFile registered, called by wm_exit
+wm_loadActorModel = 0x800AA17C; // type:func [code] GameData.unk838 callback (main func_80021698 passes 0x20000|model, actor) - takes a model slot, looks up model + default animation, builds prims
+wm_findDefaultAnim = 0x800AA3BC; // type:func [code] table item 0x120000 maps a model id to its animation id (returns 0x30000|anim, -1 if none), used by wm_loadActorModel
+wm_drawShadow = 0x800AA438; // type:func [code] projects a 3x3 grid (SHADOW_PT) into the 4 POLY_FT4 shadow quads of WmObjEnt arg1, links each at its deepest corner in the OT
+wm_initShadowPrims = 0x800AAD2C; // type:func [code] func_80062E3C with clut 0x280,0xDE and tpage 0x330,0xB0 (the shadow texture) for arg1 WmObjEnt entries, returns the next free address
+wm_calcShadowMatrix = 0x800AAD68; // type:func [code] matrix for wm_drawShadow - joint arg4's forward direction flattened to xz, scaled by WmObjEnt unk1/unk2, offset unk4_12/unk4_22, y = arg3
+wm_soundCommand = 0x800AB0E0; // type:func [code] GameData.unk83C handler (event opcodes 0xC5-0xC8, menulist/msg SE 0xD000) - music play/stop/volume (0x7xxxx), SE (0x8xxxx), streamed loads (0x9xxxx)
+wm_calcSoundPanVolume = 0x800AC040; // type:func [code] projects a 3D point with GameData.unk18 and returns pan (0-255 from screen x) and volume (127 scaled down by depth), no callers
+wm_setMusicVolumeFade = 0x800AC23C; // type:func [code] stores the music volume GameData.unk826[0], for a fade to 0 records its duration (unk842) and VSync time (unk8C4)
+wm_isMusicFadingOut = 0x800AC27C; // type:func [code] true while VSync(-1) - GameData.unk8C4 < unk842 (the fade-out wm_setMusicVolumeFade started)
+wm_findSoundFile = 0x800AC2BC; // type:func [code] CD sector (+ byte size) of a sound id - 0x7xxxx music through the dependency table (dep_find), else file_find(0xB, id)
+wm_depGetLink = 0x800AC364; // type:func [code] returns the link (unkC) of dependency-table entry key arg0, -1 if absent (music id -> its data in wm_soundCommand)
+wm_unpackMusic = 0x800AC3C8; // type:func [code] memcpy of the 0x70000 item found in the loaded pack to the pack's start (end of the wm_soundCommand music load)
+wm_streamSoundChunk = 0x800AC444; // type:func [code] CD-read chunk callback of the wm_soundCommand music load - finds item 0x90000|GameData.unk852 and feeds the chunk to func_80055E14
+wm_clearOT = 0x800AC5A0; // type:func [code] ClearOTagR of this frame's OT (GameData.unk10[unk8] - 8, 0x1010 entries), first call of every wm_main frame
+wm_endFrame = 0x800AC5E8; // type:func [code] end of every wm_main frame - soft reset on L1+L2+R1+R2+Start+Select (0xF09), DrawSync/VSync, PutDispEnv, DrawOTag, swaps draw buffers
+wm_startBattleTransition = 0x800AC7F4; // type:func [code] when the world frame returns 3 (encounter) - swirl centre from the player's screen pos, battle music, SEs 0x27A-0x27C, flags 0x2F / 0x300
+wm_updateBattleTransition = 0x800ACB1C; // type:func [code] runs while WorldMap flag 0x400 is clear - swirl (swirl_update) until done, seeks/loads the battle music, then sets gameState 0x1000 to leave
+wm_findBattleMusic = 0x800ACE44; // type:func [code] WorldMapObj.unk26 = link of kind 7 (music) of dependency entry 0x110000|battle, default the current music GameData.unk81C[0]
+wm_togglePause = 0x800ACF0C; // type:func [code] pad 0x04000000 toggles GameData flag 0x100 (wm_main skips updates, wm_endFrame skips DrawOTag), stops sound, draws a grey 320x218 tile and text 235
+wm_copyViaVram = 0x800AD134; // type:func [code] func_8001DAA4 copy, through VRAM rect 0x280,0 320x218 while WorldMap flag 0x400 is clear (battle transition), else the default rect
+wm_saveDepTable = 0x800AD1A0; // type:func [code] at battle start copies the dependency table (unk2 entries of 16 bytes) to D_80067944+0x146F00 and repoints GameData.depTable there
+wm_initCamera = 0x800AD224; // type:func [code] world start-up (func_800B69B4) - projection 0xDC, SetGeomOffset 160,112, up vector, default preset D_800CCA68[1], resets view/smooth state
+wm_updateCamera = 0x800AD3BC; // type:func [code] per frame - preset, follow, eye offset from yaw (unkC) and distance, then wm_lookAt into D_800CF448 (GameData.unk18) and the view direction
+wm_cameraFollow = 0x800AD758; // type:func [code] moves the camera target g_worldCameraTarget and eye g_worldCameraEye after the player with damping, walkmesh floor under the eye, height limits
+wm_updateCameraPreset = 0x800AE2AC; // type:func [code] computes g_worldCameraParams from the area's preset group (w_frameGetParameter 0xC0), mode row and view blend, or blends from the old params
+wm_calcCameraPreset = 0x800AE4F4; // type:func [code] lerps presets D_800CCA68[D_800CCACC[row][group][0/1]] by altitude (wm_cameraAltitudeBlend), then toward [2] by arg3, into arg4
+wm_toggleCameraView = 0x800AE69C; // type:func [code] pad 0x800000 when the mode allows (unk9) - starts unk880.unk2 moving to 0 or 0x1000 (blend toward the third preset)
+wm_getCameraTarget = 0x800AE770; // type:func [code] returns g_worldCameraTarget, event opcode 0xB8 puts an actor there (main event.c)
+wm_getCameraEye = 0x800AE77C; // type:func [code] returns g_worldCameraEye, event opcode 0xB7 puts an actor there (main event.c)
+wm_updateCameraNoView = 0x800AE788; // type:func [code] wm_updateCameraPreset + wm_cameraFollow without the view matrix, run once in the start-up frame (w_frame func_800B6BC4/wm_runSetupStep)
+wm_blendCameraPreset = 0x800AE7B0; // type:func [code] starts a blend from the current camera params to preset row arg0 at speed arg1 (w_movementChange passes mode unk11, 0x200 or 0x40)
+wm_getCameraViewState = 0x800AE81C; // type:func [code] 0 / 2 when unk880.unk2 (view blend) is 0 / 0x1000, 1 while it moves
+wm_toggleCameraAutoTurn = 0x800AE854; // type:func [code] flips unk880.unk11, while it is 0 the camera yaw follows the player (func_800B2C24/func_800B2E54) and L/R turn the airship
+wm_cameraSmooth = 0x800AE88C; // type:func [code] [string] w_frameSetParameter 25 "Camera Smooth" - sets the per-axis flags that ease the camera target to the player in wm_cameraFollow
+wm_lookAt = 0x800AE8AC; // type:func [code] builds a view matrix from eye arg1, target arg2 and up arg3 (normalised forward, two cross products), t = -R*eye
+wm_cameraAltitudeBlend = 0x800AEAC0; // type:func [code] (height - 1000) * 4096 / 4500 clamped 0..0x1000, the altitude factor of wm_calcCameraPreset
+wm_initMovement = 0x800AEB08; // type:func [code] world start-up - player = dummy actor, vehicles NULL, mode -1, speeds/flags 0, poly caches and per-type state cleared, mode 0/9 music by data set
+wm_setMountPalette = 0x800AECA0; // type:func [code] actor types 3-7 pick palette set 0-4 of pack 1 and copy it into the three WmPalAnim entries of that actor's model
+wm_findVehicles = 0x800AEF3C; // type:func [code] scans world actors - types 1/2, 3-7 (g_worldMountActor), 8-10 (g_worldVehicleActor), sets the camera yaw behind the player after a field
+wm_drawActors = 0x800AF0B8; // type:func [code] per visible world actor inside the view cone and range - wm_setActorFog, wm_drawActorModel, wm_drawActorShadow (not for type 8 or a ridden player)
+wm_setActorFog = 0x800AF440; // type:func [code] far colour from the sky preset lerped by the actor's altitude and depth fade of its WmPalAnim palettes (func_800B3998 + LoadImage)
+wm_drawActorModel = 0x800AF698; // type:func [code] model matrix from the actor's rotation/position, relocates its animation (0x30000|unk36), two passes per group, [string] "Illigal Animation Data"
+wm_drawActorShadow = 0x800AF8EC; // type:func [code] sizes/fades the actor's WmObjEnt by height and distance, offsets the OT by D_800CF442, calls wm_drawShadow (fixed size for type 0xE)
+wm_updateActors = 0x800AFD0C; // type:func [code] per frame (w_frame func_800B7098) - player moves (wm_movePlayer), other actors get floor height, wm_updateActorHeight, camera auto-turn, roll decay
+wm_updateActorHeight = 0x800B021C; // type:func [code] actor y = floor (D_800CCCC0.unkE) + ride offset (wm_getTerrainHeightOffset, eased), or clamped above the floor for flying types (unk3)
+wm_movePlayer = 0x800B03A4; // type:func [code] moves the player by g_worldPlayerSpeed - ground modes sweep +-angles to slide along walls (wm_tryStep), airborne modes add climb speed
+wm_tryStep = 0x800B0D98; // type:func [code] steps arg0 by arg3 along heading + arg1, walkmesh lookup, accepts if the cell type is in mode arg2's mask (unk14) and the unk1 transition rule passes
+wm_findGetoffPos = 0x800B1088; // type:func [code] [string] w_frameSetParameter 28 "Get Getoffpos" - searches 8 directions x 8 steps for a free spot by mode (7, 8/9, other), adds terrain offset
+wm_controlWalk = 0x800B17E0; // type:func [code] control type 0 - heading = camera yaw + stick angle, speed = mode unk2, L/R (0x100000/0x200000) turn the camera, terrain dust/splash effects
+wm_controlSteer = 0x800B1CFC; // type:func [code] control type 2 - stick X turns by mode unk4, either stick Y throttles (smoothed by D_800CCE24), loop SE volume by speed, wake effects
+wm_controlFly = 0x800B20E4; // type:func [code] control type 1 - turn (unk4), forward (unk2, right stick Y), climb (unk5, left stick Y), camera roll, auto-pilot steering, water spray when low
+wm_cameraAutoTurnWalk = 0x800B2C50; // type:func [code] control types 0/3 - turns camera yaw toward the player heading g_worldPlayerHeading with a dead zone, gain g_worldCameraTurnGain
+wm_cameraAutoTurnVehicle = 0x800B2E80; // type:func [code] control types 1/2 - eases camera yaw toward the player's rotY (fast while g_worldCameraRecenter), unless turned by hand or auto-turn off
+wm_snapActorsToFloor = 0x800B30EC; // type:func [code] every world actor - walkmesh floor and ride offset, wm_updateActorHeight, unk40 = pos, w_frameSetParameter 29 "Call Chocobo" and map-ready call it
+wm_testCellType = 0x800B336C; // type:func [code] bit (cell & 0xFC) >> 2 (topography) of the 64-bit mask arg0 (word 1 = types 0-31, word 0 = 32-63)
+wm_getLeftStickX = 0x800B33C4; // type:func [code] analog pad (type 7) byte D_8007393A (left X, pad.c maps it to 0x80) with dead zone, else d-pad left/right -> -0x80/0x80
+wm_getLeftStickY = 0x800B3488; // type:func [code] analog pad byte D_8007393B (left Y) with dead zone, else d-pad up/down (0x10/0x40) -> -0x80/0x80
+wm_getRightStickY = 0x800B3550; // type:func [code] analog pad byte D_80073939 (right Y, inverted) with dead zone, else buttons 0x80000/0x20000 -> -0x80/0x80, forward input of wm_controlFly
+wm_autoPilotOn = 0x800B3620; // type:func [code] [string] w_frameSetParameter 34 "Auto Pilot ON" - state 2, destination = event var b[0x67] - 1, saves the camera auto-turn flag
+wm_autoPilotOff = 0x800B3664; // type:func [code] [string] w_frameSetParameter 38 "Auto Pilot OFF" - clears the auto-pilot state, restores the camera auto-turn flag
+wm_getTerrainHeightOffset = 0x800B36E0; // type:func [code] D_800CCB28[arg0][class of cell topography] (class 0 = types 0x24-0x26, sets *arg2), the ride offset wm_updateActorHeight adds to the floor
+wm_controlPlayer = 0x800B378C; // type:func [code] dispatches on mode unk0 (0 wm_controlWalk, 1 wm_controlFly, 2 wm_controlSteer), then the view toggle and camera auto-turn buttons
+g_worldMusicReqId = 0x800CCA3C; // [code] sound id of the pending streamed load in wm_soundCommand (byte 2 = kind, 7 music / 9 sound data)
+g_worldMusicReqKind = 0x800CCA40; // [code] command kind of the pending wm_soundCommand request, -1 = none (7 load only, 9 resume)
+g_worldMusicSector = 0x800CCA44; // [code] CD sector of the file being streamed by wm_soundCommand (wm_findSoundFile)
+g_worldPauseTile = 0x800CE0F8; // [code] grey 320x218 TILE drawn by wm_togglePause
+g_worldPauseTpage = 0x800CE108; // [code] DR_TPAGE (0xE1000240) linked before g_worldPauseTile by wm_togglePause
+g_worldPauseOT = 0x800CE110; // [code] one-entry OT wm_togglePause draws the pause screen into
+g_worldCamera = 0x800CE120; // [code] = &GameData.unk880 (wm_initCamera) - yaw unkC, yaw offset unkE, view blend unk2/unk4/unk8, kept across scenes
+g_worldCameraFlags = 0x800CE118; // [code] the same &GameData.unk880, used only for byte unk11 (camera auto-turn off, wm_toggleCameraAutoTurn)
+g_worldCameraSmoothX = 0x800CE11C; // [code] set by wm_cameraSmooth, wm_cameraFollow eases the target x toward the player by 1/8 per frame until within 16
+g_worldCameraSmoothY = 0x800CE11D; // [code] as g_worldCameraSmoothX for the target y
+g_worldCameraSmoothZ = 0x800CE11E; // [code] as g_worldCameraSmoothX for the target z
+g_worldCameraLookupFix = 0x800CE11F; // [code] [string] w_frameSetParameter 5 "Camera Lookup Fix mode" - while set wm_cameraFollow keeps the target/eye heights
+g_worldCameraRoll = 0x800CE130; // [code] z rotation of the camera up vector (wm_updateCamera), leans with turning in wm_controlFly (limit mode unk6), decays in wm_updateActors
+g_worldCameraTarget = 0x800CE138; // [code] camera look-at point following the player (wm_cameraFollow), world drawn relative to it, wm_getCameraTarget
+g_worldCameraPolyCache = 0x800CE148; // [code] four walkmesh poly caches for the floor probes under the camera eye in wm_cameraFollow
+g_worldCameraBlendSpeed = 0x800CE1B8; // [code] per-frame step of the camera preset blend (wm_blendCameraPreset), 0 = no blend
+g_worldCameraEye = 0x800CE1C8; // [code] camera position = player + eye offset, eased in y, floor-limited (wm_cameraFollow), wm_getCameraEye
+g_worldCameraBlend = 0x800CE1D8; // [code] progress 0..0x1000 of the camera preset blend (wm_updateCameraPreset)
+g_worldCameraUp = 0x800CE1E0; // [code] (0,-20000,0), rotated by roll and yaw into the up vector of wm_lookAt (wm_updateCamera)
+g_worldCameraBlendRow = 0x800CE1F0; // [code] preset row the blend goes to (wm_blendCameraPreset arg0)
+g_worldCameraTargetHeight = 0x800CE1F4; // [code] target height above the player = params[4], lowered with altitude in modes 8/9 (wm_updateCamera)
+g_worldCameraEyeOffset = 0x800CE1F8; // [code] sin/cos(yaw) * distance params[1], height params[2] - eye offset from the player (wm_updateCamera)
+g_worldCameraDir = 0x800CE200; // [code] normalised horizontal direction from eye to target (wm_updateCamera), used for culling/looking ahead in tu_800BA528
+g_worldCameraParams = 0x800CE218; // [code] current camera preset {projection, distance, eye height, min eye height, target height} (wm_updateCameraPreset), [0] -> GameData.unkA
+g_worldCameraParamsFrom = 0x800CE228; // [code] copy of g_worldCameraParams at the start of a preset blend (wm_blendCameraPreset)
+g_worldCameraFourProbes = 0x800CE222; // [code] = mode unk8 == 0, wm_cameraFollow probes the floor at four points around the eye instead of one
+g_worldCameraHold = 0x800CE232; // [code] 1 at wm_initCamera, cleared when the map blocks are loaded (tu_800BA528 func_800BD3F8), wm_updateCamera skips preset/follow while set
+g_worldCameraPresets = 0x800CCA94; // [code] camera presets (Unk800CE1E8, 5 s16) indexed through D_800CCACC by wm_calcCameraPreset
+g_worldCameraPresetIndex = 0x800CCAF8; // [code] [row][group][3] preset numbers - low / high altitude / alternate view (wm_calcCameraPreset)
+g_worldAreaCameraGroup = 0x800CCA54; // [code] area (w_frameGetParameter 0xC0) -> camera preset group (wm_updateCameraPreset)
+g_worldCameraGroupOverride = 0x800CCA4C; // [code] when not -1 replaces the area's camera preset group (wm_updateCameraPreset)
+g_worldCameraDistScale = 0x800CCA50; // [code] multiplies the preset distance (/4096) in wm_updateCamera
+g_worldDummyActor = 0x800CE240; // [code] actor g_worldPlayer points to until the real player exists (wm_initMovement)
+g_worldPlayer = 0x800CE40C; // [code] the controlled actor (func_8004AE00) that wm_movePlayer/wm_control* move and the camera follows
+g_worldMoveMode = 0x800CE3F4; // [code] movement mode = event var b[0xBE] (w_movementChange), index into g_worldMoveModes
+g_worldMoveModeInfo = 0x800CE3F8; // [code] &g_worldMoveModes[g_worldMoveMode] (w_movementChange)
+g_worldMoveModes = 0x800CCB9C; // [code] 0x1C-byte movement mode table (control type, speeds, music, loop SE, camera row, allowed cell types), selected by w_movementChange
+g_worldPlayerHeading = 0x800CE3FC; // [code] heading the player turns toward (wm_controlWalk) and moves along (wm_tryStep)
+g_worldPlayerSpeed = 0x800CE3F0; // [code] forward speed per frame from the wm_control* functions, used by wm_movePlayer
+g_worldPlayerClimbSpeed = 0x800CE2A8; // [code] vertical speed from wm_controlFly, added to y by wm_movePlayer for airborne modes
+g_worldPlayerTurn = 0x800CE410; // [code] per-frame rotY change set by wm_controlSteer/wm_controlFly
+g_worldSpeedSmooth = 0x800CE3EC; // [code] smoothed forward input of wm_controlSteer/wm_controlFly, zeroed by w_movementChange and w_frameSetParameter 37
+g_worldClimbSmooth = 0x800CE2A6; // [code] smoothed climb input of wm_controlFly, zeroed with g_worldSpeedSmooth
+g_worldCameraTurnedByHand = 0x800CE3EE; // [code] set while L/R turn the camera (wm_control*), stops the camera auto-turn
+g_worldCameraTurnGain = 0x800CE404; // [code] 0x1000 while the player moves, -0x200 per still frame, scales wm_cameraAutoTurnWalk
+g_worldCameraRecenter = 0x800CE2AC; // [code] set when the auto-turn is switched back on, makes wm_cameraAutoTurnVehicle turn fast until within 100
+g_worldAutoPilot = 0x800CE28C; // [code] auto-pilot state 0 off / 2 turning / 1 flying (wm_autoPilotOn, wm_controlFly, wm_autoPilotOff)
+g_worldAutoPilotDist = 0x800CE414; // [code] last distance to the auto-pilot destination, wm_controlFly stops the auto-pilot when it grows or is < 50
+g_worldAutoPilotDest = 0x800CF4B0; // [code] auto-pilot destination index into D_800CD10C (event var b[0x67] - 1, wm_autoPilotOn)
+g_worldAutoPilotSavedAutoTurn = 0x800CE29C; // [code] camera auto-turn flag saved by wm_autoPilotOn, restored by wm_autoPilotOff
+g_worldMountActor = 0x800CE298; // [code] actor of type 3-7 (wm_findVehicles), its palette set by type (wm_setMountPalette), its heading taken when modes 1-6 start/end
+g_worldVehicleActor = 0x800CE400; // [code] actor of type 8, 9 or 10 (wm_findVehicles), drawn on the map (tu_800BA528), banking unk24 damped in wm_updateActors
+g_worldPlayerPosChanged = 0x800CE28E; // [code] set each frame when the player's pos differs from unk40 (w_frame func_800B7098)
+g_worldPlayerStepped = 0x800CCE80; // [code] cleared in wm_updateActors, set in wm_movePlayer when the mode counts steps (unkD), event.c copies it to D_8007AEAC (player moved)
+g_worldDrawActors = 0x800CE294; // [code] 1 after wm_initMovement, w_frame func_800B72A4 runs wm_drawActors only while set
+g_worldMountPaletteOverride = 0x800CE2B0; // [code] when non-zero wm_setMountPalette uses palette set value-1 instead of the mount's type
+g_worldPolyCache = 0x800CE2B8; // [code] recently hit walkmesh polygons per actor type (D_800CCCC0.unk5), reset by wm_initMovement, used by wm_tryStep
+g_worldActorTypeInfo = 0x800CCCEC; // [code] 22 entries indexed by actor unk11 - shadow size/joint, flying flag, current cell attribute unk8, ride offset unkC, floor y unkE
+g_worldTerrainHeightOffsets = 0x800CCB54; // [code] [row][9] ride offsets by terrain class (wm_getTerrainHeightOffset, wm_findGetoffPos)
+g_worldWaterCellTypes = 0x800CCB4C; // [code] cell-type mask - walking or low flying over these spawns splash/spray effects at y -100/-200 (wm_controlWalk, wm_controlFly)
+g_worldUsePolyCache = 0x800D30F6; // [code] cleared by wm_movePlayer at nine fixed spots and inside the sphere zone, w_memoryman walkmesh lookup ignores the cache when 0
+wm_initBuffers = 0x800B6934; // type:func [code] sets the prim buffers D_800CF420 (0x801A2300/0x801C8100), texture slots D_800CE3E8, chunk buffer D_800CF408 (0x80138800), first call of func_800B69B4
+wm_systemInit = 0x800B69E0; // type:func [code] world map start-up called once from wm_main init - data set from story counter, heap init, resets state, calls every subsystem init, pairs with w_frameSystemDestructor
+wm_frameMain = 0x800B6BF0; // type:func [code] per-frame entry called by wm_main's loop, runs logic/draw, profiles them with VSync(1), returns the event result D_800CF49C that wm_main switches on (3, 4, 5)
+wm_updateLogic = 0x800B70C4; // type:func [code] logic half of wm_frameMain - wm_runEvents, movement/camera/weather/navi updates on the scratchpad stack, w_musicUpdate, sets the player-moved flag
+wm_updateDraw = 0x800B72D0; // type:func [code] draw half of wm_frameMain (only in state 2) - SetGeomScreen, wm_drawMap, navi/title draw, debug step markers D_800CCF70 0x64-0x6A
+wm_debugAdjustScreen = 0x800B7DD8; // type:func [code] debug loop - pad moves DISPENV disp x/y, button 1 toggles 640x480/256x256, 0x4000 exits, no caller
+wm_callChocobo = 0x800B81CC; // type:func [string] w_frameSetParameter case 29 printed as "Request from scriptCall Chocobo", wraps func_800B30C0
+wm_lerp = 0x800B81EC; // type:func [code] a*(0x1000-t)/0x1000 + b*t/0x1000, used for colours (func_800BF544) and weather blends (func_800C3954)
+wm_lerpS8 = 0x800B821C; // type:func [code] wm_lerp on two s8 values with 10 bits of extra precision
+wm_lerpShift = 0x800B8258; // type:func [code] wm_lerp (t/4 of 0x400) with (16-arg3) bits of headroom, func_800C3954 uses it with 13
+wm_runEvents = 0x800B8428; // type:func [code] runs the event-script frame (main func_8004BC38) in states 0/2 unless paused, stores its result in D_800CF49C, times it in D_800CF4B4
+wm_getPadHeld = 0x800B84C4; // type:func [code] g_padPortHeld[0] while the map runs (state 2), else 0
+wm_getPadPressed = 0x800B84EC; // type:func [code] g_padPortPressed while the map runs (state 2), else 0
+wm_initLighting = 0x800B85A0; // type:func [code] fills the light matrices D_800CF540/D_800CF520/D_800CF4C0, SetBackColor/SetFarColor 0, SetFogNearFar(5000, 30000), then func_800B8664
+wm_updateColorMatrices = 0x800B8690; // type:func [code] colour matrices D_800CF500/D_800CF4E0 from the current weather set D_800D3FA0.unk5E0[0] (unk0[3], unk18), called each frame by func_800C26EC
+wm_initDiscImage = 0x800B8758; // type:func [string] prints "Read CD Image [Disc-1]" / "[Disc-4]" by g_worldDataSet and "Image Top Sector = %d", fills the sector table D_800CF598 via file_find(0xC, ...)
+wm_heapInit = 0x800B8AAC; // type:func [code] resets the w_memoryman heap (D_800CFE10/14/18/1C) and takes 0x24800 bytes from g_modeHeap - the size w_memorymanHeapAlloc prints as the limit
+wm_initClutAnims = 0x800B8B3C; // type:func [code] for the 18 entries of D_800CFF18 copies the palette lines (StoreImage, or pack entry 2 for 15-17) into D_800CFFD0 with shifted copies for animation, called when the map starts
+wm_loadTim = 0x800B8DEC; // type:func [code] uploads TIM arg1 of pack arg0 (image and clut, with offsets) directly at start-up, else as queued RECT+LoadImage in the prim buffer
+wm_scrollTextures = 0x800B9088; // type:func [code] 8 VRAM rects of D_800CFEA0 scrolled each frame by MoveImage through 0x280,0xF8 by their speed unk8
+wm_animTextures = 0x800B91CC; // type:func [code] every g_worldTexAnim0Interval / g_worldTexAnim1Interval frames uploads the next of 6 TIM frames from pack D_800CE3F4 (frame index D_800CFE98)
+wm_animCluts = 0x800B93E4; // type:func [code] picks the palette animation ranges (0-11 always, 12-17 by D_800D1FD0/g_worldFormFlags[3]/frame buffer state) and runs wm_stepClutAnims on them
+wm_stepClutAnims = 0x800B9524; // type:func [code] advances palette animations arg0..arg1 by their speed and LoadImages the rotated palette line from D_800CFFD0
+wm_updateVramAnims = 0x800B96C8; // type:func [code] wm_scrollTextures + wm_animTextures + wm_animCluts, called from wm_updateLogic
+wm_loadTimPack = 0x800B96F8; // type:func [code] wm_loadTim for every entry of a {n, offsets} pack
+wm_getBlockHeight = 0x800B9834; // type:func [code] [string] point-in-triangle over a block's polygons (with a 6-entry cache), returns the plane height, sets attr and polygon index, prints "Not hit polygon" / "no polygon"
+wm_initTexPages = 0x800BA210; // type:func [code] fills D_800D2FF8[1..16] with getTPage/getClut for VRAM 0x300+,0x100 and clut lines 0xF0+
+wm_drawBlock = 0x800BA308; // type:func [code] draws one map block - wm_blockVerts{Fog,Near,Far} + wm_blockFaces{Fog,Near,Far} by g_worldFog and the far flag
+wm_drawModel = 0x800BA484; // type:func [code] draws a pack model in mode 0/1/2 with wm_modelVerts/VertsFlat + wm_modelFaces/FacesFog
+wm_relocatePack = 0x800BA554; // type:func [code] turns a WmPack's offsets (unk4, unk8[i] and each entry's unk4/unk8) into pointers, run on pack entries 0x35-0x42 and on loaded chunks (func_800BD3F8)
+wm_setupWorldData = 0x800BA5B8; // type:func [code] db_lookupRegistered of the world data items 0x411../0x414.. by g_worldDataSet, sets map size, extracts packs, uploads TIMs, sets the encounter tables (pack entries 3, 4) and weather data (5)
+wm_drawMap = 0x800BAEEC; // type:func [code] sets light/colour matrices, draws the visible blocks (func_800BD78C) and, when D_800CF46D, pack entry 0x3B's model around the camera, timed as D_800CF4A0 in wm_updateDraw
+wm_updateMap = 0x800BB0A8; // type:func [code] per frame - map streaming (wm_updateChunks, wm_updateVisibleBlocks) once music started, 3 positional ambient SEs, camera shake near source 2, push near source 1, screen effect near a fixed point
+wm_applyStoryForms = 0x800BB534; // type:func [string] marks chunks 0x80 (replacement form) by story counter vs g_worldFormStoryThresholds and global flag byte g_evtGlobalVars.b[0x65], debug prints "BGI Form  ...", "- Replace Mog Net -", "- Replace Chocobo Heaven -"
+wm_worldToView = 0x800BBE50; // type:func [code] world pos -> camera-relative pos with map wrap and the curvature factor s (returned through arg3), returns 1 when within +-0x8000, used by every world-object draw
+wm_wrapPos = 0x800BC0D4; // type:func [code] wraps x into [0, width) and z into (-depth, 0] (D_800D32D8/D_800D32DC)
+wm_posToCell = 0x800BC15C; // type:func [code] wrapped x/z -> cell index (0x2000 units, row width D_800D32F0)
+wm_posToChunk = 0x800BC228; // type:func [code] wrapped x/z -> chunk index (0x4000 units, row width D_800D3304)
+wm_cellToPos = 0x800BC2F4; // type:func [code] inverse of wm_posToCell
+wm_cellToChunk = 0x800BC380; // type:func [code] cell index -> index of the chunk (2x2 cells) containing it
+wm_chunkToPos = 0x800BC3F0; // type:func [code] inverse of wm_posToChunk
+wm_getChunkEntry = 0x800BC47C; // type:func [code] copies chunk arg0's CD table entry (variant arg1) from D_800CF40C
+wm_getChunkEntryT = 0x800BC4BC; // type:func [code] same from the transposed table D_800CF410 (index x*h + y), used when the read run is vertical
+wm_getAreaZone = 0x800BC554; // type:func [code] returns g_worldAreaZone[area], w_frameGetParameter 0xCF
+wm_chunkListInit = 0x800BC56C; // type:func [code] builds the chunk LRU list D_800D3358 -> D_800D34A8[32] -> D_800D3340, 16 buffers of 0x4800 at D_800CF408
+wm_updateChunks = 0x800BC6BC; // type:func [code] chunk ahead of the camera (D_800CE198 + direction * speed), requests the 4x4 around it when it changes (wm_requestChunks), then wm_readChunks
+wm_requestChunks = 0x800BC878; // type:func [code] moves the 4x4 chunks around arg0 to the front of the LRU (wm_chunkRequest for missing ones) and requests their textures with w_readtxRequest
+wm_chunkRequest = 0x800BCA98; // type:func [code] finds or recycles a chunk slot for id arg0 behind the loaded ones, returns 0 when already queued
+wm_readChunks = 0x800BCC08; // type:func [code] when the CD is free (D_800CF454 0) picks a run of pending chunks and starts cd_readChunks (block + texture parts), sets D_800CF454 1, calls func_800BD3F8 when done
+wm_findChunkRun = 0x800BD17C; // type:func [code] collects up to 9 adjacent pending chunks horizontally (stride 1) or vertically (stride 24), whichever is longer
+wm_chunksLoaded = 0x800BD424; // type:func [code] after the read chunk state 2, wm_relocatePack + texture extract, after 16 loads sets D_800D33F4, state D_800CF46C = 2, frees the CD (D_800CF454 = 0)
+wm_initTextureLists = 0x800BD5A8; // type:func [code] wm_readtxInit + wm_frmbufInit, D_800D3338 = 0, called by wm_applyEncounterEvents at the map's setup
+wm_chunkListCompact = 0x800BD5FC; // type:func [code] moves buffers of the slots beyond 16 to free slots and clears those slots
+wm_blockListInit = 0x800BD6A0; // type:func [code] builds the visible-block list D_800D3758 -> D_800D3798[40] -> D_800D3BF8, 20 position slots D_800D3AB8
+wm_drawBlocks = 0x800BD7B8; // type:func [code] for each visible block - matrix from its position, wm_drawBlock when loaded (state 2), a black POLY_F4 at OT 0xFFA, and its block sound (unk21)
+wm_updateVisibleBlocks = 0x800BDADC; // type:func [code] projects the 7x7 cells around the view, keeps on-screen ones, sorts by distance, keeps 16 (14 in mode 7, +1 without fog) and requests their frame buffers
+wm_blockListRequest = 0x800BE164; // type:func [code] LRU insert/move of cell arg0 in the visible-block list (40 nodes, 20 with storage)
+wm_blockListResolve = 0x800BE264; // type:func [code] sets each visible node's block from its loaded chunk (state 2) or the default blocks D_800D32EC
+wm_getCellBlock = 0x800BE4D4; // type:func [code] block data of cell arg0 from its loaded chunk, else the default block (*arg1 = 1)
+wm_initBlockMatrix = 0x800BE6A0; // type:func [code] D_800D3770 = identity, no translation (its t is set per block in wm_drawBlocks)
+wm_blockListCompact = 0x800BE6E0; // type:func [code] same compaction as wm_chunkListCompact for the visible-block list
+wm_getGroundHeight = 0x800BE774; // type:func [code] wraps pos, finds its cell and block, returns the ground height (wm_getBlockHeight) and the polygon attribute, called by w_movement for actors
+wm_naviInit = 0x800BE8C0; // type:func [code] [string] navi defaults - active, cursor on, title time 0x14, mode from event var 0x64 printed as "DEF SET NAVIMODE"
+wm_naviDraw = 0x800BE9B0; // type:func [code] draws the title (when D_800D3E75 >= 0) and, by navi mode, the mini map (1) or the full map (2) with markers
+wm_naviUpdate = 0x800BEEF8; // type:func [code] full-map cursor - stick moves D_800CD104/108 (wrap 0xF0000/0xC8000), L1/R1 jump between known places, snaps to places, writes event var 0x67
+wm_naviDrawMarker = 0x800BF570; // type:func [code] blinking marker (colour lerp by math_cos of the frame counter) as POLY_F4 or two FT4 sprites
+wm_naviDrawFullMap = 0x800BF9A4; // type:func [code] navi mode 2 - player arrow, camera view cone (POLY_G3 from D_800CE0F0 angle), map tiles (1 or 4 by D_800D3E74), background
+wm_naviDrawMiniMap = 0x800C08B4; // type:func [code] navi mode 1 - same arrow/cone at 200,130 with the 96x80 mini map sprite
+wm_drawTitle = 0x800C0F60; // type:func [code] [string] title sprite faded in/out by D_800CF4AC vs D_800D3E6C ("Title Draw Time", w_frameSetParameter 11), phase in D_800D3E88 (getParam 0xD2)
+wm_naviDrawPlaces = 0x800C1454; // type:func [code] wm_naviDrawMarker on each known place of D_800CD10C[page]
+wm_naviIsPlaceKnown = 0x800C1630; // type:func [code] bit i of event vars h[0x2E..0x31] (64 places), 0 when the place has no coordinates
+wm_naviWorldToMap = 0x800C1B2C; // type:func [code] world x/z -> map pixel coords for map variant arg4 (page*2 mini, page*2+1 full)
+wm_readtxInit = 0x800C1CC4; // type:func [code] builds the w_readtx slot list D_800D3EA8 -> D_800D3EC0[6] -> D_800D3E98 with the 3 buffers D_800CE3E8
+wm_readtxCompact = 0x800C1F68; // type:func [code] clears the request counter and moves buffers of slots beyond 3 to free slots, called after wm_requestChunks (same shape as func_800C23CC)
+wm_readtxFind = 0x800C207C; // type:func [code] buffer of the w_readtx slot with id arg0 (low 6 bits) and extracted flag arg1, else 0
+wm_readtxDone = 0x800C20DC; // type:func [string] prints "Texture ReadDone and Extruct%x", w_frameExtruct on the data, marks its slot extracted (unkE = 1)
+wm_frmbufInit = 0x800C2160; // type:func [code] builds the w_frmbuf list D_800D3F38 -> D_800D3F48[4] -> D_800D3F28 that w_frmbufRequest uses, VRAM areas 1-2
+wm_frmbufCompact = 0x800C23F8; // type:func [code] resets w_frmbufRequest's counter D_800D3F20, moves VRAM areas from slots beyond 2 to free ones
+wm_frmbufTransfer = 0x800C2504; // type:func [string] uploads newly assigned extracted textures (wm_readtxFind id,1) to their VRAM area, sets tpage/clut in D_800D2FF8, prints "Texture Transfer Area  [%c] / Memory..."
+wm_weatherUpdate = 0x800C2718; // type:func [code] auto weather, weather transition blend (D_800D3F94 by D_800D3F90), height blend of the two sets, then colour matrices and func_8001CCB4
+wm_weatherAuto = 0x800C285C; // type:func [code] when "Whather Auto" (D_800D3F9C) is on - wm_setWeather(wm_getWeatherByPos()) when the position's mode changes
+wm_getWeatherByPos = 0x800C2948; // type:func [code] weather mode by distance of the player to fixed points (1, 2, and 3 only with data set 4, which also stores the distance in D_800D3F88)
+wm_setWeather = 0x800C2AAC; // type:func [string] w_frameSetParameter case 0 "Weather", sets mode (5 = keep), fog (2 = keep), speed, picks the target preset of D_800D3FA0, "Illigal Weather Mode  %d"
+wm_blendWeather = 0x800C3980; // type:func [code] arg0 = per-field lerp of weather parameter sets arg1 -> arg2 by arg3 (0..0x1000)
+wm_weatherInit = 0x800C3E18; // type:func [code] auto weather on, mode -2, speed 0x80
+wm_weatherStart = 0x800C3E54; // type:func [string] "start weather mode  %d / fog  %d" - mode from wm_getWeatherByPos, fog from func_800C3E88, applied at full blend
+wm_getStoryFog = 0x800C3EB4; // type:func [code] 1 unless the story counter is in [0x1766, 0x2B53), the fog value wm_weatherStart prints and wm_weatherAuto passes
+wm_stopAllSe = 0x800C441C; // type:func [code] sends SE stop (0x5100) for every world SE number w_musicGetID knows, called from w_frameMapDestructor
+wm_musicInit = 0x800C4648; // type:func [code] music state 0, song/id/request -1
+wm_musicPlay = 0x800C4688; // type:func [code] sound cmd 0 with the song's music id, then volume fade (0x8601) over 0x3C to event var 0x68 (default 0x7D), w_musicUpdate's Play step
+wm_musicStop = 0x800C4704; // type:func [code] sound cmd 0x100 with the song's music id, sent for the previous song before wm_musicPlay (medium-low - cmd 0x100 not identified)
+wm_musicFade = 0x800C473C; // type:func [string] w_frameSetParameter case 32 "Music Fade" calls it, empty in this build
+wm_sePlay = 0x800C4744; // type:func [string] case 20 "SE Play", sound cmd 0xD000 per id of w_musicGetID(arg0)
+wm_seSetVolume = 0x800C47DC; // type:func [string] case 21 "SE Vol", cmd 0x9201, only when no music request is pending
+wm_seFadeVolume = 0x800C487C; // type:func [string] case 22 "SE Vol Intpl", cmd 0xD301 with time and volume
+wm_seStop = 0x800C4920; // type:func [string] case 23 "SE Stop", cmd 0x5100
+wm_getSongMusicId = 0x800C49A8; // type:func [code] D_800CDF30[song], song 0 (normal) becomes 4/5 in the field-song story ranges and 3 with data set 4 (song names from w_musicRequestSend)
+g_worldPrimPtr = 0x800CF434; // [code] packet allocation pointer - every draw function writes primitives at it and advances it, reset to D_800CF420[buf] each frame
+g_worldPrimBuffers = 0x800CF450; // [code] the two packet buffers (0x801A2300, 0x801C8100), 0x25E00 bytes = the 155136 that wm_frameMain divides by for D_800CCE5C
+g_worldPrimUsed = 0x800CF4A0; // [code] bytes of packet buffer used this frame (wm_frameMain)
+g_worldPrimUsedPercent = 0x800CCE88; // [code] D_800CF470 * 100 / 155136 (wm_frameMain)
+g_worldOt = 0x800CF490; // [code] the two OT pointers (GameData.unk10[0/1]), indexed by *D_800CF45C in every draw
+g_worldBufIndex = 0x800CF48C; // [code] = &GameData.unk8, the double-buffer index selecting D_800CF420/D_800CF460
+g_worldChunkBuffer = 0x800CF438; // [code] 0x80138800, 16 chunk buffers of 0x4800 (wm_chunkListInit)
+g_worldTexBuffers = 0x800CE418; // [code] the 3 w_readtx texture buffers (wm_initBuffers, wm_readtxInit)
+g_worldState = 0x800CF49C; // [code] 0 start, 1 set up (wm_frameMain at frame 4), 2 running (wm_chunksLoaded), getParam 0xD1 is state == 2
+g_worldFrameCount = 0x800CF4E0; // [code] +1 per wm_frameMain, blink phases, animation periods, 0xCD's > 400 check
+g_worldReadyFrameCount = 0x800CF4DC; // [code] +1 per frame once D_800D33F4 is set, title timing (wm_drawTitle), weather special case at 10
+g_worldMapLoaded = 0x800D3424; // [code] set by wm_chunksLoaded after the first 16 chunks, gates menu open, ready counter, camera shake
+g_worldEventResult = 0x800CF4CC; // [code] event-script frame result (wm_runEvents) returned by wm_frameMain - 3 battle, 4 "MAP JUMP" field, 5 world map
+g_worldCdUser = 0x800CF484; // [string] who holds the CD - 1 chunk read, 2 music, 3 script ("CD Use ON"/"OFF", cases 39/40) or menu, getParam 0xC8 "EventCDAccessWait"
+g_worldStartup = 0x800CF4AD; // [code] 1 during wm_systemInit - wm_loadTim then LoadImages directly instead of queueing, cleared by wm_frameMain
+g_worldStoryCounterPtr = 0x800CF460; // [code] = g_evtGlobalVars.h, *ptr (story counter) compared with 0x1766/0x2B52 etc. in weather, music, title code
+g_worldReqParams = 0x800CF4B8; // [string] w_frameSetParameter "SE Param0..3" (16-19, also 6-9), param 0 also "Whather Speed" (14), "Get Getoffpos" stores X/Y/Z, getParam 0xC3-0xC5
+g_worldEventBattleRate = 0x800CF4A4; // [string] set by case 26 "EventBattleProbability", getParam 0xCD rolls 1 in (rate+1)
+g_worldMogChoice = 0x800CF470; // [string] set by case 35 "Mog choice" [runtime] a world-script choice window is open (moogle, chocobo menu, airship Go to, navigation method), wm_frameMain reports busy while set
+g_worldMapJump = 0x800CF4D8; // [string] set by case 41 "Map Jump" (cleared in wm_systemInit)
+g_worldDebugStep = 0x800CCF9C; // [code] last update step (10, 0x64-0x6A) written through wm_updateLogic/wm_updateDraw
+g_worldTimeLogic = 0x800CF46C; // [code] VSync(1) delta around the logic step (wm_frameMain)
+g_worldTimeDraw = 0x800CF488; // [code] VSync(1) delta around wm_updateDraw
+g_worldTimeEvents = 0x800CF4E4; // [code] VSync(1) delta around the event-script frame (wm_runEvents)
+g_worldTimeMapDraw = 0x800CF4D0; // [code] VSync(1) delta around wm_drawMap (wm_updateDraw)
+g_worldTimeTotal = 0x800CF4E8; // [code] D_800CF43C + D_800CF4B4 + D_800CF458 (wm_frameMain)
+g_worldImageSectors = 0x800CF5C8; // [string] CD sectors from file_find(0xC, ...), [0] printed as "Image Top Sector", [3]/[4] (g_worldImageSectors[3]/A8) are the chunk read bases in wm_readChunks
+g_worldHeapStack = 0x800CFDE0; // [code] w_memorymanHeapAlloc pushes the old top here (25 entries, "Heap stack overflow")
+g_worldHeapDepth = 0x800CFE44; // [code] w_memorymanHeapAlloc/Free stack depth, "Memory leak" when non-zero in w_memorymanDestructor
+g_worldHeapTop = 0x800CFE48; // [code] next free address of the w_memoryman heap
+g_worldHeapUsed = 0x800CFE40; // [code] bytes allocated, printed against 0x24800
+g_worldHeapLastSize = 0x800CFE4C; // [code] size of the last w_memorymanHeapAlloc
+g_worldClutBuf = 0x800D0000; // [code] palette lines for animation (wm_initClutAnims, wm_stepClutAnims), also the VRAM save area of wm_systemInit/func_800B7F7C
+g_worldClutAnims = 0x800CFF48; // [code] 18 palette animation entries {x, y, x offset, width, speed} (wm_initClutAnims, wm_stepClutAnims)
+g_worldTexScrolls = 0x800CFED0; // [code] 8 VRAM scroll rects {x, y, w, h, speed} (wm_scrollTextures), pack entry 6
+g_worldWeatherData = 0x800D3FD0; // [code] pack entry 5 - unk0[16] presets (mode*4 + fog*2 + 0/1, wm_setWeather), unk5E0[7] working sets (0 current)
+g_worldWeatherMode = 0x800D3FC8; // [string] mode set by wm_setWeather ("Illigal Weather Mode")
+g_worldWeatherAutoMode = 0x800D3FBC; // [code] last position mode applied by wm_weatherAuto (-1 forces a re-apply)
+g_worldWeatherAuto = 0x800D3FCC; // [string] case 15 "Whather Auto", wm_weatherUpdate runs wm_weatherAuto while set
+g_worldWeatherSpeed = 0x800D3FC0; // [code] blend step per frame (wm_setWeather arg2, from "Whather Speed")
+g_worldWeatherBlend = 0x800D3FC4; // [code] transition progress 0..0x1000, -1 when finished (wm_weatherUpdate)
+g_worldWeatherPointDist = 0x800D3FB8; // [code] distance to wm_getWeatherByPos's data-set-4 point (mode 3 below 0x65), getParam 0xCC
+g_worldMusicState = 0x800D4848; // [string] w_musicUpdate - 0 Ready, 1 requested (Play), 2 Waiting
+g_worldMusicRequest = 0x800D4858; // [string] song accepted by w_musicRequestSend ("(Accepted)" / "(Denied / same request)")
+g_worldMusicSong = 0x800D484C; // [code] song now playing, stopped with wm_musicStop before the next one
+g_worldMusicId = 0x800D4854; // [code] music id of the current song (wm_musicPlay), compared by func_800C49EC
+g_worldMusicStarted = 0x800D4850; // [code] set by wm_musicPlay, wm_updateMap streams the map only once it is set
+g_worldSongMusicIds = 0x800CDF5C; // [code] song (0-5) -> music id (wm_getSongMusicId)
+g_worldNaviMode = 0x800D3E90; // [string] case 4 "Navi mode", 1 mini map, 2 full map (wm_naviDraw), default event var 0x64 ("DEF SET NAVIMODE")
+g_worldNaviActive = 0x800D3EB0; // [string] case 2 "Navi Active", wm_naviDraw/wm_naviUpdate return early when 0
+g_worldNaviCursorOn = 0x800D3EA8; // [string] case 27 "Navi Cursol", wm_naviUpdate reads stick/pad only when set
+g_worldNaviCursorDraw = 0x800D3EA7; // [string] case 36 "Cursol Draw", wm_naviDraw draws the cursor window when set
+g_worldNaviVisible = 0x800D3E94; // [code] 0 while BTN_CIRCLE (0x10000) is held with cursor drawing on - hides full-map markers/arrow, getParam 0xD3
+g_worldNaviPrevMode = 0x800D3EB4; // [code] last frame's navi mode, when it was 1 (mini map) wm_naviUpdate resets the full-map cursor to the player
+g_worldNaviPage = 0x800D3EA4; // [code] 1 when story counter >= 0x1766 (wm_loadWorldData), selects map textures and place table D_800CD10C[page] (also used by w_movement)
+g_worldNaviPlace = 0x800D3EB9; // [code] place the full-map cursor is on / cycled to with L1/R1 (wm_naviUpdate)
+g_worldNaviCursorX = 0x800CD130; // [code] full-map cursor x (<< 12), wraps at 0xF0000 (wm_naviUpdate)
+g_worldNaviCursorY = 0x800CD134; // [code] full-map cursor y (<< 12), wraps at 0xC8000
+g_worldNaviPlaces = 0x800CD138; // [code] [2][64] place map coords per page (wm_naviUpdate, wm_naviDrawPlaces, wm_naviIsPlaceKnown)
+g_worldTitleId = 0x800D3EA5; // [code] title 0-3 for story counter 0x960/0x1766/0x2585/0x26A2, else -1 (wm_loadWorldData), wm_drawTitle sets -1 when done
+g_worldTitleDelay = 0x800D3E9C; // [string] case 11 "Title Draw Time", frames before the title fades in (wm_drawTitle)
+g_worldTitleFade = 0x800D3EA6; // [code] title brightness 0..0x80, +-4 per frame (wm_drawTitle)
+g_worldTitlePhase = 0x800D3EB8; // [code] 0 wait, 1 fade in, 2 fade out, 3 done (wm_drawTitle), getParam 0xD2
+g_worldChunkFlags = 0x800D3128; // [code] per chunk (WM_CELL) - low 6 bits texture id for w_readtxRequest, 0x80 replacement form (wm_applyStoryForms, wm_readChunks)
+g_worldFormFlags = 0x800D30F8; // [code] 16 flags, 1 = form k replaced (wm_applyStoryForms), selects TIM variant k + 16*flag in wm_loadWorldData
+g_worldChunksW = 0x800D3334; // [code] map width in chunks (cell table unk0, wm_posToChunk)
+g_worldChunksH = 0x800D3338; // [code] map height in chunks (cell table unk2)
+g_worldCellsW = 0x800D3320; // [code] 2 * chunks width (wm_posToCell)
+g_worldCellsH = 0x800D3324; // [code] 2 * chunks height
+g_worldWidth = 0x800D3308; // [code] chunks width << 14, wrap width (wm_wrapPos)
+g_worldDepth = 0x800D330C; // [code] chunks height << 14, wrap depth (wm_wrapPos)
+g_worldChunkTable = 0x800CF43C; // [code] world data item 0x425/0x428, {w, h, WmCell[]} CD table (wm_getChunkEntry)
+g_worldChunkTableT = 0x800CF440; // [code] world data item 0x42F/0x432, transposed table (wm_getChunkEntryT)
+g_worldDataPack = 0x800CF458; // [code] world data item 0x41B/0x41E pack - entries 0 (g_worldAreaNames), 2 palettes, 3 encounters, 4 event rows, 5 weather, 6 scrolls, 0x35-0x42 block packs
+g_worldDefaultBlocks = 0x800D331C; // [code] pack entry 0x42 - block used for cells whose chunk is not loaded (wm_getCellBlock)
+g_worldChunkHead = 0x800D3388; // [code] chunk LRU list head (wm_chunkListInit)
+g_worldChunkSlots = 0x800D34D8; // [code] 32 chunk slots
+g_worldChunkTail = 0x800D3370; // [code] chunk list tail
+g_worldChunkListDirty = 0x800D3420; // [code] chunks recycled past slot 16, compacted by wm_chunkListCompact
+g_worldChunkCenter = 0x800D3438; // [code] last chunk wm_updateChunks requested around (-1 at init)
+g_worldChunksLoadedCount = 0x800D3780; // [code] chunks loaded so far, 16 sets D_800D33F4 (wm_chunksLoaded)
+g_worldBlockHead = 0x800D3788; // [code] visible-block list head (wm_blockListInit)
+g_worldBlockNodes = 0x800D37C8; // [code] 40 visible-block nodes
+g_worldBlockTail = 0x800D3C28; // [code] visible-block list tail
+g_worldBlockListDirty = 0x800D37C0; // [code] set when a node beyond 20 is used, compacted by wm_blockListCompact
+g_worldReadtxHead = 0x800D3ED8; // [code] w_readtx slot list head (wm_readtxInit, w_readtxRequest)
+g_worldReadtxSlots = 0x800D3EF0; // [code] 6 w_readtx slots, 3 with buffers
+g_worldReadtxTail = 0x800D3EC8; // [code] w_readtx list tail
+g_worldReadtxReqCount = 0x800D3EC0; // [string] requests this frame, printed by "w_readtxRequest/reqover[%d/%d]" when >= 4
+g_worldReadtxDirty = 0x800D3EE8; // [code] new w_readtx requests, compacted by wm_readtxCompact
+g_worldFrmbufHead = 0x800D3F68; // [code] w_frmbuf list head (wm_frmbufInit, w_frmbufRequest)
+g_worldFrmbufSlots = 0x800D3F78; // [code] 4 w_frmbuf slots (VRAM areas 1-2)
+g_worldFrmbufTail = 0x800D3F58; // [code] w_frmbuf list tail
+g_worldFrmbufReqCount = 0x800D3F50; // [string] printed by "w_frmbufRequestreqover [%d/%d]" when >= 3
+g_worldFrmbufDirty = 0x800D3F74; // [code] new w_frmbuf requests, compacted by wm_frmbufCompact
+g_worldAmbientSeX = 0x800CD0A4; // [code] x of the 3 positional SE sources (wm_updateMap)
+g_worldAmbientSeZ = 0x800CD0B0; // [code] z of the 3 sources
+g_worldAmbientSe = 0x800CD0BC; // [code] world SE numbers of the 3 sources (wm_sePlay/SetVolume/Stop)
+g_worldAmbientSeDist = 0x800D3328; // [code] player distance to each source (wm_updateMap)
+g_worldAmbientSeOn = 0x800D333C; // [code] 1 while source i's SE plays (within 0x3F)
+wm_emitSprite3D = 0x800CB218; // type:func [code] hand-written asm that builds the sprite primitives from WmSprCtx for wm_drawSprite3D (ovl_0a twin fld_emitSprite3D)
+g_worldViewMatrix = 0x800CF478; // [code] = &GameData.unk18 (wm_systemInit), filled by wm_lookAt in wm_updateCamera, composed with every block/model matrix in wm_drawBlocks/wm_drawBlockFx, wm_worldToView
+g_worldMapLightMatrix = 0x800CF570; // [code] set by wm_initLighting, SetLightMatrix before wm_drawBlocks in wm_drawMap and restored at the end of wm_drawBlockFx
+g_worldMapColorMatrix = 0x800CF530; // [code] from the current weather light colours (wm_updateColorMatrices), SetColorMatrix with g_worldMapLightMatrix in wm_drawMap/wm_drawBlockFx
+g_worldBackdropLightMatrix = 0x800CF550; // [code] wm_initLighting, used by wm_drawMap only for the camera-centred pack model 0x3B (see g_worldBackdropOn)
+g_worldBackdropColorMatrix = 0x800CF510; // [code] weather unk18 colour in every column (wm_updateColorMatrices), set with g_worldBackdropLightMatrix for pack model 0x3B in wm_drawMap
+g_worldBlockFxLightMatrix = 0x800CF4F0; // [code] wm_initLighting, SetLightMatrix at the start of wm_drawBlockFx
+g_worldBlockFxColorMatrix = 0x800CF590; // [code] all zero (wm_updateColorMatrices), SetColorMatrix in wm_drawBlockFx so its models are lit by the back colour only
+g_worldBlockMatrix = 0x800D37A0; // [code] identity set by wm_initBlockMatrix, translation = block position - camera target, composed with the view matrix in wm_drawBlocks/wm_updateVisibleBlocks
+g_worldIdentityMatrix = 0x800CD7A0; // [code] data = identity MATRIX, copied as the starting matrices of the block fx 6 parts in wm_drawBlockFx
+g_worldCameraEyeRel = 0x800CE1C0; // [code] camera eye minus camera target (wm_updateCamera), the eye argument of wm_lookAt
+g_worldCameraLookAt = 0x800CE128; // [code] target argument of wm_lookAt in wm_updateCamera, never written (zero, the scene is drawn relative to g_worldCameraTarget)
+g_worldBackdropOn = 0x800CF49D; // [code] 1 at wm_systemInit, cleared by wm_weatherAuto for areas 9/12/13, gates wm_drawMap drawing pack model 0x3B with the view rotation only (translation zeroed) at a fixed height under the eye
+wm_drawBackdrop = 0x800BA420; // type:func [code] only caller wm_drawMap (pack model 0x3B, see g_worldBackdropOn), runs the asm vertex pass func_800B3A80 then the face pass func_800B3FEC into the OT
+wm_backdropVerts = 0x800B3AAC; // type:func [code] asm vertex pass of wm_drawBackdrop, same layout as wm_blockVertsFog but with the fog block g_worldBackdropFog
+wm_backdropFaces = 0x800B4018; // type:func [code] asm face pass of wm_drawBackdrop, returns the new packet pointer
+g_worldBackdropFog = 0x800D2008; // [code] colour + two values from weather unk30[2] (func_800B9774), read only by the backdrop vertex pass func_800B3A80
+g_worldFogParams = 0x800D2010; // [code] two {colour, unk4, unk6} from weather unk30[1]/[0] (func_800B9774), read by the asm vertex passes wm_blockVertsFog/Far and wm_modelVerts/VertsFlat
+wm_updateFogParams = 0x800B97A0; // type:func [code] copies the current weather's unk30[0..2] fog colour/values into g_worldFogParams and g_worldBackdropFog, called by wm_weatherUpdate
+wm_depthCueClut = 0x800B39C4; // type:func [code] asm - copies colour 0 and DPCL-blends the other 15 of a 16-entry CLUT toward colour arg3 by arg2, wm_setActorFog then LoadImages the result
+g_worldChunkLookPos = 0x800D3760; // [code] camera eye pushed ahead along g_worldCameraDir (speed-scaled in modes 8/9), wrapped and turned into the centre chunk in wm_updateChunks
+g_worldChunkGeneration = 0x800D3368; // [code] 0-3, stamped into requested slots by wm_chunkRequest, stepped every 4 misses and once per wm_requestChunks, reset in wm_initTextureLists
+g_worldChunkRunGeneration = 0x800CD0C4; // [code] 0-3, wm_findChunkRun only starts runs from slots of this generation and steps it each call
+g_worldChunkRun = 0x800D3428; // [code] slot pointers of the run found by wm_findChunkRun, read and marked loading/loaded in wm_readChunks/wm_chunksLoaded
+g_worldChunkRunCount = 0x800D3350; // [code] chunk count of the run (wm_findChunkRun out param), loop bound in wm_readChunks/wm_chunksLoaded, indexed by D_800CD094
+g_worldChunkRunDir = 0x800D34C0; // [code] run direction from wm_findChunkRun - 0 none, 1 horizontal (H image, sector base g_worldImageSectors[3]), 24 vertical (V image, [4])
+g_worldChunkRunSlot = 0x800CD0C0; // [code] index into g_worldChunkRunCount/g_worldChunkRunDir used by wm_readChunks/wm_chunksLoaded
+g_worldChunkReadReqs = 0x800D3440; // [code] 4 {size, dest} WmLoadReq per run chunk (block part, texture part of the two image entries), wm_readChunks
+g_worldChunkReadList = 0x800D33A0; // [code] the non-empty g_worldChunkReadReqs packed together and passed to cd_readChunks (wm_readChunks)
+g_worldChunkReadCount = 0x800D3758; // [code] number of entries in g_worldChunkReadList, cd_readChunks count (wm_readChunks)
+g_worldChunkRunPacks = 0x800D3770; // [code] block pack destination per run chunk, wm_relocatePack'd by wm_chunksLoaded
+g_worldChunkRunTex = 0x800D3340; // [code] w_readtx slot per run chunk, passed to wm_readtxDone by wm_chunksLoaded
+g_worldLoadedFrames = 0x800D30F5; // [code] set to 1 when all 16 chunks are loaded (wm_chunksLoaded), counts to 200 in wm_updateLogic, wm_getBlockHeight reports "no polygon" only once it is >= 2
+wm_initMapState = 0x800BA2C8; // type:func [code] called by wm_systemInit - wm_initTexPages, g_worldUsePolyCache = 1, clears g_worldLoadedFrames and g_worldGetoffSearching
+g_worldTexAreas = 0x800D3028; // [string] "Texture Transfer Area" (s_wmStrFrmbufTransfer, wm_frmbufTransfer) indexes it, 17 {tpage, clut, u, v, frmbuf tpage, frmbuf clut}, filled by wm_initTexPages and wm_frmbufTransfer, selected per block in wm_drawBlock
+g_worldCurTexArea = 0x800D2820; // [code] = &g_worldTexAreas[block[1]] set by wm_drawBlock before the asm vertex/face passes
+g_worldNearCells = 0x800D3C40; // [code] WmNearCell {cell, block, distance} of on-screen cells, sorted nearest first and requested with wm_blockListRequest (wm_updateVisibleBlocks)
+g_worldBlockCullRects = 0x800CD0C8; // [code] screen rects a cell corner must fall in to be visible, top raised with altitude in modes < 6 (wm_updateVisibleBlocks)
+g_worldBlockPositions = 0x800D3AE8; // [code] 20 {x, y, z} attached to the first 20 block nodes (wm_blockListInit), filled by wm_cellToPos, the block translation in wm_drawBlocks
+g_worldBlockBackQuad = 0x800A7FB8; // force_not_migration:True [code] rodata 4 corners (+-0x1000, 3000, +-0x1000) RotTransPers4'd per block in wm_drawBlocks and drawn as a black POLY_F4 at OT 0xFFA
+g_worldHitHeights = 0x800D2828; // [code] heights of the walkmesh triangles under the probe, the one nearest pos.vy wins (wm_getBlockHeight)
+g_worldHitPolys = 0x800D2E28; // [code] triangle index matching each g_worldHitHeights entry, returned through *idx (wm_getBlockHeight)
+g_worldFrmbufTransfers = 0x800D3FA8; // [code] {pack, texId, vram area} of loaded frame packs waiting for upload, wm_frmbufTransfer
+g_worldFrmbufAreaX = 0x800CDF40; // [code] VRAM image x per frmbuf area (index area-1), wm_frmbufTransfer
+g_worldFrmbufAreaY = 0x800CDF44; // [code] VRAM image y per frmbuf area, wm_frmbufTransfer
+g_worldFrmbufClutX = 0x800CDF48; // [code] CLUT x per frmbuf area, wm_frmbufTransfer
+g_worldFrmbufClutY = 0x800CDF4C; // [code] CLUT y per frmbuf area, wm_frmbufTransfer
+g_worldTexAnimPack = 0x800CE424; // [code] world data item 0x411/0x414 (wm_setupWorldData), the TIMs wm_animTextures uploads frame by frame
+g_worldTexAnimSeq = 0x800CCFD8; // [code] data {0,1,2,3,2,1} ping-pong frame order of wm_animTextures
+g_worldTexAnimStep = 0x800CFEC8; // [code] position (0-5) in g_worldTexAnimSeq of the two texture animations, wm_animTextures, reset in wm_initClutAnims
+g_worldTexScrollAcc = 0x800CFEB8; // [code] 8.8 fraction accumulators of the 8 VRAM scrolls (wm_scrollTextures), reset in wm_initClutAnims
+g_worldClutAnimAcc = 0x800CFE78; // [code] 8.8 fraction accumulators per palette animation (wm_stepClutAnims)
+g_worldClutAnimFrame = 0x800CFEA0; // [code] current rotation per palette animation, mod width (wm_stepClutAnims)
+g_worldClutAnimOffset = 0x800CFE50; // [code] offset of each palette animation's lines in g_worldClutBuf (wm_initClutAnims, wm_stepClutAnims)
+g_worldClutAnimFx2 = 0x800D2000; // [code] set when a visible block has fx 2 (wm_updateBlockFx), cleared per frame in wm_updateVisibleBlocks, enables palette animations 12-17 in wm_animCluts
+wm_updateTextureLists = 0x800BD5D4; // type:func [code] per frame from wm_drawMap, calls the empty func_800C2048 (w_readtx) and func_800C26E4 (w_frmbuf), counterpart of wm_initTextureLists
+wm_readtxReset = 0x800C206C; // type:func [code] empty, w_readtx slot called by wm_chunkListInit
+wm_readtxUpdate = 0x800C2074; // type:func [code] empty, w_readtx slot called every frame through func_800BD5A8
+wm_frmbufReset = 0x800C2708; // type:func [code] empty, w_frmbuf slot called by wm_chunkListInit
+wm_frmbufUpdate = 0x800C2710; // type:func [code] empty, w_frmbuf slot called every frame through func_800BD5A8
+g_worldNaviConePrim = 0x800D3EAC; // [code] POLY_G3 view cone from the player marker (sin/cos of the camera angles), wm_naviDrawFullMap/wm_naviDrawMiniMap
+g_worldNaviConeR = 0x800CD754; // [code] red of the full-map view cone vertex 0 (wm_naviDrawFullMap), data 0xFF
+g_worldNaviConeG = 0x800CD758; // [code] green of the full-map view cone, data 0xFF
+g_worldNaviConeB = 0x800CD75C; // [code] blue of the full-map view cone, data 0x80
+g_worldNaviTileR = 0x800CD760; // [code] red of the full-map tile POLY_FT4s (TILE macro, wm_naviDrawFullMap), data 0x67
+g_worldNaviTileG = 0x800CD764; // [code] green of the full-map tiles
+g_worldNaviTileB = 0x800CD768; // [code] blue of the full-map tiles
+g_worldNaviPlaceR = 0x800CD73C; // [code] red of the place markers (wm_naviDrawPlaces_color), data 0xFF
+g_worldNaviPlaceG = 0x800CD740; // [code] green of the place markers, data 0xB4
+g_worldNaviPlaceB = 0x800CD744; // [code] blue of the place markers, data 0xB4
+g_worldNaviSnapDist = 0x800CD738; // [code] distance within which the full-map cursor is pulled toward a known place (wm_naviUpdate)
+g_worldNaviVehicleColorA = 0x800A7FF0; // force_not_migration:True [code] rodata CVECTOR, first colour of the pulsing vehicle marker (wm_naviDraw -> wm_naviDrawMarker arg4)
+g_worldNaviVehicleColorB = 0x800A7FF4; // force_not_migration:True [code] second colour of the vehicle marker pulse (arg5)
+g_worldNaviMountColorA = 0x800A7FF8; // force_not_migration:True [code] first colour of the pulsing mount marker (g_worldMountActor, wm_naviDraw)
+g_worldNaviMountColorB = 0x800A7FFC; // force_not_migration:True [code] second colour of the mount marker pulse
+g_worldNaviFullMapArrow = 0x800A8000; // force_not_migration:True [code] rodata 4-corner player arrow rotated by rotY in wm_naviDrawFullMap
+g_worldNaviMiniMapArrow = 0x800A8020; // force_not_migration:True [code] rodata 4-corner player arrow rotated by rotY in wm_naviDrawMiniMap
+g_worldNaviPlaceCycled = 0x800D3EA9; // [code] set when L1/R1 steps g_worldNaviPlace in wm_naviUpdate, then the selected-place global b[0x67] is cleared instead of rewritten, reset in wm_naviInit
+wm_naviDrawFrame = 0x800C1850; // type:func [code] draws 4 POLY_FT4 pieces from g_worldNaviFrameParts at (arg0, arg1), pieces 2/3 rotated a quarter turn, called by wm_naviDrawChocograph
+g_worldNaviFrameParts = 0x800CD770; // [code] 4 {x, y, u, v, w, h} pieces drawn by func_800C1824
+g_worldTitlePrim = 0x800D3E98; // [code] POLY_FT4 cursor of the two area-title sprites faded by g_worldTitleFade (wm_drawTitle)
+g_worldTitleWide = 0x800CCE6C; // [code] data 1, picks the title texture layout - 0 two 128x64 halves side by side, else two 256x32 strips (wm_setupWorldData load, wm_drawTitle UVs)
+g_worldBlockFx4Pos = 0x800CDF7C; // [code] world position of the fx 4 models (wm_drawBlockFx), also the centre effects circle around in wm_updateEffects
+g_worldBlockFx4Rot = 0x800CDFAC; // [code] rotation of fx 4 models 0x3A/0x35, vy -= 0x100 per frame (wm_updateBlockFx case 4)
+g_worldBlockFx4PartRots = 0x800CDFCC; // [code] rotations of fx 4 models 0x36-0x38, spun at different rates in wm_updateBlockFx case 4
+g_worldBlockFx4Scale = 0x800A8588; // force_not_migration:True [code] rodata scale (0x1770, 0x1000, 0x1770) of the fx 4 models (wm_drawBlockFx)
+g_worldBlockFx7Pos = 0x800CDF64; // [code] world position of fx 7 model 0x39 (wm_drawBlockFx)
+g_worldBlockFx7Rot = 0x800CDF74; // [code] rotation of fx 7 model 0x39, spun by wm_updateBlockFx case 7 while g_worldBlockFx7Spin
+g_worldBlockFx7Spin = 0x800D5440; // [code] 1 unless the story counter is in 0x1B4E-0x2B51 (wm_applyEncounterEvents), makes wm_updateBlockFx spin g_worldBlockFx7Rot
+g_worldBlockFx6Pos = 0x800CDF8C; // [code] world position of every fx 6 part (disc-4 data set only), wm_drawBlockFx
+g_worldBlockFx6RotA = 0x800CDFB4; // [code] rotation of fx 6 model 0x3C, stepped in wm_updateBlockFx case 6
+g_worldBlockFx6RotB = 0x800CDFBC; // [code] rotation of fx 6 model 0x3D, stepped in wm_updateBlockFx case 6
+g_worldBlockFx6CoreRot = 0x800CDFC4; // [code] rotation of fx 6 model 0x3F (wm_drawBlockFx)
+g_worldBlockFx6CoreOtOfs = 0x800CDFE4; // [code] OT offset (wm_drawModel arg1) of fx 6 model 0x3F, data 150
+g_worldBlockFx6SpriteSize = 0x800CDFE8; // [code] size argument of the fx 6 sprite (pack 0x25) wm_drawSprite3D call, data 0x59D8
+g_worldBlockFx6FlashTimer = 0x800D4918; // [code] per-part 0 idle / 1..32 lifetime of the 10 flashing fx 6 parts (models 0x40/0x41), back colour fades with it (wm_drawBlockFx)
+g_worldBlockFx6FlashRot = 0x800D4940; // [code] random rotation chosen when a flash part starts, jittered in wm_updateBlockFx case 6
+g_worldBlockFx6FlashLen = 0x800D4928; // [code] y scale of each flash part, random 0x400-0x7FF at start and grown each frame (wm_drawBlockFx)
+g_worldBlockFx6RingRot = 0x800D48A0; // [code] rotation of the 10 fx 6 model 0x3E parts, vy decremented in wm_updateBlockFx case 6
+g_worldBlockFx6RingDist = 0x800D4860; // [code] z offset of each model 0x3E part, grows by 3 and resets to 0x400 when its pulse colour hits 0 (wm_drawBlockFx)
+g_worldBlockFx6RingScale = 0x800A8598; // force_not_migration:True [code] rodata scale (0x1830 x3) of the model 0x3E parts (wm_drawBlockFx)
+g_worldEffectFlatRot = 0x800A849C; // force_not_migration:True [code] rodata SVECTOR (0x400, 0, 0), quarter-turn about x for effect types 8/15/16/22 in wm_drawEffects
+g_worldOtBias = 0x800CF472; // [code] OT offset for the next sprite (wm_drawSprite3D uses -it) and the actor shadow OT shift (wm_drawActorShadow), set per effect type in wm_drawEffects
+g_worldSprayTarget = 0x800D5410; // [code] spray strength from the altitude above water/cell 0x29 (wm_controlFly), clamped 0..0xFFF in wm_drawEffects
+g_worldSprayLevel = 0x800D53FC; // [code] g_worldSprayTarget smoothed 1/32 per frame, scales the spray effect types 14/18/19 in wm_drawEffects
+g_worldTimeActorDraw = 0x800CF498; // [code] VSync(1) delta around wm_drawActors in wm_updateDraw, like g_worldTimeMapDraw
+g_worldSuspended = 0x800CF464; // [code] set while wm_frameMain skips the frame (GameData.unk0 & 0x1C), on the next run it frees a WM_CD_SCRIPT CD lock
+g_worldVehiclesFound = 0x800CF4AC; // [code] set at the end of wm_findVehicles, from then wm_frameMain holds GameData.unk892 = 1 during each frame
+g_worldPointFxOn = 0x800CF47C; // [code] wm_updateMap sets it when the player is within 0x47C of a fixed point (story b[0x66] 0/8, also sets wrain_set strength), wm_updateDraw then runs wrain_draw
+g_worldPointFxBufPtr = 0x800CF430; // [code] = g_worldPointFxBuf (wm_initBuffers), node buffer handed to wrain_init in wm_systemInit
+g_worldPointFxBuf = 0x800CE430; // [code] 0x1000-byte buffer pointed to by g_worldPointFxBufPtr, the 222 nodes of the wrain_draw effect
+g_worldImageNames = 0x800CF5B0; // [string] the 5 CD image names "\DISC1.IMG,1", S, T, H, V (or DISC4) copied by wm_initDiscImage
+g_worldVramSaveRect = 0x800A71D8; // force_not_migration:True [code] rodata RECT (0x100, 0xFD, 0x100, 2) StoreImage'd into g_worldClutBuf by wm_systemInit
+g_worldVramParkRect = 0x800A71E0; // force_not_migration:True [code] rodata RECT (0x280, 0xDC, 0x100, 2) - func_800B7F7C loads g_worldClutBuf there, w_frameSystemDestructor moves it back to (0x100, 0xFD)
+wm_finishLoad = 0x800B7FA8; // type:func [code] last step of wm_load - clears GameData.unk0 0x400000, uploads g_worldClutBuf to g_worldVramParkRect, w_movementChange, w_musicUpdate, waits for the sound state
+wm_getChunkBuffer = 0x800B8140; // type:func [code] returns g_worldChunkBuffer, wm_startBattleTransition stores it in D_8007BD30
+wm_getModelCacheBottom = 0x800B8134; // type:func [code] returns the constant 0x801EDF00 (ovl_0a fld_getModelCacheBottom's empty-cache value), music stream buffer end in wm_soundCommand
+wm_preloadRequest = 0x800AD12C; // type:func [code] returns 0, installed as GameData.unk8BC by wm_init (event opcode 0xFD callback, ovl_0a installs fld_preloadRequest there)
+wm_afterLoadWorldData = 0x800A91C4; // type:func [code] empty (returns 0), called by wm_init right after wm_loadWorldData
+wm_afterLoadSoundBanks = 0x800A91BC; // type:func [code] empty (returns 0), called by wm_init right after wm_loadSoundBanks
+wm_afterLoadResidentMusic = 0x800A91CC; // type:func [code] empty (returns 0), called by wm_init right after wm_loadResidentMusic
+wm_afterLoadShadowTexture = 0x800A9240; // type:func [code] empty (returns 0), called by wm_init right after wm_loadShadowTexture
+wm_frameSetup = 0x800B8750; // type:func [code] empty, w_frame slot called in the frame-4 setup step of wm_frameMain (and wm_runSetupStep)
+wm_frameTerm = 0x800B69D8; // type:func [code] empty, w_frame slot called by w_frameSystemDestructor
+wm_postDraw = 0x800B858C; // type:func [code] empty, called by wm_frameMain right after wm_updateDraw inside the draw timing
+wm_mapTerm = 0x800BC0C4; // type:func [code] empty, tu_800BA528 slot called by w_frameMapDestructor
+wm_mapSystemTerm = 0x800BC0CC; // type:func [code] empty, tu_800BA528 slot called by w_frameSystemDestructor
+wm_musicSetup = 0x800C4678; // type:func [code] empty, w_music slot called in the frame-4 setup step of wm_frameMain (and wm_runSetupStep)
+wm_musicTerm = 0x800C4680; // type:func [code] empty, w_music slot called by w_frameSystemDestructor
+wm_isMapSongPlaying = 0x800C4A18; // type:func [code] 1 when g_worldMusicId is song 0/1 (normal/chocobo) or, in move mode 0, song 3/4, wm_stopAllSe then sets GameData.unk0 0x400000
+g_worldCameraEaseDiv = 0x800CCB28; // [code] divisor of the eased target/eye y steps, |dy| >> shift clamped (0x20-0x100, then g_worldCameraEaseDivMin/Max) in wm_cameraFollow
+g_worldCameraEaseDivMin = 0x800CCB34; // [code] lower clamp of g_worldCameraEaseDiv for the eye (wm_cameraFollow), data 0
+g_worldCameraEaseDivMax = 0x800CCB38; // [code] upper clamp of g_worldCameraEaseDiv for the eye (wm_cameraFollow), data 0x100
+g_worldCameraEaseScale = 0x800CCB3C; // [code] multiplier in the eye y step divisor for control types 0/3 (wm_cameraFollow), data 16
+g_worldCameraSmoothing = 0x800CE210; // [code] OR of g_worldCameraSmoothX/Y/Z (wm_cameraFollow), wm_movePlayer ignores input while set
+g_worldCameraStartPhase = 0x800CE223; // [code] 0 at wm_initCamera, wm_cameraFollow snaps eye/target once the map is loaded (-> 1), then starts the screen fade by global b[0x65] (-> 2)
+g_worldCameraTurning = 0x800CE28D; // [code] set while L1/R1 turn the camera by hand in wm_controlWalk, forces the fast eye ease in wm_cameraFollow
+g_worldCameraFastRise = 0x800CE29D; // [code] set by pad 0x40 in wm_controlWalk / right stick forward in wm_controlFly, makes wm_cameraFollow raise the floor-limited eye faster (k = 2)
+g_worldAutoTurnDiv = 0x800CCE5C; // [code] |angle difference| clamped to g_worldAutoTurnDivMin/Max, divides the auto-turn step (wm_cameraAutoTurnWalk)
+g_worldAutoTurnDivMin = 0x800CCE60; // [code] lower clamp of g_worldAutoTurnDiv, data 0x36B0
+g_worldAutoTurnDivMax = 0x800CCE64; // [code] upper clamp of g_worldAutoTurnDiv, data 0x10000
+g_worldAutoTurnDeadZone = 0x800CCE68; // [code] |GameData camera unk0| >> 3, angle differences below it give no auto-turn (wm_cameraAutoTurnWalk)
+g_worldStickDiv = 0x800CCE4C; // [code] divisor applied to stick * mode speed/climb speed (wm_controlSteer, wm_controlFly), data 4
+g_worldSpeedSmoothDiv = 0x800CCE50; // [code] smoothing divisor of g_worldSpeedSmooth/g_worldClimbSmooth (wm_controlSteer, wm_controlFly), data 8
+g_worldSpeedScaleDiv = 0x800CCE54; // [code] g_worldPlayerSpeed/ClimbSpeed = smoothed value / this (wm_controlSteer, wm_controlFly), data 32
+g_worldFastFly = 0x800CE2A4; // [code] never set (zeroed by wm_initMovement), doubles turn and speed in wm_controlFly - debug switch
+g_worldFastWalk = 0x800CCF98; // [code] data 0, never written, when set wm_movePlayer moves ground modes 4x as move mode 10 - debug switch
+g_worldFlyTurning = 0x800CE239; // [code] set while the left stick x is non-zero in wm_controlFly, cleared in walk/getoff, when clear wm_updateActors eases the vehicle bank frame back
+g_worldCeilingGap = 0x800CE290; // [code] player y + 0x2A30 (wm_movePlayer), under 0x7E8 the upward climb speed is scaled down by it
+g_worldPlayerFloorPoly = 0x800CE238; // [code] walkmesh triangle index from the last accepted wm_tryStep of the player (wm_movePlayer)
+g_worldParkedSoundRects = 0x800CE0E8; // [code] VRAM RECT used to park sound bank 0x17B (wm_loadSoundBanks LoadImage, wm_fetchParkedSound StoreImage)
+g_worldParkedSoundRectIdx = 0x800CCA48; // [code] index into g_worldParkedSoundRects (data 0), wm_loadSoundBanks/wm_fetchParkedSound
+g_worldPauseSprite = 0x800CE0C8; // [code] sprite buffer passed to func_80027834 for the pause graphic in wm_togglePause (ovl_0a twin g_fieldPauseSprite)
+g_worldFormStatusTable = 0x800CD03C; // [code] [7][11] replacement-form case per form and story status index (D_800CD060 thresholds), switched on in wm_applyStoryForms
+s_menuMainExpLabel = 0x800CE098; // [string] "EXP", token 1 of menuMain_setExpHelp (copy of ovl_0a s_menuMainExpLabel)
+s_menuMainNextLabel = 0x800CE09C; // [string] half-width kana "next", token 3 of menuMain_setExpHelp
+s_menuMainUntilLabel = 0x800CE0A4; // [string] half-width kana "until", token 4 of menuMain_setExpHelp
+s_menuMainStatusLabel = 0x800CE0AC; // [string] half-width kana "status", token 6 of menuMain_setExpHelp
+s_menuMainStatusNormal = 0x800CE0B4; // [string] half-width kana "normal", token 7 when Character.unk38 == 0
+s_menuMainStatusAbnormal = 0x800CE0BC; // [string] half-width kana "abnormal", token 7 when Character.unk38 != 0
+g_worldFormStoryThresholds = 0x800CD08C; // [code] u16[11] story-counter thresholds, wm_applyStoryForms picks the status index of g_worldFormStatusTable from the first one <= the counter
+g_worldCameraEaseShift = 0x800CCB30; // [code] g_worldCameraEaseDiv = |dy| >> it in wm_cameraFollow
+wm_canCallChocobo = 0x800B8150; // type:func [code] returns 1 when the player stands on a chocobo-callable cell type (3/18/21/22/28) of actor types 1-2, checked before wm_callChocobo by ovl_37 menuItem_callChocobo
+g_worldNormalTable = 0x800CD7C0; // [code] 240 SVECTOR normals indexed by a vertex pad byte in all six vertex routines (NCT input)
+g_worldVtxLitColors = 0x800D2420; // [code] per-vertex lit colours written by the world vertex pass
+g_worldVtxFogColors = 0x800D2020; // [code] per-vertex fog colours written by the world vertex pass
+g_worldVtxDepth = 0x800D2A28; // [code] per-vertex SZ written by the world vertex pass
+s_wmStrFrameMapDestructor = 0x800A71F4; // force_not_migration:True [string] "w_frameMapDestructor\n", printed by w_frameMapDestructor under WM_DEBUG_MEMORY
+s_wmStrFrameSystemDestructor = 0x800A720C; // force_not_migration:True [string] "w_frameSystemDestructor\n", printed by w_frameSystemDestructor under WM_DEBUG_MEMORY
+s_wmStrFrameExtructExtract = 0x800A79D0; // force_not_migration:True [string] "w_frameExtruct - extract data [Address %x /Figure %d]", w_frameExtruct
+s_wmStrFrameExtructAlready = 0x800A7A0C; // force_not_migration:True [string] "w_frameExtruct - already extracted [Address %x]", w_frameExtruct
+s_wmStrFramePackGetPtrRange = 0x800A7A40; // force_not_migration:True [string] "w_framePackGetPtr - attempt to get %d element with %d max", w_framePackGetPtr
+s_wmImageFileNames = 0x800A7AE8; // force_not_migration:True [string] "DISC1V.IMG" .. "DISC4.IMG", the strings g_worldImageNamesDisc1/Disc4 point to (wm_initDiscImage)
+s_wmStrImageTopSector = 0x800A7BB8; // force_not_migration:True [string] "Image Top Sector = %d", wm_initDiscImage under WM_DEBUG_MEMORY
+s_wmStrMemorymanDone = 0x800A7CCC; // force_not_migration:True [string] "w_memorymanDestructor - Done", w_memorymanDestructor
+s_wmStrMemorymanError = 0x800A7D20; // force_not_migration:True [string] "==== ERROR ===== / %s", prints the no polygon g_worldMapErrorMsg in w_memoryman
+s_wmStrEncounterNoScene = 0x800A7F48; // force_not_migration:True [string] "Worldmap (Battle Encount) - cannot found correct scene data. use default", encounter table lookup fallback
+s_wmStrBlockNoForm = 0x800A7F94; // force_not_migration:True [string] "Warning - Block #%d - No Form data", printed under WM_DEBUG_FORM (tu_800BA528)
+s_wmStrReadtxDone = 0x800A8098; // force_not_migration:True [string] "Texture ReadDone and Extruct - %x", w_readtx under WM_DEBUG_TEXTURE
+s_wmStrFrmbufReqOver = 0x800A80BC; // [string] "w_frmbufRequest - reqover [%d/%d]", w_frmbufRequest
+s_wmStrFrmbufError = 0x800A80E0; // [string] "==== ERROR ===== / %s", w_frmbufRequest
+s_wmStrFrmbufRequestError = 0x800A80F8; // [string] "-- w_framebufRequest Error --", w_frmbufRequest
+s_wmStrFrmbufTransfer = 0x800A8118; // force_not_migration:True [string] "Texture Transfer Area - [%c] / Memory - [%x] to Page [%d]", w_frmbuf under WM_DEBUG_TEXTURE
+s_wmStrIllegalWeatherMode = 0x800A8178; // force_not_migration:True [string] "Illigal Weather Mode - %d", wm_setWeather
+s_wmStrMusicNormalSong = 0x800A832C; // [string] "w_musicRequestSend - Normal Song", w_musicRequestSend
+s_wmStrMusicAirShipSong = 0x800A8350; // [string] "w_musicRequestSend - Air Ship Song", w_musicRequestSend
+s_wmStrMusicChocoboSong = 0x800A8374; // [string] "w_musicRequestSend - Chocobo Song", w_musicRequestSend
+s_wmStrMusicDisc4Song = 0x800A8398; // [string] "w_musicRequestSend - Disc4 Song", w_musicRequestSend
+s_wmStrMusicFieldSong1 = 0x800A83B8; // [string] "w_musicRequestSend - Field Song 1", w_musicRequestSend
+s_wmStrMusicFieldSong2 = 0x800A83DC; // [string] "w_musicRequestSend - Field Song 2", w_musicRequestSend
+s_wmStrMusicUnknownError = 0x800A8400; // [string] "w_musicRequestSend - Unknown Error", w_musicRequestSend
+s_wmStrMusicAccepted = 0x800A8424; // [string] "(Accepted)", w_musicRequestSend
+s_wmStrMusicDenied = 0x800A8430; // [string] "(Denied / same request)", w_musicRequestSend
+s_wmStrMusicNotReady = 0x800A844C; // [string] "w_musicRequestSend - music status is not ready now", w_musicRequestSend
+s_wmStrMovementChangeSP2 = 0x800A7164; // [string] "w_movementChange SP2", w_movementChangeSP2 under WM_DEBUG_MOVEMENT
+s_menuMainEquipLabelStrs = 0x800A8644; // force_not_migration:True [string] half-width katakana equip slot labels (accessory, body, arm, head, weapon), the strings s_menuMainEquipLabels points to
+g_worldImageNamesDisc1 = 0x800CCFB0; // [string] pointers to the DISC1x.IMG names, copied into g_worldImageNames for WM_DATASET_DISC1 (wm_initDiscImage)
+g_worldImageNamesDisc4 = 0x800CCFC4; // [string] pointers to the DISC4x.IMG names, copied into g_worldImageNames otherwise (wm_initDiscImage)
+g_worldMusicReqIdKind = 0x800CCA3E; // [code] byte 2 of g_worldMusicReqId, the id kind (7 music) tested by wm_soundCommand
+g_worldLandCellTypes = 0x800CCB44; // [code] 64-bit cell-type mask disjoint from g_worldWaterCellTypes, wm_tryStep with checkTransitions refuses steps between the two, move mode 7 refuses these cells
+g_worldCameraEaseBoost = 0x800CCB40; // [code] wm_cameraFollow scales the eye y step by (((0x200 - |step|) * this >> 12) + 0x800) * 2 / 4096, up to 2x for small steps, data 0x4000
+g_worldAutoTurnBoost = 0x800CCE58; // [code] wm_cameraAutoTurnWalk scales the auto-turn by ((0x800 - |d|) * this >> 12) + 0x800, data 0x2000
+g_worldCellTriggersOn = 0x800CCE79; // [code] wm_updateActors calls evt_callWorldCellTrigger for the player cell only while nonzero, data 1, never written
+g_worldTexAnim0Interval = 0x800CFF28; // [code] g_worldTexScrolls[8].speed (pack entry 6 copy), wm_animTextures steps texture animation 0 when g_worldFrameCount % this == 0, 0 = off
+g_worldTexAnim1Interval = 0x800CFF32; // [code] g_worldTexScrolls[9].speed (pack entry 6 copy), wm_animTextures steps texture animation 1 when (g_worldFrameCount + 2) % this == 0, 0 = off
+wm_naviDrawChocograph = 0x800C16EC; // type:func [code] draws a 42x28 8-bit picture (the chocograph picture size of ovl_32) in a wm_naviDrawFrame frame at (0xF5, 0x5C) when GameData chocograph is set, minimap navi mode
+wm_runSetupStep = 0x800B8514; // type:func [code] no caller, the same sequence as the frame-4 setup step of wm_frameMain (WM_STATE_START to WM_STATE_SETUP)
+wm_mountPalettePre = 0x800B36D8; // type:func [code] empty, first call of wm_setMountPalette
+wm_isDarkWeather = 0x800B8574; // type:func [runtime] weather mode 2 zone gives GameData.darkBattle, a night battle (docs/runtime-findings.md R30)
+g_worldAreaNames = 0x800CF4A8; // [runtime] world data pack entry 0, read by main evt_onMenuOpen (docs/runtime-findings.md R30)
+wm_keepEntryMusic = 0x800C4604; // type:func [runtime] returns 1 for story 0x2600/0x26A5 or b[0xBE] 8/9, then wm_init doesn't fade the playing music out (docs/runtime-findings.md R30b)
+g_worldWalkerActor = 0x800CE408; // [runtime] on-foot leader actor (actorType 1/2), equals g_worldPlayer at the Ice Cavern exit (docs/runtime-findings.md R30b)
+g_worldMoogleActor = 0x800CE2A0; // [runtime] actorType 11 moogle called with Square on the world map (docs/runtime-findings.md R30b)
+g_worldEffectPos = 0x800D4990; // [code] 9 VECTORs wm_initEffects clears then fills with three world positions, docs/runtime-findings.md R30 unread
+g_worldEffectRot = 0x800D4A20; // [code] 9 SVECTORs wm_initEffects clears, docs/runtime-findings.md R30 unread
+g_worldActorHideLevel = 0x800CCE75; // [code] data 0, wm_updateDraw draws the actors only while it is below 2, docs/runtime-findings.md R30 never written
+g_worldPlayerControlOff = 0x800CCE76; // [code] data 0, wm_movePlayer calls wm_controlPlayer only while it is 0, docs/runtime-findings.md R30 never written
+g_worldStepFlagOn = 0x800CCE81; // [code] data 1, the value wm_movePlayer stores into g_worldPlayerStepped on a counted step, docs/runtime-findings.md R30 never written
+g_worldCameraInitFlag = 0x800CE211; // [code] byte wm_initCamera clears with g_worldCameraHold/LookupFix/Roll, nothing else reads or writes it in C or asm, docs/runtime-findings.md R30, runtime R41 confirms
+g_worldMoveInitWord = 0x800CE2B4; // [code] word wm_initMovement clears with the player speed state (g_worldPlayerHeading, g_worldSpeedSmooth), nothing else reads or writes it, docs/runtime-findings.md R30, runtime R41 confirms
+g_worldDataArea = 0x800CE428; // [runtime] wm_initBuffers points it at 0x80100800 where the world heap ends, the loaded world data lives there (actor meshes, world event script, images), nothing reads the pointer, docs/runtime-findings.md R30 and R41
+g_worldSysInitFlag = 0x800CF4AE; // [code] byte wm_systemInit clears with g_worldVehiclesFound/g_worldOtBias, nothing else reads or writes it, docs/runtime-findings.md R30, runtime R41 confirms
+g_worldGetoffSearching = 0x800D30F4; // [code] wm_findGetoffPos sets 1 during the vehicle-position checks and 0 when they pass, wm_initMapState clears it, docs/runtime-findings.md R30 unread
+wm_movementNop = 0x800B3868; // type:func [code] empty, no callers or pointers, last function of w_movement after wm_controlPlayer, purpose unknown
+wm_getSubOvlBase = 0x800B8594; // type:func [code] returns RAM_SUB_OVL (0x801EDF00), no callers
+wm_termMapState = 0x800BA300; // type:func [code] empty, no callers, defined right after wm_initMapState (w_memoryman) - its counterpart, like the empty wm_mapTerm and wm_frameTerm
+wm_chunkNop = 0x800BD698; // type:func [code] empty, no callers or pointers, between wm_chunkListCompact and wm_blockListInit, purpose unknown
+// address-named US symbols at their es address (tools/gen_version.py)
+func_800B3844 = 0x800B3870;
+D_800CCD7C = 0x800CCDA8;
+D_800CDFFC = 0x800CE028;
+D_800CE10C = 0x800CE13C;
+D_800CE110 = 0x800CE140;
+D_800CE19C = 0x800CE1CC;
+D_800CF48C = 0x800CF4BC;
+D_800CF490 = 0x800CF4C0;
+D_800CF494 = 0x800CF4C4;
+D_800CF5A4 = 0x800CF5D4;
+D_800CF5A8 = 0x800CF5D8;
+D_800D30D4 = 0x800D3104;
+D_800D32FC = 0x800D332C;
+D_800D3300 = 0x800D3330;
+D_800D335C = 0x800D338C;
+D_800D375C = 0x800D378C;
+D_800D3EAC = 0x800D3EDC;
+D_800D3F3C = 0x800D3F6C;
+D_800D4580 = 0x800D45B0;
+D_800D45D4 = 0x800D4604;
+D_800D45DC = 0x800D460C;
+D_800D4754 = 0x800D4784;
+D_800D4850 = 0x800D4880;
+D_800D53A8 = 0x800D53D8;
+D_800D5440 = 0x800D5470;
+D_800D5444 = 0x800D5474;
+D_800D5484 = 0x800D54B4;
+// address-named US symbols at their de address (tools/gen_version.py)

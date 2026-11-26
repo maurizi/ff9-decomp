@@ -1,0 +1,61 @@
+name: ovl_15
+sha1: 55f737cceeccfc6ae0c1d52104f3378bd6187c70
+options:
+  symbol_name_format: $VRAM_it
+  basename: ovl_15
+  target_path: disks/it/ovl/15.bin
+  base_path: ..
+  platform: psx
+  compiler: GCC
+
+  asm_path: asm/it/ovl_15
+  src_path: src/ovl_15
+  build_path: build/it
+  ld_script_path: build/it/ovl_15.ld
+  ld_dependencies: yes
+  elf_path: build/it/ovl_15.elf
+
+  symbol_addrs_path:
+    - config/symbols.it.txt
+    - config/symbols.psyq.it.txt
+    - config/symbols.ovl_15.it.txt
+  undefined_funcs_auto_path: config/undefined_funcs_auto.ovl_15.it.txt
+  undefined_syms_auto_path: config/undefined_syms_auto.ovl_15.it.txt
+
+  find_file_boundaries: yes
+  use_legacy_include_asm: no
+  migrate_rodata_to_functions: yes
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+  asm_jtbl_label_macro: jlabel
+  ld_bss_is_noload: false
+  subalign: 4
+  ld_align_section_vram_end: false
+  ld_align_segment_vram_end: false
+
+segments:
+  - name: ovl_15
+    type: code
+    start: 0x0
+    vram: 0x800A7000
+    bss_size: 0x0
+    subsegments:
+      - [0x0, rodata]   # overlay header word (overlay id), an object of its own
+      - [0x4, .rodata, ending]
+      - [0x18, .rodata, blackjack]
+      - [0x88, .rodata, the_end]
+      - [0xD4, .rodata, ending_messages]
+      - [0x13C, c, ending]
+      - [0x378, c, blackjack]
+      - [0x4100, c, bj_action]
+      - [0x4490, c, the_end]
+      - [0x5E1C, c, scene]
+      - [0x6138, c, bj_wager]
+      - [0x644C, c, ending_menu]
+      - [0x67DC, c, ending_messages]
+      - [0x70E0, data]
+
+  - [0xE800]

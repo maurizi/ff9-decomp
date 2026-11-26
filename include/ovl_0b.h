@@ -3080,6 +3080,14 @@ extern Unk80105078 *g_btluiPanel;
 #ifndef BTL_DISC_COVER_X
 #define BTL_DISC_COVER_X 0x66 /* (centred) */
 #endif
+/* btlui_drawSideCmd: pixels a frame the side command window slides out / back (German: wider, further) */
+#if VERSION_DE
+#define BTLUI_SIDE_OUT_STEP 4
+#define BTLUI_SIDE_BACK_STEP 6
+#else
+#define BTLUI_SIDE_OUT_STEP 3
+#define BTLUI_SIDE_BACK_STEP 5
+#endif
 #define BTLUI_PANEL_ROW_H    12   /* row pitch: panel rows, the list windows' rows (h = rows * 12 + 8) */
 #if VERSION_PAL
 #define BTLUI_PANEL_NAME_DY 4 /* the name sprite in its panel row (PAL: the taller translated names' pictures) */

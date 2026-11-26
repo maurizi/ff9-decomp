@@ -1573,15 +1573,15 @@ void tm_taskGameQuit(TmState *tm) {
             tm_playSe(TM_SE_CURSOR);
         }
         if (tm->quitChoice == TM_SEL_YES) {
-            g_menuHelp.x = TM_ASK_HAND_X;
+            g_menuHelp.x = TM_QUIT_HAND_X;
             g_menuHelp.y = TM_ASK_YES_Y;
             g_menuHelp.text = text_get(TM_HELP_QUIT_YES);
-            ui_drawHand(TM_ASK_HAND_X, TM_ASK_YES_Y, TM_OT_CURSOR);
+            ui_drawHand(TM_QUIT_HAND_X, TM_ASK_YES_Y, TM_OT_CURSOR);
         } else {
-            g_menuHelp.x = TM_ASK_HAND_X;
+            g_menuHelp.x = TM_QUIT_HAND_X;
             g_menuHelp.y = TM_ASK_NO_Y;
             g_menuHelp.text = text_get(TM_HELP_QUIT_NO);
-            ui_drawHand(TM_ASK_HAND_X, TM_ASK_NO_Y, TM_OT_CURSOR);
+            ui_drawHand(TM_QUIT_HAND_X, TM_ASK_NO_Y, TM_OT_CURSOR);
         }
         tm_setHelpArea(TM_ASK_HELP_W);
     } else {
@@ -2162,6 +2162,9 @@ void tm_layoutCards(TmState *tm) {
     }
 }
 
+#if (VERSION_IT) && !defined(NON_MATCHING) /* (the select mark's stores in another order; the C below has the same effect) */
+INCLUDE_ASM("asm/us/ovl_0d/nonmatchings/tm_game", tm_drawCards);
+#else
 void *tm_drawCards(u32 *ot, void *prim, TmState *tm) {
     TmCard *card;
     TmCard *cards;
@@ -2222,6 +2225,11 @@ void *tm_drawCards(u32 *ot, void *prim, TmState *tm) {
             ((SPRT *)prim)->w = 0x20;
             ((SPRT *)prim)->h = 0x10;
             ((SPRT *)prim)->u0 = 0x80;
+#if VERSION_IT /* (Italian: the wider translated mark, set over the NTSC place) */
+            ((SPRT *)prim)->x0 = card->x - 3;
+            ((SPRT *)prim)->y0 = card->y + 9;
+            ((SPRT *)prim)->w = 0x30;
+#endif
             ((SPRT *)prim)->clut = getClut(0, TM_CLUT_SELECT);
             ((SPRT *)prim)->r0 = 0x80;
             ((SPRT *)prim)->g0 = 0x80;
@@ -2303,6 +2311,7 @@ void *tm_drawCards(u32 *ot, void *prim, TmState *tm) {
     }
     return prim;
 }
+#endif
 
 void tm_startCardMove(TmState *tm) {
     s32 i;
@@ -2641,12 +2650,21 @@ void tm_drawTradeWin(Window *w) {
     Window *win;
 
     win = w;
+#if VERSION_DE /* (German: the card's name first) */
+    text_copy(msg, (u8 *)card_getName(g_tmTradeCardId));
+    if (g_tmTradeLost == 0) {
+        text_append(msg, text_get(TM_TEXT_RECEIVED));
+    } else {
+        text_append(msg, text_get(TM_TEXT_LOST));
+    }
+#else
     if (g_tmTradeLost == 0) {
         text_copy(msg, text_get(TM_TEXT_RECEIVED));
     } else {
         text_copy(msg, text_get(TM_TEXT_LOST));
     }
     text_append(msg, (u8 *)card_getName(g_tmTradeCardId));
+#endif
     text_append(msg, text_get(TM_TEXT_TRADE_END));
     text_drawBlock(TM_TRADE_TEXT_CX - text_measureWidth((s32)msg) / 2, win->y + 6, w->otz, msg, TEXT_PAL_WHITE);
 }
@@ -3356,6 +3374,9 @@ void tm_checkGameEnd(TmState *tm) {
     }
 }
 
+#if VERSION_IT && !defined(NON_MATCHING) /* (registers where a banner's x equals its GPU code; the C below has the same effect) */
+INCLUDE_ASM("asm/us/ovl_0d/nonmatchings/tm_game", tm_drawResult);
+#else
 void *tm_drawResult(u32 *ot, SPRT *prim, TmState *tm) {
     u8 bright;
     s32 snd;
@@ -3383,152 +3404,24 @@ void *tm_drawResult(u32 *ot, SPRT *prim, TmState *tm) {
         tm_playSe(snd);
     }
 #if VERSION_PAL
-    /* PAL: the translated banners, at their own places in the picture */
+    /* PAL: the translated banners, at each language's places in the picture (TM_RESULT_* in ovl_0d.h) */
     switch (tm->result) {
     case TM_RESULT_WIN:
         if (tm_countOnBoard(tm, TM_PLAYER) == TM_NUM_CARDS) {
-            setlen(prim, PRIM_LEN(SPRT));
-            prim->code = GPU_SPRT | GPU_ABE;
-            prim->x0 = 0x54;
-            prim->y0 = TM_RESULT_Y;
-            prim->w = 0x98;
-            prim->h = 0x1E;
-            prim->u0 = 0;
-            prim->v0 = 0x82;
-            prim->r0 = bright;
-            prim->g0 = bright;
-            prim->b0 = bright;
-            prim->clut = getClut(0, TM_CLUT_RESULT);
-            AddPrim(ot + TM_OT_RESULT, prim);
-            prim++;
-            setDrawTPage((DR_TPAGE *)prim, 1, 0, GetTPage(1, 1, TM_VRAM_RESULT_X, TM_VRAM_RESULT_Y));
-            AddPrim(ot + TM_OT_RESULT, prim);
-            prim = (SPRT *)((DR_TPAGE *)prim + 1);
-            setlen(prim, PRIM_LEN(SPRT));
-            prim->code = GPU_SPRT | GPU_ABE;
-            prim->x0 = 0x54;
-            prim->y0 = TM_RESULT_Y;
-            prim->w = 0x98;
-            prim->h = 0x28;
-            prim->u0 = 0;
-            prim->v0 = 0xA0;
-            prim->r0 = bright;
-            prim->g0 = bright;
-            prim->b0 = bright;
-            prim->clut = getClut(0, TM_CLUT_RESULT);
-            AddPrim(ot + TM_OT_RESULT, prim);
-            prim++;
-            setDrawTPage((DR_TPAGE *)prim, 1, 0, GetTPage(1, 2, TM_VRAM_RESULT_X, TM_VRAM_RESULT_Y));
-            AddPrim(ot + TM_OT_RESULT, prim);
-            prim = (SPRT *)((DR_TPAGE *)prim + 1);
+            TM_CALL(TM_RESULT_SPRT, (TM_RESULT_PERFECT_A, 1));
+            TM_CALL(TM_RESULT_SPRT, (TM_RESULT_PERFECT_B, 2));
         } else {
-            setlen(prim, PRIM_LEN(SPRT));
-            prim->code = GPU_SPRT | GPU_ABE;
-            prim->x0 = 0x6A;
-            prim->y0 = TM_RESULT_Y;
-            prim->w = 0x6C;
-            prim->h = 0x30;
-            prim->u0 = 0;
-            prim->v0 = 0;
-            prim->r0 = bright;
-            prim->g0 = bright;
-            prim->b0 = bright;
-            prim->clut = getClut(0, TM_CLUT_RESULT);
-            AddPrim(ot + TM_OT_RESULT, prim);
-            prim++;
-            setDrawTPage((DR_TPAGE *)prim, 1, 0, GetTPage(1, 1, TM_VRAM_RESULT_X, TM_VRAM_RESULT_Y));
-            AddPrim(ot + TM_OT_RESULT, prim);
-            prim = (SPRT *)((DR_TPAGE *)prim + 1);
-            setlen(prim, PRIM_LEN(SPRT));
-            prim->code = GPU_SPRT | GPU_ABE;
-            prim->x0 = 0x6A;
-            prim->y0 = TM_RESULT_Y;
-            prim->w = 0x6C;
-            prim->h = 0x30;
-            prim->u0 = 0x80;
-            prim->v0 = 0;
-            prim->r0 = bright;
-            prim->g0 = bright;
-            prim->b0 = bright;
-            prim->clut = getClut(0, TM_CLUT_RESULT);
-            AddPrim(ot + TM_OT_RESULT, prim);
-            prim++;
-            setDrawTPage((DR_TPAGE *)prim, 1, 0, GetTPage(1, 2, TM_VRAM_RESULT_X, TM_VRAM_RESULT_Y));
-            AddPrim(ot + TM_OT_RESULT, prim);
-            prim = (SPRT *)((DR_TPAGE *)prim + 1);
+            TM_CALL(TM_RESULT_SPRT, (TM_RESULT_WIN_A, 1));
+            TM_CALL(TM_RESULT_SPRT, (TM_RESULT_WIN_B, 2));
         }
         break;
     case TM_RESULT_LOSE:
-        setlen(prim, PRIM_LEN(SPRT));
-        prim->code = GPU_SPRT | GPU_ABE;
-        prim->x0 = 0x60;
-        prim->y0 = TM_RESULT_Y;
-        prim->w = 0x80;
-        prim->h = 0x28;
-        prim->u0 = 0;
-        prim->v0 = 0x32;
-        prim->r0 = bright;
-        prim->g0 = bright;
-        prim->b0 = bright;
-        prim->clut = getClut(0, TM_CLUT_RESULT);
-        AddPrim(ot + TM_OT_RESULT, prim);
-        prim++;
-        setDrawTPage((DR_TPAGE *)prim, 1, 0, GetTPage(1, 1, TM_VRAM_RESULT_X, TM_VRAM_RESULT_Y));
-        AddPrim(ot + TM_OT_RESULT, prim);
-        prim = (SPRT *)((DR_TPAGE *)prim + 1);
-        setlen(prim, PRIM_LEN(SPRT));
-        prim->code = GPU_SPRT | GPU_ABE;
-        prim->x0 = 0x60;
-        prim->y0 = TM_RESULT_Y;
-        prim->w = 0x80;
-        prim->h = 0x28;
-        prim->u0 = 0x80;
-        prim->v0 = 0x32;
-        prim->r0 = bright;
-        prim->g0 = bright;
-        prim->b0 = bright;
-        prim->clut = getClut(0, TM_CLUT_RESULT);
-        AddPrim(ot + TM_OT_RESULT, prim);
-        prim++;
-        setDrawTPage((DR_TPAGE *)prim, 1, 0, GetTPage(1, 2, TM_VRAM_RESULT_X, TM_VRAM_RESULT_Y));
-        AddPrim(ot + TM_OT_RESULT, prim);
-        prim = (SPRT *)((DR_TPAGE *)prim + 1);
+        TM_CALL(TM_RESULT_SPRT, (TM_RESULT_LOSE_A, 1));
+        TM_CALL(TM_RESULT_SPRT, (TM_RESULT_LOSE_B, 2));
         break;
     default:
-        setlen(prim, PRIM_LEN(SPRT));
-        prim->code = GPU_SPRT | GPU_ABE;
-        prim->x0 = 0x6A;
-        prim->y0 = TM_RESULT_Y;
-        prim->w = 0x6C;
-        prim->h = 0x28;
-        prim->u0 = 0;
-        prim->v0 = 0x58;
-        prim->r0 = bright;
-        prim->g0 = bright;
-        prim->b0 = bright;
-        prim->clut = getClut(0, TM_CLUT_RESULT);
-        AddPrim(ot + TM_OT_RESULT, prim);
-        prim++;
-        setDrawTPage((DR_TPAGE *)prim, 1, 0, GetTPage(1, 1, TM_VRAM_RESULT_X, TM_VRAM_RESULT_Y));
-        AddPrim(ot + TM_OT_RESULT, prim);
-        prim = (SPRT *)((DR_TPAGE *)prim + 1);
-        setlen(prim, PRIM_LEN(SPRT));
-        prim->code = GPU_SPRT | GPU_ABE;
-        prim->x0 = 0x6A;
-        prim->y0 = TM_RESULT_Y;
-        prim->w = 0x6C;
-        prim->h = 0x28;
-        prim->u0 = 0x80;
-        prim->v0 = 0x58;
-        prim->r0 = bright;
-        prim->g0 = bright;
-        prim->b0 = bright;
-        prim->clut = getClut(0, TM_CLUT_RESULT);
-        AddPrim(ot + TM_OT_RESULT, prim);
-        prim++;
-        setDrawTPage((DR_TPAGE *)prim, 1, 0, GetTPage(1, 2, TM_VRAM_RESULT_X, TM_VRAM_RESULT_Y));
-        AddPrim(ot + TM_OT_RESULT, prim);
-        prim = (SPRT *)((DR_TPAGE *)prim + 1);
+        TM_CALL(TM_RESULT_SPRT, (TM_RESULT_DRAW_A, 1));
+        TM_CALL(TM_RESULT_SPRT, (TM_RESULT_DRAW_B, 2));
         break;
     }
 #else
@@ -3682,6 +3575,7 @@ void *tm_drawResult(u32 *ot, SPRT *prim, TmState *tm) {
 #endif
     return prim;
 }
+#endif
 
 void tm_playSe(s32 se) {
     tm_soundCmd(SND_SE_PLAY, g_tmSeIds[se], 0, SND_PAN_CENTER, SND_VOL_MAX);
@@ -4324,12 +4218,12 @@ void *tm_drawStock(u32 *ot, SPRT *prim, TmState *tm) {
     SetSprt(prim);
     if ((u32)(tm->task - TM_TASK_CHOICE) < 2 || tm->task == TM_TASK_GAME_QUIT || tm->task == TM_TASK_END_FADE) {
         SetSprt(prim);
-        prim->w = 0x58;
-        prim->h = 0x18;
-        prim->u0 = 0xA8;
-        prim->v0 = 0x80;
-        prim->x0 = 0x66;
-        prim->y0 = 0xA;
+        prim->w = TM_STOCK_TITLE_CHOICE_A_W;
+        prim->h = TM_STOCK_TITLE_CHOICE_A_H;
+        prim->u0 = TM_STOCK_TITLE_CHOICE_A_U;
+        prim->v0 = TM_STOCK_TITLE_CHOICE_A_V;
+        prim->x0 = TM_STOCK_TITLE_CHOICE_A_X;
+        prim->y0 = TM_STOCK_TITLE_CHOICE_A_Y;
         prim->r0 = 0x80;
         prim->g0 = 0x80;
         prim->b0 = 0x80;
@@ -4337,12 +4231,12 @@ void *tm_drawStock(u32 *ot, SPRT *prim, TmState *tm) {
         AddPrim(ot + TM_OT_BOARD, prim);
         prim++;
         SetSprt(prim);
-        prim->w = 0x10;
-        prim->h = 0x18;
-        prim->u0 = 0x90;
-        prim->v0 = 0xD0;
-        prim->x0 = 0xBE;
-        prim->y0 = 0xA;
+        prim->w = TM_STOCK_TITLE_CHOICE_B_W;
+        prim->h = TM_STOCK_TITLE_CHOICE_B_H;
+        prim->u0 = TM_STOCK_TITLE_CHOICE_B_U;
+        prim->v0 = TM_STOCK_TITLE_CHOICE_B_V;
+        prim->x0 = TM_STOCK_TITLE_CHOICE_B_X;
+        prim->y0 = TM_STOCK_TITLE_CHOICE_B_Y;
         prim->r0 = 0x80;
         prim->g0 = 0x80;
         prim->b0 = 0x80;
@@ -4350,12 +4244,12 @@ void *tm_drawStock(u32 *ot, SPRT *prim, TmState *tm) {
         AddPrim(ot + TM_OT_BOARD, prim);
     } else {
         SetSprt(prim);
-        prim->w = 0x58;
-        prim->h = 0x18;
-        prim->u0 = 0x98;
-        prim->v0 = 0xB8;
-        prim->x0 = 0x52;
-        prim->y0 = 0xA;
+        prim->w = TM_STOCK_TITLE_DISCARD_A_W;
+        prim->h = TM_STOCK_TITLE_DISCARD_A_H;
+        prim->u0 = TM_STOCK_TITLE_DISCARD_A_U;
+        prim->v0 = TM_STOCK_TITLE_DISCARD_A_V;
+        prim->x0 = TM_STOCK_TITLE_DISCARD_A_X;
+        prim->y0 = TM_STOCK_TITLE_DISCARD_A_Y;
         prim->r0 = 0x80;
         prim->g0 = 0x80;
         prim->b0 = 0x80;
@@ -4363,12 +4257,12 @@ void *tm_drawStock(u32 *ot, SPRT *prim, TmState *tm) {
         AddPrim(ot + TM_OT_BOARD, prim);
         prim++;
         SetSprt(prim);
-        prim->w = 0x48;
-        prim->h = 0x10;
-        prim->u0 = 0xB8;
-        prim->v0 = 0x98;
-        prim->x0 = 0xAA;
-        prim->y0 = 0x12;
+        prim->w = TM_STOCK_TITLE_DISCARD_B_W;
+        prim->h = TM_STOCK_TITLE_DISCARD_B_H;
+        prim->u0 = TM_STOCK_TITLE_DISCARD_B_U;
+        prim->v0 = TM_STOCK_TITLE_DISCARD_B_V;
+        prim->x0 = TM_STOCK_TITLE_DISCARD_B_X;
+        prim->y0 = TM_STOCK_TITLE_DISCARD_B_Y;
         prim->r0 = 0x80;
         prim->g0 = 0x80;
         prim->b0 = 0x80;
@@ -4376,12 +4270,12 @@ void *tm_drawStock(u32 *ot, SPRT *prim, TmState *tm) {
         AddPrim(ot + TM_OT_BOARD, prim);
         prim++;
         SetSprt(prim);
-        prim->w = 0x10;
-        prim->h = 0x10;
-        prim->u0 = 0xF0;
-        prim->v0 = 0xB8;
-        prim->x0 = 0xF0;
-        prim->y0 = 0x12;
+        prim->w = TM_STOCK_TITLE_MARK_R_W;
+        prim->h = TM_STOCK_TITLE_MARK_R_H;
+        prim->u0 = TM_STOCK_TITLE_MARK_R_U;
+        prim->v0 = TM_STOCK_TITLE_MARK_R_V;
+        prim->x0 = TM_STOCK_TITLE_MARK_R_X;
+        prim->y0 = TM_STOCK_TITLE_MARK_R_Y;
         if (!(tm->timer & 0x20)) {
             prim->r0 = 0x80;
             prim->g0 = 0x80;
@@ -4395,12 +4289,12 @@ void *tm_drawStock(u32 *ot, SPRT *prim, TmState *tm) {
         AddPrim(ot + TM_OT_BOARD, prim);
         prim++;
         SetSprt(prim);
-        prim->w = 0x10;
-        prim->h = 0x10;
-        prim->u0 = 0xF0;
-        prim->v0 = 0xB8;
-        prim->x0 = 0x40;
-        prim->y0 = 0x12;
+        prim->w = TM_STOCK_TITLE_MARK_L_W;
+        prim->h = TM_STOCK_TITLE_MARK_L_H;
+        prim->u0 = TM_STOCK_TITLE_MARK_L_U;
+        prim->v0 = TM_STOCK_TITLE_MARK_L_V;
+        prim->x0 = TM_STOCK_TITLE_MARK_L_X;
+        prim->y0 = TM_STOCK_TITLE_MARK_L_Y;
         if (!(tm->timer & 0x20)) {
             prim->r0 = 0x80;
             prim->g0 = 0x80;
@@ -4960,6 +4854,9 @@ void *tm_taskCoin(u32 *ot, SPRT *prim, TmState *tm) {
     return (DR_TPAGE *)prim + 1;
 }
 
+#if (VERSION_IT || VERSION_DE) && !defined(NON_MATCHING) /* (other registers; the C below has the same effect) */
+INCLUDE_ASM("asm/us/ovl_0d/nonmatchings/tm_game", tm_drawCombo);
+#else
 void *tm_drawCombo(u32 *ot, SPRT *prim, TmState *tm) {
     u8 bright;
 
@@ -4971,6 +4868,9 @@ void *tm_drawCombo(u32 *ot, SPRT *prim, TmState *tm) {
         SetSprt(prim);
         prim->w = 0x38;
         prim->h = 0x10;
+#if VERSION_IT || VERSION_DE
+        prim->w = TM_COMBO_LABEL_W; /* (Italian, German: the translated label's width) */
+#endif
         prim->u0 = 0xA0;
         prim->v0 = 0xF0;
         prim->x0 = tm->comboX + TM_COMBO_LABEL_DX;
@@ -4984,6 +4884,9 @@ void *tm_drawCombo(u32 *ot, SPRT *prim, TmState *tm) {
         SetSprt(prim);
         prim->w = 0x38;
         prim->h = 0x10;
+#if VERSION_IT || VERSION_DE
+        prim->w = TM_COMBO_LABEL_W; /* (Italian, German: the translated label's width) */
+#endif
         prim->u0 = 0xA0;
         prim->v0 = 0xF0;
         prim->x0 = tm->comboX + (TM_COMBO_LABEL_DX + TM_LABEL_SHADOW);
@@ -5010,8 +4913,8 @@ void *tm_drawCombo(u32 *ot, SPRT *prim, TmState *tm) {
         SetSprt(prim);
         prim->w = 0x38;
         prim->h = 0x10;
-#if VERSION_PAL
-        prim->w = 0x10; /* (PAL: the number's shadow as wide as the number) */
+#if VERSION_ES
+        prim->w = 0x10; /* (Spanish: the number's shadow as wide as the number) */
 #endif
         prim->u0 = tm->comboShown * 16;
         prim->v0 = 0xF0;
@@ -5030,6 +4933,7 @@ void *tm_drawCombo(u32 *ot, SPRT *prim, TmState *tm) {
     }
     return prim;
 }
+#endif
 
 void *tm_drawBattleValues(u32 *ot, void *vp, TmState *tm) {
     SPRT *prim = vp;

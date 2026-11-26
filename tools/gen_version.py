@@ -34,6 +34,8 @@ OVERLAY_AREA = 0x800A7000  # main's image from here up is the overlays' load are
 MAIN_OVERLAY_NAMES = []
 # US symbols the version doesn't have (the shared C leaves them out under #if)
 DROPS = {
+    'it': {('ovl_39', 's_menuSaveSlotNameRect')},  # menuSave_drawHelp draws no slot name box
+    'de': {('ovl_39', 's_menuSaveSlotNameRect')},
     'es': {('ovl_0b', 's_btluiTranceLabel'),  # one "TRANCE" string, g_btluiHighlightLabel's
            ('ovl_65', 's_rewardsLearnLabel'),  # the title is the main label table's "LEARNED" entry
            ('main', 'g_msgMognetTitle'),  # the label table's "MOGNET"
@@ -48,6 +50,8 @@ ALIASES = {
 }
 # Symbols only VER has (code or data the US build doesn't link): {binary: [(name, address, attributes)]}
 NEW = {
+    'de': {'main': [('g_winLabelText', 0x80012194, 'force_not_migration:True [string] label strings of g_winLabelStrings')]},
+    'it': {'main': [('g_winLabelText', 0x8001210C, 'force_not_migration:True [string] label strings of g_winLabelStrings')]},
     'es': {'main': [('file_checkLibCrypt', 0x8001E45C, 'type:func [code] LibCrypt sector check, file_initImg'),
                     ('file_crc16Table', 0x8001E568, 'type:func [code] CRC-16 0x8408 table, file_checkLibCrypt'),
                     ('file_crc16', 0x8001E5D0, 'type:func [code] CRC-16 of a buffer, file_checkLibCrypt'),
@@ -64,9 +68,14 @@ NEW_SUBSEGMENTS = {
     # breakpoint targets, so it is kept whole as bytes; its entry points are provide.ld names (func_80022940_es...)
     'es': {'main': [(0x130D0, 'textbin', None)]},
 }
+# Symbols defined as an offset from another one, in every version: {(binary, name): ((binary, base name), offset)}
+DERIVED = {
+    ('main', 'g_usableItemTableById'): (('main', 'g_usableItemTable'), -0xA80),  # minus its first usable item
+}
 FIXED = {
-    'es': {('ovl_0b', 'g_btluiHighlightLabel'): 0x800F9108,
-           ('main', 'g_usableItemTableById'): 0x8006BA38 - 0xA80},  # g_usableItemTable - its first usable item
+    'es': {('ovl_0b', 'g_btluiHighlightLabel'): 0x800F9108},
+    'it': {('ovl_65', 's_rewardsPopupRise'): 0x801F52CC},
+    'de': {('ovl_65', 's_rewardsPopupRise'): 0x801F52C8},
 }
 
 
@@ -106,6 +115,11 @@ def load_map(ver):
             va = None
         if (b, name) in FIXED.get(VER[0], {}):
             va = FIXED[VER[0]][(b, name)]
+        if (b, name) in DERIVED and va is None:
+            (bb, base_name), off = DERIVED[(b, name)]
+            base_row = [r for r in rows if r[0] == bb and r[1] == base_name and r[3] != 'None']
+            if base_row:
+                va = int(base_row[0][3], 16) + off
         if not name.startswith('@'):
             by_name[(b, name)] = va
         by_addr.setdefault(b, {}).setdefault(ua, []).append((name, va, int(size, 16)))

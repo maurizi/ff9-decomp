@@ -1,0 +1,51 @@
+name: ovl_3e
+sha1: 980cae555444dee3722a5e5cf31ac6918b1226ae
+options:
+  symbol_name_format: $VRAM_it
+  basename: ovl_3e
+  target_path: disks/it/ovl/3e.bin
+  base_path: ..
+  platform: psx
+  compiler: GCC
+
+  asm_path: asm/it/ovl_3e
+  src_path: src/ovl_3e
+  build_path: build/it
+  ld_script_path: build/it/ovl_3e.ld
+  ld_dependencies: yes
+  elf_path: build/it/ovl_3e.elf
+
+  symbol_addrs_path:
+    - config/symbols.it.txt
+    - config/symbols.psyq.it.txt
+    - config/symbols.ovl_3e.it.txt
+  undefined_funcs_auto_path: config/undefined_funcs_auto.ovl_3e.it.txt
+  undefined_syms_auto_path: config/undefined_syms_auto.ovl_3e.it.txt
+
+  find_file_boundaries: yes
+  use_legacy_include_asm: no
+  migrate_rodata_to_functions: yes
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+  asm_jtbl_label_macro: jlabel
+  ld_bss_is_noload: false
+  subalign: 4
+  ld_align_section_vram_end: false
+  ld_align_segment_vram_end: false
+
+segments:
+  - name: ovl_3e
+    type: code
+    start: 0x0
+    vram: 0x801EDF00
+    bss_size: 0x0
+    subsegments:
+      - [0x0, rodata]   # overlay header word (overlay id), an object of its own
+      - [0x4, .rodata, ovl_3e]
+      - [0x815C, c, ovl_3e]
+      - [0x8C60, data]
+
+  - [0x9000]

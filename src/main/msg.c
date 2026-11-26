@@ -1599,7 +1599,7 @@ void msg_drawAtePrompt(void) {
     if ((g_atePromptMode & ATE_PROMPT_STYLE_MASK) != ATE_PROMPT_BLINK) {
         if ((g_atePromptTimer / 44) & 1) {
             pen_drawSprite(UI_SPRITE_ATE_ACTIVE);
-#if !VERSION_PAL /* (PAL: the whole "ACTIVE TIME EVENT" in one sprite) */
+#if !(VERSION_ES || VERSION_IT) /* (Spanish, Italian: the whole "ACTIVE TIME EVENT" in one sprite) */
             pen_move(2, 0);
             pen_drawSprite(UI_SPRITE_ATE_TIME);
             pen_move(2, 0);
@@ -1610,11 +1610,13 @@ void msg_drawAtePrompt(void) {
             pen_drawSprite(UI_SPRITE_ATE_PRESS);
             pen_move(2, 0);
             pen_drawSprite(UI_SPRITE_SELECT);
+#if !VERSION_IT /* (Italian: "Premi SELECT", nothing after) */
             pen_drawSprite(UI_SPRITE_ATE_TO_SEE);
+#endif
         }
     } else if ((g_atePromptTimer / 15) & 1) {
         pen_drawSprite(UI_SPRITE_ATE_ACTIVE_GREY);
-#if !VERSION_PAL
+#if !(VERSION_ES || VERSION_IT)
         pen_move(2, 0);
         pen_drawSprite(UI_SPRITE_ATE_TIME_GREY);
         pen_move(2, 0);

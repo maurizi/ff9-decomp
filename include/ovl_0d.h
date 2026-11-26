@@ -810,7 +810,12 @@ enum {
 
 /* Combo label (tm_drawCombo): digit at the square's pointer position, "COMBO" right of it, both shadowed */
 #define TM_COMBO_DY 0x11 /* comboY from the square's top (comboX: the pointer's TM_CURSOR_DX) */
-#if VERSION_PAL /* (PAL: the label first, the number after it) */
+#if VERSION_IT
+#define TM_COMBO_LABEL_W 0x40
+#elif VERSION_DE
+#define TM_COMBO_LABEL_W 0x38
+#endif
+#if VERSION_ES /* (Spanish: the label first, the number after it) */
 #define TM_COMBO_LABEL_DX 0
 #define TM_COMBO_DIGIT_DX 0x36
 #else
@@ -826,6 +831,79 @@ enum {
 
 /* Result banner (tm_drawResult): two layers at y TM_RESULT_Y: the gold word drawn additive, and a blurred dark copy of
  * it drawn subtractive at the same spot (a soft shadow; both go to one OT slot, so the shadow is drawn first) */
+#if VERSION_PAL
+/* tm_drawResult (PAL): each banner is two sprites, x, y, w, h, u, v in TM_FILE_RESULT_TEXT's picture */
+#define TM_CALL(m, args) m args
+#define TM_RESULT_SPRT(x, y, w_, h_, u, v, half) \
+    { \
+        setlen(prim, PRIM_LEN(SPRT)); \
+        prim->code = GPU_SPRT | GPU_ABE; \
+        prim->x0 = (x); \
+        prim->y0 = (y); \
+        prim->w = (w_); \
+        prim->h = (h_); \
+        prim->u0 = (u); \
+        prim->v0 = (v); \
+        prim->r0 = bright; \
+        prim->g0 = bright; \
+        prim->b0 = bright; \
+        prim->clut = getClut(0, TM_CLUT_RESULT); \
+        AddPrim(ot + TM_OT_RESULT, prim); \
+        prim++; \
+        setDrawTPage((DR_TPAGE *)prim, 1, 0, GetTPage(1, (half), TM_VRAM_RESULT_X, TM_VRAM_RESULT_Y)); \
+        AddPrim(ot + TM_OT_RESULT, prim); \
+        prim = (SPRT *)((DR_TPAGE *)prim + 1); \
+    }
+/* the same with the colour before the texture position (the order of the NTSC perfect / lose / draw sprites) */
+#define TM_RESULT_SPRT_RGB_FIRST(x, y, w_, h_, u, v, half) \
+    { \
+        setlen(prim, PRIM_LEN(SPRT)); \
+        prim->code = GPU_SPRT | GPU_ABE; \
+        prim->x0 = (x); \
+        prim->y0 = (y); \
+        prim->w = (w_); \
+        prim->h = (h_); \
+        prim->r0 = bright; \
+        prim->g0 = bright; \
+        prim->b0 = bright; \
+        prim->u0 = (u); \
+        prim->v0 = (v); \
+        prim->clut = getClut(0, TM_CLUT_RESULT); \
+        AddPrim(ot + TM_OT_RESULT, prim); \
+        prim++; \
+        setDrawTPage((DR_TPAGE *)prim, 1, 0, GetTPage(1, (half), TM_VRAM_RESULT_X, TM_VRAM_RESULT_Y)); \
+        AddPrim(ot + TM_OT_RESULT, prim); \
+        prim = (SPRT *)((DR_TPAGE *)prim + 1); \
+    }
+#if VERSION_ES
+#define TM_RESULT_PERFECT_A 0x54, 0x58, 0x98, 0x1E, 0, 0x82
+#define TM_RESULT_PERFECT_B 0x54, 0x58, 0x98, 0x28, 0, 0xA0
+#define TM_RESULT_WIN_A 0x6A, 0x58, 0x6C, 0x30, 0, 0
+#define TM_RESULT_WIN_B 0x6A, 0x58, 0x6C, 0x30, 0x80, 0
+#define TM_RESULT_LOSE_A 0x60, 0x58, 0x80, 0x28, 0, 0x32
+#define TM_RESULT_LOSE_B 0x60, 0x58, 0x80, 0x28, 0x80, 0x32
+#define TM_RESULT_DRAW_A 0x6A, 0x58, 0x6C, 0x28, 0, 0x58
+#define TM_RESULT_DRAW_B 0x6A, 0x58, 0x6C, 0x28, 0x80, 0x58
+#elif VERSION_IT
+#define TM_RESULT_PERFECT_A 0x54, 0x56, 0xA0, 0x28, 0, 0x70
+#define TM_RESULT_PERFECT_B 0x52, 0x58, 0xA0, 0x28, 0, 0x98
+#define TM_RESULT_WIN_A 0x66, 0x58, 0x70, 0x28, 0, 0
+#define TM_RESULT_WIN_B 0x66, 0x58, 0x70, 0x28, 0x70, 0
+#define TM_RESULT_LOSE_A 0x62, 0x58, 0x70, 0x28, 0, 0x28
+#define TM_RESULT_LOSE_B 0x62, 0x58, 0x70, 0x28, 0x70, 0x28
+#define TM_RESULT_DRAW_A 0x66, 0x58, 0x70, 0x28, 0, 0x50
+#define TM_RESULT_DRAW_B 0x66, 0x58, 0x78, 0x28, 0x70, 0x50
+#elif VERSION_DE
+#define TM_RESULT_PERFECT_A 0x60, 0x58, 0x80, 0x28, 0, 0x50
+#define TM_RESULT_PERFECT_B 0x60, 0x58, 0x80, 0x28, 0x80, 0x50
+#define TM_RESULT_WIN_A 0x60, 0x58, 0x80, 0x28, 0, 0
+#define TM_RESULT_WIN_B 0x60, 0x58, 0x80, 0x28, 0x80, 0
+#define TM_RESULT_LOSE_A 0x60, 0x58, 0x80, 0x28, 0, 0x28
+#define TM_RESULT_LOSE_B 0x60, 0x58, 0x80, 0x28, 0x80, 0x28
+#define TM_RESULT_DRAW_A 0x4C, 0x58, 0xA8, 0x20, 0, 0x80
+#define TM_RESULT_DRAW_B 0x4C, 0x58, 0xA8, 0x20, 0, 0xA0
+#endif
+#endif
 #define TM_RESULT_Y 0x58
 #define TM_RESULT_H 0x28
 #define TM_RESULT_PERFECT_X 0x4A
@@ -871,7 +949,7 @@ enum {
 #define TM_WIN_REMATCH_Y 0x54 /* "Play a rematch? Yes/No" */
 #define TM_WIN_REMATCH_H 0x39
 #define TM_WIN_DISCARD_X 0xB9 /* "Discard? Yes/No", right of the stock grid */
-#if VERSION_PAL /* (PAL: taller, for the translated text) */
+#if VERSION_ES /* (Spanish: taller, for the translated text) */
 #define TM_WIN_DISCARD_Y 0x25
 #define TM_WIN_DISCARD_H 0x48
 #else
@@ -883,10 +961,17 @@ enum {
 #define TM_TRADE_TEXT_CX 0x9F
 /* Yes / No hand positions and help widths (tm_setHelpArea) */
 #define TM_ASK_HAND_X 0x7B    /* confirm and quit windows */
-#if VERSION_PAL
-#define TM_CONFIRM_HAND_X 0x80 /* the confirm window's (PAL: further right) */
+#if VERSION_ES
+#define TM_CONFIRM_HAND_X 0x80 /* the confirm window's (Spanish, Italian: further right) */
+#elif VERSION_IT
+#define TM_CONFIRM_HAND_X 0x82
 #else
 #define TM_CONFIRM_HAND_X TM_ASK_HAND_X
+#endif
+#if VERSION_IT
+#define TM_QUIT_HAND_X 0x84 /* the quit window's (Italian: further right) */
+#else
+#define TM_QUIT_HAND_X TM_ASK_HAND_X
 #endif
 #define TM_ASK_YES_Y 0x6C
 #define TM_ASK_NO_Y 0x7B
@@ -930,6 +1015,20 @@ enum {
 #define TM_STOCK_TYPES_X 0x8C
 #define TM_STOCK_COUNT_LABEL "Tienes:"
 #define TM_STOCK_TYPES_LABEL "Tipos:"
+#elif VERSION_IT
+#define TM_STOCK_COUNT_LABEL_X 0x14
+#define TM_STOCK_COUNT_X 0x52
+#define TM_STOCK_TYPES_LABEL_X 0x6D
+#define TM_STOCK_TYPES_X 0x8F
+#define TM_STOCK_COUNT_LABEL "Possiedi:"
+#define TM_STOCK_TYPES_LABEL "Tipi:"
+#elif VERSION_DE
+#define TM_STOCK_COUNT_LABEL_X 0x8
+#define TM_STOCK_COUNT_X 0x5B
+#define TM_STOCK_TYPES_LABEL_X 0x75
+#define TM_STOCK_TYPES_X 0xA5
+#define TM_STOCK_COUNT_LABEL "Im Inventar:"
+#define TM_STOCK_TYPES_LABEL "Sorten:"
 #else
 #define TM_STOCK_COUNT_LABEL_X 0x19
 #define TM_STOCK_COUNT_X 0x43
@@ -1004,6 +1103,119 @@ enum {
 #define TM_COPY_ICON_Y 0xB6
 /* Stock title sprites (result-text page). Card selection shows "Card" + "Selection"; discarding shows "Discard"
  * between two blinking "!" marks. */
+/* tm_drawStock (PAL): the title sprites over the stock grid, w h u v x y (the translated pictures) */
+#if VERSION_ES
+#define TM_STOCK_TITLE_CHOICE_A_W 0x58
+#define TM_STOCK_TITLE_CHOICE_A_H 0x18
+#define TM_STOCK_TITLE_CHOICE_A_U 0xA8
+#define TM_STOCK_TITLE_CHOICE_A_V 0x80
+#define TM_STOCK_TITLE_CHOICE_A_X 0x66
+#define TM_STOCK_TITLE_CHOICE_A_Y 0xA
+#define TM_STOCK_TITLE_CHOICE_B_W 0x10
+#define TM_STOCK_TITLE_CHOICE_B_H 0x18
+#define TM_STOCK_TITLE_CHOICE_B_U 0x90
+#define TM_STOCK_TITLE_CHOICE_B_V 0xD0
+#define TM_STOCK_TITLE_CHOICE_B_X 0xBE
+#define TM_STOCK_TITLE_CHOICE_B_Y 0xA
+#define TM_STOCK_TITLE_DISCARD_A_W 0x58
+#define TM_STOCK_TITLE_DISCARD_A_H 0x18
+#define TM_STOCK_TITLE_DISCARD_A_U 0x98
+#define TM_STOCK_TITLE_DISCARD_A_V 0xB8
+#define TM_STOCK_TITLE_DISCARD_A_X 0x52
+#define TM_STOCK_TITLE_DISCARD_A_Y 0xA
+#define TM_STOCK_TITLE_DISCARD_B_W 0x48
+#define TM_STOCK_TITLE_DISCARD_B_H 0x10
+#define TM_STOCK_TITLE_DISCARD_B_U 0xB8
+#define TM_STOCK_TITLE_DISCARD_B_V 0x98
+#define TM_STOCK_TITLE_DISCARD_B_X 0xAA
+#define TM_STOCK_TITLE_DISCARD_B_Y 0x12
+#define TM_STOCK_TITLE_MARK_R_W 0x10
+#define TM_STOCK_TITLE_MARK_R_H 0x10
+#define TM_STOCK_TITLE_MARK_R_U 0xF0
+#define TM_STOCK_TITLE_MARK_R_V 0xB8
+#define TM_STOCK_TITLE_MARK_R_X 0xF0
+#define TM_STOCK_TITLE_MARK_R_Y 0x12
+#define TM_STOCK_TITLE_MARK_L_W 0x10
+#define TM_STOCK_TITLE_MARK_L_H 0x10
+#define TM_STOCK_TITLE_MARK_L_U 0xF0
+#define TM_STOCK_TITLE_MARK_L_V 0xB8
+#define TM_STOCK_TITLE_MARK_L_X 0x40
+#define TM_STOCK_TITLE_MARK_L_Y 0x12
+#elif VERSION_IT
+#define TM_STOCK_TITLE_CHOICE_A_W 0x58
+#define TM_STOCK_TITLE_CHOICE_A_H 0x18
+#define TM_STOCK_TITLE_CHOICE_A_U 0xA8
+#define TM_STOCK_TITLE_CHOICE_A_V 0x78
+#define TM_STOCK_TITLE_CHOICE_A_X 0x44
+#define TM_STOCK_TITLE_CHOICE_A_Y 0xA
+#define TM_STOCK_TITLE_CHOICE_B_W 0x60
+#define TM_STOCK_TITLE_CHOICE_B_H 0x18
+#define TM_STOCK_TITLE_CHOICE_B_U 0x90
+#define TM_STOCK_TITLE_CHOICE_B_V 0xD0
+#define TM_STOCK_TITLE_CHOICE_B_X 0x9C
+#define TM_STOCK_TITLE_CHOICE_B_Y 0xA
+#define TM_STOCK_TITLE_DISCARD_A_W 0x58
+#define TM_STOCK_TITLE_DISCARD_A_H 0x18
+#define TM_STOCK_TITLE_DISCARD_A_U 0x98
+#define TM_STOCK_TITLE_DISCARD_A_V 0xB8
+#define TM_STOCK_TITLE_DISCARD_A_X 0x57
+#define TM_STOCK_TITLE_DISCARD_A_Y 0xA
+#define TM_STOCK_TITLE_DISCARD_B_W 0x48
+#define TM_STOCK_TITLE_DISCARD_B_H 0x18
+#define TM_STOCK_TITLE_DISCARD_B_U 0xB8
+#define TM_STOCK_TITLE_DISCARD_B_V 0x90
+#define TM_STOCK_TITLE_DISCARD_B_X 0xAF
+#define TM_STOCK_TITLE_DISCARD_B_Y 0xA
+#define TM_STOCK_TITLE_MARK_R_W 0x10
+#define TM_STOCK_TITLE_MARK_R_H 0x10
+#define TM_STOCK_TITLE_MARK_R_U 0xF0
+#define TM_STOCK_TITLE_MARK_R_V 0xB8
+#define TM_STOCK_TITLE_MARK_R_X 0xF1
+#define TM_STOCK_TITLE_MARK_R_Y 0x12
+#define TM_STOCK_TITLE_MARK_L_W 0x10
+#define TM_STOCK_TITLE_MARK_L_H 0x10
+#define TM_STOCK_TITLE_MARK_L_U 0xF0
+#define TM_STOCK_TITLE_MARK_L_V 0xB8
+#define TM_STOCK_TITLE_MARK_L_X 0x41
+#define TM_STOCK_TITLE_MARK_L_Y 0x12
+#elif VERSION_DE
+#define TM_STOCK_TITLE_CHOICE_A_W 0x58
+#define TM_STOCK_TITLE_CHOICE_A_H 0x18
+#define TM_STOCK_TITLE_CHOICE_A_U 0xA8
+#define TM_STOCK_TITLE_CHOICE_A_V 0x78
+#define TM_STOCK_TITLE_CHOICE_A_X 0x3C
+#define TM_STOCK_TITLE_CHOICE_A_Y 0xA
+#define TM_STOCK_TITLE_CHOICE_B_W 0x60
+#define TM_STOCK_TITLE_CHOICE_B_H 0x18
+#define TM_STOCK_TITLE_CHOICE_B_U 0x90
+#define TM_STOCK_TITLE_CHOICE_B_V 0xD0
+#define TM_STOCK_TITLE_CHOICE_B_X 0x94
+#define TM_STOCK_TITLE_CHOICE_B_Y 0xA
+#define TM_STOCK_TITLE_DISCARD_A_W 0x58
+#define TM_STOCK_TITLE_DISCARD_A_H 0x10
+#define TM_STOCK_TITLE_DISCARD_A_U 0x98
+#define TM_STOCK_TITLE_DISCARD_A_V 0xC0
+#define TM_STOCK_TITLE_DISCARD_A_X 0x58
+#define TM_STOCK_TITLE_DISCARD_A_Y 0x12
+#define TM_STOCK_TITLE_DISCARD_B_W 0x48
+#define TM_STOCK_TITLE_DISCARD_B_H 0x18
+#define TM_STOCK_TITLE_DISCARD_B_U 0xB8
+#define TM_STOCK_TITLE_DISCARD_B_V 0x90
+#define TM_STOCK_TITLE_DISCARD_B_X 0xB0
+#define TM_STOCK_TITLE_DISCARD_B_Y 0xA
+#define TM_STOCK_TITLE_MARK_R_W 0x10
+#define TM_STOCK_TITLE_MARK_R_H 0x10
+#define TM_STOCK_TITLE_MARK_R_U 0xF0
+#define TM_STOCK_TITLE_MARK_R_V 0xB8
+#define TM_STOCK_TITLE_MARK_R_X 0xEF
+#define TM_STOCK_TITLE_MARK_R_Y 0x12
+#define TM_STOCK_TITLE_MARK_L_W 0x10
+#define TM_STOCK_TITLE_MARK_L_H 0x10
+#define TM_STOCK_TITLE_MARK_L_U 0xF0
+#define TM_STOCK_TITLE_MARK_L_V 0xB8
+#define TM_STOCK_TITLE_MARK_L_X 0x46
+#define TM_STOCK_TITLE_MARK_L_Y 0x12
+#endif
 #define TM_TITLE_CARD_X 0x58
 #define TM_TITLE_CARD_Y 0xA
 #define TM_TITLE_SELECTION_X 0x8C
@@ -1065,5 +1277,50 @@ extern char g_tmNoLabel[]; /* "NO" label (INCLUDE_RODATA) */
 
 /* Functions called before (or without) a declaration in scope (tools/decl_check.py --protos) */
 void tm_addRandomCard(); /* (TmState *, u8); unprototyped: callers pass the argument unconverted */
+
+/* language layouts over the defaults above (the translated words' widths) */
+#if VERSION_IT
+#undef TM_REMATCH_HAND_X
+#define TM_REMATCH_HAND_X 0x82
+#undef TM_WIN_DISCARD_X
+#define TM_WIN_DISCARD_X 0xB1
+#elif VERSION_DE
+#undef TM_WIN_DISCARD_X
+#define TM_WIN_DISCARD_X 0xAE
+#undef TM_STOCK_NO_X
+#define TM_STOCK_NO_X 0xE8 /* (German: the card panel 16 further right, the record panel wider) */
+#undef TM_STOCK_NUM_X
+#define TM_STOCK_NUM_X 0xF6
+#undef TM_STOCK_CARD_X
+#define TM_STOCK_CARD_X 0xD2
+#undef TM_STOCK_NAME_CX
+#define TM_STOCK_NAME_CX 0xE9
+#undef TM_COPY_NUM_X
+#define TM_COPY_NUM_X 0xCF
+#undef TM_COPY_SLASH_X
+#define TM_COPY_SLASH_X 0xE4
+#undef TM_COPY_TOTAL_X
+#define TM_COPY_TOTAL_X 0xEB
+#undef TM_COPY_L1_X
+#define TM_COPY_L1_X 0xC5
+#undef TM_COPY_R1_X
+#define TM_COPY_R1_X 0x101
+#undef TM_RECORD_LABEL_X
+#define TM_RECORD_LABEL_X 0xB0
+#undef TM_RECORD_VALUE_X
+#define TM_RECORD_VALUE_X 0xE5
+#undef TM_RECORD_LEFT_X
+#define TM_RECORD_LEFT_X 0xAC
+#undef TM_RECORD_RIGHT_X
+#define TM_RECORD_RIGHT_X 0xFE
+#undef TM_RECORD_EDGE_X
+#define TM_RECORD_EDGE_X 0xB0
+#undef TM_RECORD_EDGES
+#define TM_RECORD_EDGES 10
+#undef TM_RECORD_FILL_X
+#define TM_RECORD_FILL_X 0xB4
+#undef TM_RECORD_FILL_W
+#define TM_RECORD_FILL_W 0x4A
+#endif
 
 #endif

@@ -168,8 +168,12 @@ typedef struct {
     StatusEntry v[48];
 } StatusTable;
 typedef struct {
-#if VERSION_PAL
-    u8 s[0x156]; /* (PAL: the translated names are longer) */
+#if VERSION_ES /* (the translated names) */
+    u8 s[0x156];
+#elif VERSION_IT
+    u8 s[0x13E];
+#elif VERSION_DE
+    u8 s[0x158];
 #else
     u8 s[0x11E];
 #endif

@@ -1,0 +1,60 @@
+name: ovl_14
+sha1: 02073e8bc941f98988bdef56a5c8646d42467201
+options:
+  symbol_name_format: $VRAM_it
+  basename: ovl_14
+  target_path: disks/it/ovl/14.bin
+  base_path: ..
+  platform: psx
+  compiler: GCC
+
+  asm_path: asm/it/ovl_14
+  src_path: src/ovl_14
+  build_path: build/it
+  ld_script_path: build/it/ovl_14.ld
+  ld_dependencies: yes
+  elf_path: build/it/ovl_14.elf
+
+  symbol_addrs_path:
+    - config/symbols.it.txt
+    - config/symbols.psyq.it.txt
+    - config/symbols.ovl_14.it.txt
+  undefined_funcs_auto_path: config/undefined_funcs_auto.ovl_14.it.txt
+  undefined_syms_auto_path: config/undefined_syms_auto.ovl_14.it.txt
+
+  find_file_boundaries: yes
+  use_legacy_include_asm: no
+  migrate_rodata_to_functions: yes
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+  asm_jtbl_label_macro: jlabel
+  ld_bss_is_noload: false
+  subalign: 4
+  ld_align_section_vram_end: false
+  ld_align_segment_vram_end: false
+
+segments:
+  - name: ovl_14
+    type: code
+    start: 0x0
+    vram: 0x800A7000
+    bss_size: 0x0
+    subsegments:
+      - [0x0, rodata]   # overlay header word (overlay id), an object of its own
+      - [0x4, .rodata, opening]
+      - [0x20, .rodata, opening_setup]
+      - [0x6C, .rodata, opening_movie]
+      - [0x88, c, opening]
+      - [0x578, c, opening_setup]
+      - [0xFF0, c, scene]
+      - [0x133C, c, opening_scenes]
+      - [0x1574, c, title_menu]
+      - [0x2220, c, opening_movie]
+      - [0x2E14, c, opening_attract]
+      - [0x3ADC, c, opening_boot]
+      - [0x4230, data]
+
+  - [0x4800]

@@ -271,7 +271,7 @@ static inline s32 func_8019_decode_first(void) {
     return 1;
 }
 
-#if VERSION_ES && !defined(NON_MATCHING) /* (two lui in another order; the C below has the same effect) */
+#if VERSION_PAL && !defined(NON_MATCHING) /* (two lui in another order; the C below has the same effect) */
 INCLUDE_ASM("asm/us/ovl_64/nonmatchings/mbg", mbg_play);
 #else
 s32 mbg_play(u32 movie, s32 idx) {

@@ -387,6 +387,14 @@ def main():
                 j1 += 1
             if j0 >= 0 and j1 < len(res) and res[j0][3] - res[j0][1] == res[j1][3] - res[j1][1]:
                 r[3], r[4] = r[1] + res[j0][3] - res[j0][1], 'between'
+        # still unplaced: the symbol's own bytes, if they occur once in VER (a small table that moved)
+        for r in res:
+            if r[3] is not None or r[2] < 8:
+                continue
+            blob = us.data[r[1] - us.vram:r[1] - us.vram + r[2]]
+            k = vb.data.find(blob)
+            if k >= 0 and k % 4 == r[1] % 4 and vb.data.find(blob, k + 1) < 0:
+                r[3], r[4] = vb.vram + k, 'bytes'
         for name, ua, size, va, how in res:
             stats[how.split(':')[0].split('~')[0]] += 1
             out.write(f'{b} {name} {ua:#010x} {va if va is None else hex(va)} {size:#x} {how}\n')

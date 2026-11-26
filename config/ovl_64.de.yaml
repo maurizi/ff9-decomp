@@ -1,0 +1,56 @@
+name: ovl_64
+sha1: 62c3452f52c2ff914fa672f67b2cc5b7fab757d3
+options:
+  symbol_name_format: $VRAM_de
+  basename: ovl_64
+  target_path: disks/de/ovl/64.bin
+  base_path: ..
+  platform: psx
+  compiler: GCC
+
+  asm_path: asm/de/ovl_64
+  src_path: src/ovl_64
+  build_path: build/de
+  ld_script_path: build/de/ovl_64.ld
+  ld_dependencies: yes
+  elf_path: build/de/ovl_64.elf
+
+  symbol_addrs_path:
+    - config/symbols.de.txt
+    - config/symbols.psyq.de.txt
+    - config/symbols.ovl_64.de.txt
+    - config/symbols.psyq.ovl_64.de.txt
+  undefined_funcs_auto_path: config/undefined_funcs_auto.ovl_64.de.txt
+  undefined_syms_auto_path: config/undefined_syms_auto.ovl_64.de.txt
+
+  find_file_boundaries: yes
+  use_legacy_include_asm: no
+  migrate_rodata_to_functions: yes
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+  asm_jtbl_label_macro: jlabel
+  ld_bss_is_noload: false
+  subalign: 4
+  ld_align_section_vram_end: false
+  ld_align_segment_vram_end: false
+
+segments:
+  - name: ovl_64
+    type: code
+    start: 0x0
+    vram: 0x80198700
+    bss_size: 0x0
+    subsegments:
+      - [0x0, .rodata, mbg]
+      - [0x974, .rodata, psyq_8019CD60]
+      - [0x9C4, c, mbg]
+      - [0x2824, c, mbg_vlc_asm]
+      - [0x31A4, c, mbg_stream]
+      - [0x4740, c, psyq_8019CD60]
+      - [0x4DD0, c, psyq_8019D3F0]
+      - [0x4DDC, data]
+
+  - [0x8800]

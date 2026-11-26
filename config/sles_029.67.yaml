@@ -1,0 +1,157 @@
+name: SLES_029.67
+sha1: 04d3269b203cbaa8dcc0ac8697999c14c92b5bc5
+options:
+  symbol_name_format: $VRAM_de
+  basename: sles_029.67
+  target_path: disks/de/SLES_029.67
+  base_path: ..
+  platform: psx
+  compiler: GCC
+
+  asm_path: asm/de/main
+  src_path: src/main
+  build_path: build/de
+  ld_script_path: build/de/sles_029.67.ld
+  ld_dependencies: yes
+  elf_path: build/de/sles_029.67.elf
+
+  symbol_addrs_path:
+    - config/symbols.de.txt
+    - config/symbols.psyq.de.txt
+  undefined_funcs_auto_path: config/undefined_funcs_auto.de.txt
+  undefined_syms_auto_path: config/undefined_syms_auto.de.txt
+
+  find_file_boundaries: yes
+  use_legacy_include_asm: no
+  migrate_rodata_to_functions: yes
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+  asm_jtbl_label_macro: jlabel
+  ld_bss_is_noload: false
+  subalign: 4
+  ld_align_section_vram_end: false
+  ld_align_segment_vram_end: false
+
+segments:
+  - name: header
+    type: header
+    start: 0x0
+
+  - name: main
+    type: code
+    start: 0x800
+    vram: 0x80010000
+    bss_size: 0x0
+    subsegments:
+      - [0x800, .rodata, main]
+      - [0x860, .rodata, psyq_80012B68]
+      - [0xB30, .rodata, psyq_80016BB8]
+      - [0xB80, .rodata, db]
+      - [0xBA0, .rodata, gamedata]
+      - [0xBF0, .rodata, file]
+      - [0xC0C, .rodata, psyq_8001E3C0]
+      - [0x10CC, .rodata, preload]
+      - [0x10F8, .rodata, cd]
+      - [0x1110, .rodata, text]
+      - [0x14D0, .rodata, window]
+      - [0x14F4, .rodata, chr]
+      - [0x1648, .rodata, help]
+      - [0x1878, .rodata, menu_screen]
+      - [0x1BB0, .rodata, evt_object]
+      - [0x1EA0, .rodata, event]
+      - [0x2378, .rodata, msg]
+      - [0x2B7C, .rodata, psyq_80056CAC]
+      - [0x2BAC, .rodata, akao]
+      - [0x2CAC, .rodata, card]
+      - [0x2EA8, .rodata, psyq_80063864]
+      - [0x2F88, .rodata, tu_80064BE4]
+      - [0x2F9C, .rodata, psyq_80065208]
+      - [0x2FBC, .rodata, item_use]
+      - [0x30D0, c, main]
+      - [0x3498, c, psyq_80012B68]
+      - [0x72E8, c, init]
+      - [0x74F0, c, psyq_80016BB8]
+      - [0x9858, c, pad]
+      - [0xA0D0, c, psyq_80019798]
+      - [0xD030, c, db]
+      - [0xDA30, c, psyq_8001D0F8]
+      - [0xDBA0, c, gamedata]
+      - [0xE1D0, c, psyq_8001D898]
+      - [0xE1E0, c, file]
+      - [0xEEC8, c, psyq_8001E3C0]
+      - [0x12148, c, tu_80021640]
+      - [0x12440, c, preload]
+      - [0x13184, textbin]  # PAL only
+      - [0x13490, c, cd]
+      - [0x144A4, c, psyq_80023634]
+      - [0x14534, c, tu_800236C4]
+      - [0x15090, c, psyq_8002420C]
+      - [0x150C0, c, ui]
+      - [0x19C14, c, psyq_80028D90]
+      - [0x19C34, c, text]
+      - [0x1CE44, c, tu_8002BEEC]
+      - [0x1D908, c, window]
+      - [0x1FABC, c, psyq_8002EB64]
+      - [0x1FACC, c, menulist]
+      - [0x20740, c, fade]
+      - [0x2177C, c, psyq_80030824]
+      - [0x21A4C, c, tu_80030AF4]
+      - [0x22FB0, c, psyq_80032058]
+      - [0x22FD0, c, menu]
+      - [0x23A60, c, chr]
+      - [0x26060, c, help]
+      - [0x266B4, c, text_asm]
+      - [0x26738, c, spr_anim]
+      - [0x26C94, c, menu_screen]
+      - [0x275A8, c, evt_object]
+      - [0x28CC4, c, event]
+      - [0x3CAD4, c, math_asm]
+      - [0x3CB48, c, evt_main]
+      - [0x3CBE8, c, psyq_8004BC90]
+      - [0x3CD58, c, rand]
+      - [0x3CE78, c, rand_asm]
+      - [0x3CF08, c, msg]
+      - [0x41C50, c, psyq_80050CF8]
+      - [0x41C90, c, tu_80050D38]
+      - [0x41EA4, c, evt_expr_asm]
+      - [0x4415C, c, psyq_80053204]
+      - [0x442DC, c, asm_80053384]
+      - [0x4487C, c, tu_80053924]
+      - [0x457E0, c, psyq_80054888]
+      - [0x45980, c, vib]
+      - [0x46148, c, akao_api]
+      - [0x47464, c, psyq_8005650C]
+      - [0x474E4, c, akao_init]
+      - [0x47C04, c, psyq_80056CAC]
+      - [0x480B4, c, akao_voice]
+      - [0x4A224, c, psyq_800592CC]
+      - [0x4A2C4, c, tu_8005936C]
+      - [0x4A45C, c, psyq_80059504]
+      - [0x4A4A0, c, akao_cmd]
+      - [0x4DB6C, c, psyq_8005CC14]
+      - [0x4DD3C, c, akao]
+      - [0x5325C, c, psyq_80062304]
+      - [0x5329C, c, card]
+      - [0x53A94, c, psyq_80062B3C]
+      - [0x53D94, c, dep]
+      - [0x54040, c, psyq_800630E8]
+      - [0x54070, c, tween]
+      - [0x5424C, c, psyq_800632F4]
+      - [0x5433C, c, tu_800633E4]
+      - [0x544A8, c, psyq_80063550]
+      - [0x544D8, c, gfx_prim]
+      - [0x54718, c, psyq_800637C0]
+      - [0x54788, c, tu_80063830]
+      - [0x547BC, c, psyq_80063864]
+      - [0x55B3C, c, tu_80064BE4]
+      - [0x55CD0, c, psyq_80064D78]
+      - [0x56130, c, newgame]
+      - [0x56160, c, psyq_80065208]
+      - [0x56450, c, item_use]
+      - [0x56DB8, c, psyq_80065E60]
+      - [0x57538, data]   # after last jr ra at 0x56DCC
+
+  - [0x1DE800]

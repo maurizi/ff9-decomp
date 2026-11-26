@@ -1,0 +1,73 @@
+name: ovl_0c
+sha1: e2ea8b18a6b70cf011237588e791ce120cb980da
+options:
+  symbol_name_format: $VRAM_de
+  basename: ovl_0c
+  target_path: disks/de/ovl/0c.bin
+  base_path: ..
+  platform: psx
+  compiler: GCC
+
+  asm_path: asm/de/ovl_0c
+  src_path: src/ovl_0c
+  build_path: build/de
+  ld_script_path: build/de/ovl_0c.ld
+  ld_dependencies: yes
+  elf_path: build/de/ovl_0c.elf
+
+  symbol_addrs_path:
+    - config/symbols.de.txt
+    - config/symbols.psyq.de.txt
+    - config/symbols.ovl_0c.de.txt
+  undefined_funcs_auto_path: config/undefined_funcs_auto.ovl_0c.de.txt
+  undefined_syms_auto_path: config/undefined_syms_auto.ovl_0c.de.txt
+
+  find_file_boundaries: yes
+  use_legacy_include_asm: no
+  migrate_rodata_to_functions: yes
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+  asm_jtbl_label_macro: jlabel
+  ld_bss_is_noload: false
+  subalign: 4
+  ld_align_section_vram_end: false
+  ld_align_segment_vram_end: false
+
+segments:
+  - name: ovl_0c
+    type: code
+    start: 0x0
+    vram: 0x800A7000
+    bss_size: 0x0
+    subsegments:
+      - [0x0, rodata]   # overlay header word (overlay id), an object of its own
+      - [0x4, .rodata, wm_main]
+      - [0x70, .rodata, w_movement]
+      - [0x1D8, .rodata, w_frame]
+      - [0xBD0, .rodata, w_memoryman]
+      - [0xD38, .rodata, tu_800BA528]
+      - [0x1040, .rodata, w_readtx]
+      - [0x10BC, .rodata, w_frmbuf]
+      - [0x1194, .rodata, w_music]
+      - [0x149C, .rodata, wm_effect]
+      - [0x1678, .rodata, menu_main]
+      - [0x1880, c, wm_main]
+      - [0x6224, c, w_movement]
+      - [0xC870, c, wm_mesh_asm]
+      - [0xF934, c, w_frame]
+      - [0x118EC, c, w_memoryman]
+      - [0x13554, c, tu_800BA528]
+      - [0x1ADD0, c, w_readtx]
+      - [0x1B25C, c, w_frmbuf]
+      - [0x1CED8, c, w_music]
+      - [0x1DA88, c, wm_effect]
+      - [0x200C8, c, wm_model_asm]
+      - [0x20940, c, wm_model]
+      - [0x24218, c, wm_sprite_asm]
+      - [0x24460, c, menu_main]
+      - [0x25A3C, data]
+
+  - [0x2E800]

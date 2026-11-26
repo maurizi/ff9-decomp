@@ -1,0 +1,2 @@
+g_msgMognetTitle = 0x80011F94;
+D_801FC2D1 = 0x801FCF51;

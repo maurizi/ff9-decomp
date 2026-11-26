@@ -1188,9 +1188,9 @@ void btlui_drawSideCmd(Window *win) {
 
     dx2 = 6;
     if (sideCmd->slide == BTLUI_SLIDE_OUT) {
-        off = (BTLUI_SIDE_SLIDE_FRAMES - sideCmd->slideFrame) * 3;
+        off = (BTLUI_SIDE_SLIDE_FRAMES - sideCmd->slideFrame) * BTLUI_SIDE_OUT_STEP;
     } else if (sideCmd->slide == BTLUI_SLIDE_BACK) {
-        off = sideCmd->slideFrame * 5;
+        off = sideCmd->slideFrame * BTLUI_SIDE_BACK_STEP;
     }
     dx = 10;
     if (sideCmd->side == BTLUI_SIDE_LEFT) {
