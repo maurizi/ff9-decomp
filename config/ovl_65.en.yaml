@@ -1,0 +1,53 @@
+name: ovl_65
+sha1: f768df8389aee7a4bcc22a06721a195c14376158
+options:
+  symbol_name_format: $VRAM_en
+  basename: ovl_65
+  target_path: disks/en/ovl/65.bin
+  base_path: ..
+  platform: psx
+  compiler: GCC
+
+  asm_path: asm/en/ovl_65
+  src_path: src/ovl_65
+  build_path: build/en
+  ld_script_path: build/en/ovl_65.ld
+  ld_dependencies: yes
+  elf_path: build/en/ovl_65.elf
+
+  symbol_addrs_path:
+    - config/symbols.en.txt
+    - config/symbols.psyq.en.txt
+    - config/symbols.ovl_65.en.txt
+  undefined_funcs_auto_path: config/undefined_funcs_auto.ovl_65.en.txt
+  undefined_syms_auto_path: config/undefined_syms_auto.ovl_65.en.txt
+
+  find_file_boundaries: yes
+  use_legacy_include_asm: no
+  migrate_rodata_to_functions: yes
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+  asm_jtbl_label_macro: jlabel
+  ld_bss_is_noload: false
+  subalign: 4
+  ld_align_section_vram_end: false
+  ld_align_segment_vram_end: false
+
+segments:
+  - name: ovl_65
+    type: code
+    start: 0x0
+    vram: 0x801EDF00
+    bss_size: 0x0
+    subsegments:
+      - [0x0, rodata]   # overlay header word (overlay id), an object of its own
+      - [0x4, .rodata, battle_end]
+      - [0x1360, .rodata, gameover]
+      - [0x1384, c, battle_end]
+      - [0x558C, c, gameover]
+      - [0x5CA4, data]
+
+  - [0xA800]

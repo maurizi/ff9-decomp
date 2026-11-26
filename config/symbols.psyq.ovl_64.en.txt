@@ -1,0 +1,10 @@
+// PsyQ libpress, linked into the FMV player overlay (tools/psyq_match.py --bin).
+DecDCTReset = 0x8019CE40; // type:func libpress/LIBPRESS.OBJ
+DecDCTGetEnv = 0x8019CE74; // type:func libpress/LIBPRESS.OBJ
+DecDCTPutEnv = 0x8019CF00; // type:func libpress/LIBPRESS.OBJ
+DecDCTin = 0x8019CF98; // type:func libpress/LIBPRESS.OBJ
+DecDCTout = 0x8019D014; // type:func libpress/LIBPRESS.OBJ
+DecDCTinSync = 0x8019D034; // type:func libpress/LIBPRESS.OBJ
+DecDCToutSync = 0x8019D070; // type:func libpress/LIBPRESS.OBJ
+DecDCTinCallback = 0x8019D0B8; // type:func libpress/LIBPRESS.OBJ
+DecDCToutCallback = 0x8019D0DC; // type:func libpress/LIBPRESS.OBJ

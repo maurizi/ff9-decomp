@@ -1,7 +1,9 @@
 #include "ovl_39.h"
 
-#if VERSION_FR /* (French: the overlay header word starts this file's rodata: config YAML_EDITS) */
+#if VERSION_FR /* (French, English: the overlay header word starts this file's rodata: config YAML_EDITS) */
 INCLUDE_RODATA("asm/us/ovl_39/nonmatchings/ovl_39", D_801EDF00_fr);
+#elif VERSION_EN
+INCLUDE_RODATA("asm/us/ovl_39/nonmatchings/ovl_39", D_801EDF00_en);
 #endif
 
 void menuSave_init(void) {

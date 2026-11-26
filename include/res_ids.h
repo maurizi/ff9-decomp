@@ -127,6 +127,9 @@
 #elif VERSION_FR
 #define PAL_EXE_NUM "66"
 #define PAL_LOC_DIR "loc_fr"
+#elif VERSION_EN
+#define PAL_EXE_NUM "65"
+#define PAL_LOC_DIR "loc_uk"
 #endif
 /* the TV picture's lines, which game_setScreenHeight centres the display in (PAL 288) */
 #if PAL_TV

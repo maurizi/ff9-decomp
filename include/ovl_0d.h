@@ -768,7 +768,7 @@ enum {
 #define TM_STAT_TYPE_X 15
 #define TM_STAT_PDEF_X 0x15
 #define TM_STAT_MDEF_X 0x1B
-#if VERSION_PAL /* (PAL: the translated badges, each its own width) */
+#if VERSION_PAL && !VERSION_EN /* (PAL: the translated badges, each its own width) */
 #define TM_UV_NEW_CARD_U 0x50
 #define TM_UV_NEW_CARD_V 0xE0
 #define TM_UV_LAST_ONE_U 0
@@ -833,7 +833,7 @@ enum {
 
 /* Result banner (tm_drawResult): two layers at y TM_RESULT_Y: the gold word drawn additive, and a blurred dark copy of
  * it drawn subtractive at the same spot (a soft shadow; both go to one OT slot, so the shadow is drawn first) */
-#if VERSION_PAL
+#if VERSION_PAL && !VERSION_EN
 /* tm_drawResult (PAL): each banner is two sprites, x, y, w, h, u, v in TM_FILE_RESULT_TEXT's picture */
 #define TM_CALL(m, args) m args
 #define TM_RESULT_SPRT(x, y, w_, h_, u, v, half) \
@@ -946,7 +946,7 @@ enum {
 #define TM_WIN_DRAW_H 0x2B
 #define TM_WIN_LESS5_Y 0x5B   /* "You don't have 5 cards..." */
 #define TM_WIN_LESS5_H 0x2B
-#if VERSION_PAL && !VERSION_FR /* (French: the NTSC window) */
+#if VERSION_PAL && !VERSION_FR && !VERSION_EN /* (French, English: the NTSC window) */
 #define TM_WIN_OVER100_Y 0x52
 #define TM_WIN_OVER100_H 0x3C
 #else
@@ -1059,7 +1059,7 @@ enum {
 #define TM_STOCK_COUNT_LABEL "Stock:"
 #define TM_STOCK_TYPES_LABEL "Type:"
 #endif
-#if VERSION_PAL /* (PAL: translated words from the text bank, each value under its word) */
+#if VERSION_PAL && !VERSION_EN /* (PAL: translated words from the text bank, each value under its word) */
 #define TM_TEXT_RECORD_WIN 8
 #define TM_TEXT_RECORD_LOSE 9
 #define TM_TEXT_RECORD_DRAW 0xA
@@ -1081,7 +1081,7 @@ enum {
 #define TM_RECORD_LOSE_Y 0x4C
 #define TM_RECORD_DRAW_Y 0x56
 #endif
-#if VERSION_PAL /* (PAL: narrower and taller, for the values under the words) */
+#if VERSION_PAL && !VERSION_EN /* (PAL: narrower and taller, for the values under the words) */
 #if VERSION_FR /* (French: a pixel wider each side) */
 #define TM_RECORD_LEFT_X 0xB8
 #define TM_RECORD_RIGHT_X 0xF2

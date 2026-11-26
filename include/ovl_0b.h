@@ -4476,15 +4476,18 @@ void btl_savePartyCluts(u32 *);
 #define BTL_ATB_SPEED_NORMAL 10
 #define BTL_ATB_SPEED_FAST 14
 #endif
-/* btl_initBanner: the battle message banner (PAL: wider) */
-#if VERSION_PAL
+/* btl_initBanner: the battle message banner (PAL but English: wider) */
+#if VERSION_PAL && !VERSION_EN
 #define BTL_BANNER_X 0x50
 #define BTL_BANNER_W 0xA0
+#else
+#define BTL_BANNER_X 0x60
+#define BTL_BANNER_W 0x80
+#endif
+#if VERSION_PAL
 #define BTL_BANNER_TEXT_Y 4
 #else
 #define BTL_BANNER_TEXT_Y 3
-#define BTL_BANNER_X 0x60
-#define BTL_BANNER_W 0x80
 #endif
 /* btl_setUnitBrightness: brightness 0 (black) .. STEPS - 1 (full), the light colour scaled to it. PAL fades over
  * 26 steps (about the time of NTSC's 32 at 50 Hz) */

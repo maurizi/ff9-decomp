@@ -7,7 +7,7 @@ VERSION  ?= us
 DISC_DIR ?= disks/$(VERSION)/raw
 
 DISKS    := disks/$(VERSION)
-# Versions (docs/versions.md): us = NTSC-U 1.0 and 1.1 (the same code), es/it/de/fr = PAL Spanish/Italian/German/French.
+# Versions (docs/versions.md): us = NTSC-U 1.0 and 1.1 (the same code), es/it/de/fr/en = PAL Spanish/Italian/German/French/English.
 # The configs of a version other than us come from tools/vermap.py + tools/gen_version.py; the C is shared, with
 # `#if VERSION_PAL` where all PAL builds differ and `#if VERSION_ES` (_IT, _DE) where one language does.
 MAIN_us  := SLUS_012.51
@@ -15,7 +15,8 @@ MAIN_es  := SLES_029.69
 MAIN_it  := SLES_029.68
 MAIN_de  := SLES_029.67
 MAIN_fr  := SLES_029.66
-PAL_VERSIONS := es it de fr
+MAIN_en  := SLES_029.65
+PAL_VERSIONS := es it de fr en
 MAIN     := $(MAIN_$(VERSION))
 MAIN_LC  := $(shell echo $(MAIN) | tr A-Z a-z)
 SPLAT_YAML := config/$(MAIN_LC).yaml

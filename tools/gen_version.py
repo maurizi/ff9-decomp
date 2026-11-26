@@ -54,6 +54,7 @@ NEW = {
     'it': {'main': [('g_winLabelText', 0x8001210C, 'force_not_migration:True [string] label strings of g_winLabelStrings')],
            'ovl_0b': [('s_btlDiscCoverText', 0x800A7004, '[string] the battle pause disc cover message')]},
     'de': {'main': [('g_winLabelText', 0x80012194, 'force_not_migration:True [string] label strings of g_winLabelStrings')]},
+    'en': {'ovl_0a': [('g_fieldDiscChangeLabel', 0x800A7170, 'force_not_migration:True [string] "DISC CHANGE" label')]},
     'fr': {'main': [('g_winLabelText', 0x80012128, 'force_not_migration:True [string] label strings of g_winLabelStrings')],
            'ovl_0b': [('s_btlDiscCoverText', 0x800A7004, '[string] the battle pause disc cover message')]},
     'es': {'main': [('file_checkLibCrypt', 0x8001E45C, 'type:func [code] LibCrypt sector check, file_initImg'),
@@ -72,6 +73,11 @@ YAML_EDITS = {
     'it': {'ovl_0b': [('- [0x4, .rodata, btl_main]', '      - [0x28, .rodata, btl_main]')]},
     # French: the header word is the first item of ovl_39.c's rodata (INCLUDE_RODATA there), so the file's rodata
     # starts 8-aligned as in the original link: a jump table's .align 3 then adds no padding
+    # English: fld_disc's rodata starts with the disc change title the other PAL builds dropped
+    'en': {'ovl_0a': [('- [0x17C, .rodata, fld_disc]', '      - [0x170, .rodata, fld_disc]')],
+           'ovl_39': [('- [0x0, rodata]   # overlay header word (overlay id), an object of its own',
+                       '      - [0x0, .rodata, ovl_39]  # (English: the header word in ovl_39.c, as French)'),
+                      ('- [0x4, .rodata, ovl_39]', '')]},
     # French: the disc cover message (and two stray bytes) ends the header object, as in Italian
     'fr': {'ovl_0b': [('- [0x4, .rodata, btl_main]', '      - [0x34, .rodata, btl_main]')],
            'ovl_39': [('- [0x0, rodata]   # overlay header word (overlay id), an object of its own',
@@ -93,6 +99,9 @@ FIXED = {
     'it': {('ovl_65', 's_rewardsPopupRise'): 0x801F52CC},
     'de': {('ovl_65', 's_rewardsPopupRise'): 0x801F52C8},
     'fr': {('ovl_65', 's_rewardsPopupRise'): 0x801F4F30},
+    'en': {('ovl_65', 's_rewardsPopupRise'): 0x801F5244,
+           ('main', 'g_winLabelText'): 0x80012088,  # (the mapping lands on its second string)
+           ('ovl_39', 's_menuSaveSlotNameRect'): 0x801FAFB8},  # (English keeps the slot name box)
 }
 
 

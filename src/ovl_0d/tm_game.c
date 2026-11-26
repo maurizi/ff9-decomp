@@ -2619,19 +2619,19 @@ void *tm_drawTradeBadge(u32 *ot, SPRT *prim, TmState *tm) {
         if (tm->result == TM_RESULT_WIN) {
             prim->u0 = TM_UV_NEW_CARD_U;
             prim->v0 = TM_UV_NEW_CARD_V;
-#if VERSION_PAL
+#if VERSION_PAL && !VERSION_EN
             prim->w = TM_BADGE_NEW_W;
             prim->h = TM_BADGE_H;
 #endif
         } else {
             prim->u0 = TM_UV_LAST_ONE_U;
             prim->v0 = TM_UV_LAST_ONE_V;
-#if VERSION_PAL
+#if VERSION_PAL && !VERSION_EN
             prim->w = TM_BADGE_LAST_W;
             prim->h = TM_BADGE_H;
 #endif
         }
-#if !VERSION_PAL
+#if !VERSION_PAL || VERSION_EN
         prim->w = TM_BADGE_W;
         prim->h = TM_BADGE_H;
 #endif
@@ -3378,7 +3378,7 @@ void tm_checkGameEnd(TmState *tm) {
     }
 }
 
-#if (VERSION_IT || VERSION_FR) && !defined(NON_MATCHING) /* (registers where a banner's x equals its GPU code; the C below has the same effect) */
+#if (VERSION_IT || VERSION_FR || VERSION_EN) && !defined(NON_MATCHING) /* (registers where a banner's x equals its GPU code; the C below has the same effect) */
 INCLUDE_ASM("asm/us/ovl_0d/nonmatchings/tm_game", tm_drawResult);
 #else
 void *tm_drawResult(u32 *ot, SPRT *prim, TmState *tm) {
@@ -3407,7 +3407,7 @@ void *tm_drawResult(u32 *ot, SPRT *prim, TmState *tm) {
         }
         tm_playSe(snd);
     }
-#if VERSION_PAL
+#if VERSION_PAL && !VERSION_EN
     /* PAL: the translated banners, at each language's places in the picture (TM_RESULT_* in ovl_0d.h) */
     switch (tm->result) {
     case TM_RESULT_WIN:
@@ -4218,7 +4218,7 @@ void *tm_drawStock(u32 *ot, SPRT *prim, TmState *tm) {
     s32 k;
     s32 digit;
 
-#if VERSION_PAL /* (PAL: the translated titles) */
+#if VERSION_PAL && !VERSION_EN /* (PAL: the translated titles) */
     SetSprt(prim);
     if ((u32)(tm->task - TM_TASK_CHOICE) < 2 || tm->task == TM_TASK_GAME_QUIT || tm->task == TM_TASK_END_FADE) {
         SetSprt(prim);
@@ -4556,7 +4556,7 @@ void *tm_drawStock(u32 *ot, SPRT *prim, TmState *tm) {
 
     if ((u32)(tm->task - TM_TASK_CHOICE) < 2 || tm->task == TM_TASK_GAME_QUIT || tm->task == TM_TASK_END_FADE) {
 
-#if VERSION_PAL
+#if VERSION_PAL && !VERSION_EN
         /* PAL: the words from the text bank, the values under them */
         text_drawBlock(TM_RECORD_LABEL_X, TM_RECORD_WIN_Y, TM_OT_TEXT, text_get(TM_TEXT_RECORD_WIN), TEXT_PAL_GREEN);
         text_formatNumber(card_getWins(), numText, 4, TEXT_NUM_ASCII);
@@ -4858,7 +4858,7 @@ void *tm_taskCoin(u32 *ot, SPRT *prim, TmState *tm) {
     return (DR_TPAGE *)prim + 1;
 }
 
-#if (VERSION_IT || VERSION_DE || VERSION_FR) && !defined(NON_MATCHING) /* (other registers; the C below has the same effect) */
+#if (VERSION_IT || VERSION_DE || VERSION_FR || VERSION_EN) && !defined(NON_MATCHING) /* (other registers; the C below has the same effect) */
 INCLUDE_ASM("asm/us/ovl_0d/nonmatchings/tm_game", tm_drawCombo);
 #else
 void *tm_drawCombo(u32 *ot, SPRT *prim, TmState *tm) {

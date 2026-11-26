@@ -65,6 +65,8 @@ enum {
 #define SAVE_SLOT_CURSOR_X 0x68
 #elif VERSION_DE
 #define SAVE_SLOT_CURSOR_X 0x60
+#elif VERSION_EN
+#define SAVE_SLOT_CURSOR_X 0x6E
 #elif VERSION_FR
 #define SAVE_SLOT_CURSOR_X 0x6E
 #else
@@ -89,6 +91,8 @@ enum {
 #define SAVE_FILE_DISC_NUM_DX 0x1E /* PAL: the disc numbers, after the file name's width */
 #elif VERSION_FR
 #define SAVE_FILE_DISC_NUM_DX 0x3A
+#elif VERSION_EN
+#define SAVE_FILE_DISC_NUM_DX 0x2C
 #elif VERSION_PAL
 #define SAVE_FILE_DISC_NUM_DX 0x33 /* PAL: the disc numbers, after the file name's width */
 #endif
@@ -96,6 +100,8 @@ enum {
 #define SAVE_FILE_DISC_TEXT "/CD"
 #elif VERSION_FR
 #define SAVE_FILE_DISC_TEXT "/DISQUE"
+#elif VERSION_EN
+#define SAVE_FILE_DISC_TEXT "/DISC"
 #else
 #define SAVE_FILE_DISC_TEXT "/DISCO"
 #endif

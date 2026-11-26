@@ -1,6 +1,6 @@
 # Versions
 
-One source tree builds every version: `make VERSION=us` (the default), `es`, `it`, `de` or `fr`. The C is shared; where a
+One source tree builds every version: `make VERSION=us` (the default), `es`, `it`, `de`, `fr` or `en`. The C is shared; where a
 version's code differs, the source says so with `#if VERSION_ES` (the Makefile defines `VERSION_<VER>=1`).
 
 | VERSION | release | exe | status |
@@ -10,11 +10,22 @@ version's code differs, the source says so with `#if VERSION_ES` (the Makefile d
 | `it` | PAL Italian (SLES-02968/12968/22968/32968) | `SLES_029.68` | all 20 binaries match (2 functions kept in asm) |
 | `de` | PAL German (SLES-02967/12967/22967/32967) | `SLES_029.67` | all 20 binaries match (1 function kept in asm) |
 | `fr` | PAL French (SLES-02966/12966/22966/32966) | `SLES_029.66` | all 20 binaries match (3 functions kept in asm) |
+| `en` | PAL English (SLES-02965/12965/22965/32965) | `SLES_029.65` | all 20 binaries match (2 functions kept in asm) |
 
 US 1.1's executable and code overlays are 1.0's byte for byte; its FF9.IMG differs in one picture (dir 1,
 file 0x2718), so it needs nothing here. The PAL Italian release (SLES-02968) is a separate link of the same code as
-the Spanish one, with a few functions of its own; German and French are too, and the English PAL release is expected
-to be, needing its own exe to map. The Japanese release is compared in `docs/jp-build.md`.
+the Spanish one, with a few functions of its own; German, French and English are too. The Japanese release is compared
+in `docs/jp-build.md`.
+
+## English (en) differences
+
+Mapped from Spanish like French (disc 4's exe and FF9.IMG suffice: the exe and the code overlays are the same on the
+four discs; `disks/en/SLES_029.65` is disc 4's `SLES_329.65`). English keeps much of NTSC-U where the other PAL builds
+translate: the disc change window's title, the NTSC battle banner width, the battle pause's "Disc Cover Open", the
+status command-name pool's size, and NTSC Tetra Master (literal Stock / Type / WIN LOSE DRAW, the NTSC badges, results
+and record panel, the NTSC over-100 window): `VERSION_PAL && !VERSION_EN` there. Its own: "/DISC" and the disc number
+offset in the save list, the slot name box (at its own place) with the Spanish slot cursor. As French, ovl_39's header
+word starts ovl_39.c's rodata; tm_drawResult and tm_drawCombo are asm for it (registers).
 
 ## French (fr) differences
 
