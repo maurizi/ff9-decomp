@@ -89,10 +89,15 @@ void help_layout(HelpLayout *w) {
 }
 
 void help_init(void) {
+#if VERSION_JP /* (JP keeps the callback and the text) */
+    g_menuHelp.textShown = 0;
+    g_menuHelp.isOpen = 0;
+#else
     g_menuHelp.isOpen = 0;
     g_menuHelp.callback = 0;
     g_menuHelp.text = 0;
     g_menuHelp.textShown = 0;
+#endif
     g_menuHelp.opening = 0;
     g_menuHelp.locked = 0;
     g_menuHelp.follow = 1;
@@ -120,7 +125,9 @@ void help_nop(void) {
 }
 
 void help_setCallback(void (*fn)(void)) {
+#if !VERSION_JP /* (JP keeps the previous text) */
     g_menuHelp.text = 0;
+#endif
     g_menuHelp.callback = fn;
 }
 

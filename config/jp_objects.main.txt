@@ -22,3 +22,12 @@ sym g_vramCopyRectIdx 0x80067890
 sym game_loadCommonImages 0x80017600  # (JP: its TIMs one by one)
 rodata 0x1098 psyq_80016BB8
 text 0xD3FC psyq_80016BB8
+rodata 0x2848 card
+text 0x52A98 card
+rodata 0x14E4 chr
+rodata 0x1624 help
+rodata 0x1854 menu_screen
+text 0x23590 chr
+text 0x25B90 help
+text 0x267B4 menu_screen
+sym g_menuHelp 0x800772B8
