@@ -1,6 +1,8 @@
 #include "ovl_37.h"
 
+#if !VERSION_JP
 INCLUDE_RODATA("asm/us/ovl_37/nonmatchings/ovl_37", g_itemMenuText);
+#endif
 
 void menuItem_init(void) {
     s_menuItem.state = ITEM_STATE_LIST;
@@ -25,12 +27,12 @@ void menuItem_init(void) {
 }
 
 void menuItem_inputTabs(void) {
-    if (g_padRepeat & BTN_CIRCLE) {
+    if (g_padRepeat & BTN_CANCEL) {
         snd_playSe(SE_CANCEL);
         menuScreen_open(0);
         return;
     }
-    if (g_padRepeat & BTN_CROSS) {
+    if (g_padRepeat & BTN_CONFIRM) {
         snd_playSe(SE_CURSOR);
         if (s_menuItem.tab != ITEM_TAB_ARRANGE) {
             s_menuItem.state = ITEM_STATE_LIST;
@@ -58,12 +60,12 @@ void menuItem_inputTarget(void) {
     s32 next;
 
     if (s_menuItem.charWin.anim == 0) {
-        if (g_padRepeat & BTN_CIRCLE) {
+        if (g_padRepeat & BTN_CANCEL) {
             snd_playSe(SE_CANCEL);
             menuItem_closeTarget();
             return;
         }
-        if (g_padRepeat & BTN_CROSS) {
+        if (g_padRepeat & BTN_CONFIRM) {
             i = (list->top + list->cursor) * 2 + list->col;
             menuItem_useOnTarget(g_gameState->gameData->items.slots[i].id);
             if (g_gameState->gameData->items.slots[i].count == 0) {
@@ -94,12 +96,12 @@ void menuItem_inputManualArrange(void) {
     u8 j;
 
     if (list->scroll == 0) {
-        if (g_padRepeat & BTN_CIRCLE) {
+        if (g_padRepeat & BTN_CANCEL) {
             snd_playSe(SE_CANCEL);
             s_menuItem.state = ITEM_STATE_ARRANGE;
             return;
         }
-        if (g_padRepeat & BTN_CROSS) {
+        if (g_padRepeat & BTN_CONFIRM) {
             if (s_menuItem.swapPicked == 0) {
                 snd_playSe(SE_CURSOR);
                 j = list->col + (list->cursor + list->top) * 2;
@@ -159,6 +161,14 @@ void menuItem_drawList(void) {
     s32 idx;
 
     il = &s_menuItemTabs[s_menuItem.tab];
+#if VERSION_JP /* (JP: "ITEM" and "NUM", the count label at a fixed place) */
+    ui_drawLabel(s_menuItemListRect->x + ITEM_LIST_LABEL_X, s_menuItemListRect->y + WIN_TITLE_Y, ITEM_OTZ_WIN, (s32)"ITEM", UI_LABEL_NORMAL);
+    ui_drawLabel(s_menuItemListRect->x + (ITEM_LIST_LABEL_X + ITEM_COL_W), s_menuItemListRect->y + WIN_TITLE_Y, ITEM_OTZ_WIN, (s32)"ITEM", UI_LABEL_NORMAL);
+    if (s_menuItem.tab != ITEM_TAB_KEY) {
+        ui_drawLabel(s_menuItemListRect->x + ITEM_COUNT_LABEL_X, s_menuItemListRect->y + WIN_TITLE_Y, ITEM_OTZ_WIN, (s32)"NUM", UI_LABEL_NORMAL);
+        ui_drawLabel(s_menuItemListRect->x + (ITEM_COUNT_LABEL_X + ITEM_COL_W), s_menuItemListRect->y + WIN_TITLE_Y, ITEM_OTZ_WIN, (s32)"NUM", UI_LABEL_NORMAL);
+    }
+#else
     ui_drawLabel(s_menuItemListRect->x + ITEM_LIST_LABEL_X, s_menuItemListRect->y + WIN_TITLE_Y, ITEM_OTZ_WIN, g_winLabelStrings.itemList, UI_LABEL_NORMAL);
     ui_drawLabel(s_menuItemListRect->x + (ITEM_LIST_LABEL_X + ITEM_COL_W), s_menuItemListRect->y + WIN_TITLE_Y, ITEM_OTZ_WIN, g_winLabelStrings.itemList, UI_LABEL_NORMAL);
     if (s_menuItem.tab != ITEM_TAB_KEY) {
@@ -166,6 +176,7 @@ void menuItem_drawList(void) {
         ui_drawLabel((s_menuItemListRect->x + ITEM_COUNT_LABEL_R) - w, s_menuItemListRect->y + WIN_TITLE_Y, ITEM_OTZ_WIN, g_winLabelStrings.itemCount, UI_LABEL_NORMAL);
         ui_drawLabel((s_menuItemListRect->x + (ITEM_COUNT_LABEL_R + ITEM_COL_W)) - w, s_menuItemListRect->y + WIN_TITLE_Y, ITEM_OTZ_WIN, g_winLabelStrings.itemCount, UI_LABEL_NORMAL);
     }
+#endif
     menuList_getView(il->list, &view);
     win_drawListBox(s_menuItemListRect, ITEM_OTZ_WIN, 1, il->list);
     win_drawShadow(s_menuItemListRect, ITEM_OTZ_WIN, WIN_STYLE_LINE_RULE);
@@ -184,6 +195,10 @@ void menuItem_drawList(void) {
     win_setClip(s_menuItemListRect, ITEM_OTZ_TEXT, WIN_STYLE_LINE_RULE);
 }
 
+#if VERSION_JP /* (after drawList's "ITEM" and "NUM") */
+INCLUDE_RODATA("asm/us/ovl_37/nonmatchings/ovl_37", g_itemMenuText);
+#endif
+
 void menuItem_drawCursor(void) {
     MenuList *list;
     s32 off;
@@ -200,7 +215,11 @@ void menuItem_drawCursor(void) {
         return;
     }
     if (s_menuItem.state == ITEM_STATE_TABS || blink) {
+#if VERSION_JP /* (JP: the tabs evenly spaced) */
+        g_menuHelp.x = s_menuItem.tab * ITEM_TAB_STEP + (ITEM_TAB_X0 + ITEM_TAB_CURSOR_DX);
+#else
         g_menuHelp.x = s_menuItemTabCursorX[s_menuItem.tab] + ITEM_TAB_CURSOR_DX;
+#endif
         g_menuHelp.y = ITEM_TAB_CURSOR_Y;
         g_menuHelp.otz = ITEM_OTZ_CURSOR;
         help_drawCursor();
@@ -445,18 +464,18 @@ void menuItem_drawKeyItem(void) {
         setlen(g_primPtr, PRIM_LEN(SPRT));
         ((SprtWords *)g_primPtr)->rgbc = GPU_CODE(GPU_SPRT | GPU_ABE);
         ((SprtWords *)g_primPtr)->xy = ((x + KEY_VIEW_SHADOW_D) & 0xFFFF) | ((KEY_VIEW_Y + KEY_VIEW_H - KEY_VIEW_SHADOW_D) << 16);
-        ((SprtWords *)g_primPtr)->uvclut = (GetClut(KEY_VIEW_CLUT_X, KEY_VIEW_CLUT_Y + 1) << 16) | 0xFA00;
+        ((SprtWords *)g_primPtr)->uvclut = (GetClut(KEY_VIEW_CLUT_X, KEY_VIEW_CLUT_Y + 1) << 16) | ((KEY_VIEW_V + 0x7A) << 8);
         ((SprtWords *)g_primPtr)->wh = (KEY_VIEW_SHADOW_W << 16) | KEY_VIEW_W;
         addPrim(&g_ot[ITEM_OTZ_POPUP], g_primPtr);
         g_primPtr += sizeof(SprtWords);
         setlen(g_primPtr, PRIM_LEN(SPRT));
         ((SprtWords *)g_primPtr)->rgbc = GPU_CODE(GPU_SPRT | GPU_ABE);
         ((SprtWords *)g_primPtr)->xy = ((x + (KEY_VIEW_W - KEY_VIEW_SHADOW_D)) & 0xFFFF) | ((KEY_VIEW_Y + KEY_VIEW_SHADOW_D) << 16);
-        ((SprtWords *)g_primPtr)->uvclut = (GetClut(KEY_VIEW_CLUT_X, KEY_VIEW_CLUT_Y + 1) << 16) | 0x80AA;
+        ((SprtWords *)g_primPtr)->uvclut = (GetClut(KEY_VIEW_CLUT_X, KEY_VIEW_CLUT_Y + 1) << 16) | (KEY_VIEW_V << 8) | 0xAA;
         ((SprtWords *)g_primPtr)->wh = ((KEY_VIEW_H - KEY_VIEW_SHADOW_W) << 16) | KEY_VIEW_SHADOW_W;
         addPrim(&g_ot[ITEM_OTZ_POPUP], g_primPtr);
         g_primPtr += sizeof(SprtWords);
-        SetDrawTPage(g_primPtr, 1, 1, getTPage(0, 0, VRAM_FONT_X, VRAM_FONT_Y));
+        SetDrawTPage(g_primPtr, 1, 1, getTPage(0, 0, KEY_VIEW_TPAGE_X, KEY_VIEW_TPAGE_Y));
         addPrim(&g_ot[ITEM_OTZ_POPUP], g_primPtr);
         g_primPtr += sizeof(DR_TPAGE);
     }
@@ -511,12 +530,12 @@ void menuItem_inputList(void) {
     MenuList *list = it->list;
 
     if (list->scroll == 0) {
-        if (g_padRepeat & BTN_CIRCLE) {
+        if (g_padRepeat & BTN_CANCEL) {
             snd_playSe(SE_CANCEL);
             s_menuItem.state = ITEM_STATE_TABS;
             return;
         }
-        if (g_padRepeat & BTN_CROSS) {
+        if (g_padRepeat & BTN_CONFIRM) {
             menuItem_selectRow();
             return;
         }
@@ -533,7 +552,7 @@ void menuItem_inputList(void) {
 }
 
 void menuItem_inputArrange(void) {
-    if (g_padRepeat & BTN_CIRCLE) {
+    if (g_padRepeat & BTN_CANCEL) {
         snd_playSe(SE_CANCEL);
         menuItem_closeArrange();
         return;
@@ -543,7 +562,7 @@ void menuItem_inputArrange(void) {
         s_menuItem.arrangeCursor ^= 1;
         return;
     }
-    if (g_padRepeat & BTN_CROSS) {
+    if (g_padRepeat & BTN_CONFIRM) {
         if (s_menuItem.arrangeCursor == 0) {
             snd_playSe(SE_CURSOR);
             menuItem_sortAuto();
@@ -556,10 +575,10 @@ void menuItem_inputArrange(void) {
 }
 
 void menuItem_inputKeyItem(void) {
-    if (g_padRepeat & BTN_CIRCLE) {
+    if (g_padRepeat & BTN_CANCEL) {
         snd_playSe(SE_CANCEL);
         menuItem_hideKeyItem();
-    } else if (g_padRepeat & BTN_CROSS) {
+    } else if (g_padRepeat & BTN_CONFIRM) {
         snd_playSe(SE_CURSOR);
         menuItem_hideKeyItem();
     }
@@ -604,11 +623,21 @@ void menuItem_useOnTarget(s32 id) {
 void menuItem_drawTabs(void) {
     RECT *rect;
     s32 i;
+#if VERSION_JP
+    s32 x;
+#endif
 
     rect = &s_menuItem.cmdRect;
+#if VERSION_JP /* (JP: the tabs evenly spaced) */
+    for (i = 0; i < (s32)ARRAY_COUNT(s_menuItemTabText); i++) {
+        x = i * ITEM_TAB_STEP + ITEM_TAB_X0;
+        text_drawBlock(rect->x + x, rect->y + ITEM_TAB_TEXT_Y, ITEM_OTZ_TEXT, text_get(s_menuItemTabText[i]), TEXT_PAL_WHITE);
+    }
+#else
     for (i = 0; i < (s32)ARRAY_COUNT(s_menuItemTabX); i++) {
         text_drawBlock(rect->x + s_menuItemTabX[i], rect->y + ITEM_TAB_TEXT_Y, ITEM_OTZ_TEXT, text_get(s_menuItemTabText[i]), TEXT_PAL_WHITE);
     }
+#endif
     win_drawBox(rect, ITEM_OTZ_WIN, WIN_STYLE_BEVEL);
     win_drawShadow(rect, ITEM_OTZ_WIN, WIN_STYLE_BEVEL);
 }
@@ -659,10 +688,17 @@ void menuItem_drawRow(s32 col, s32 row, s32 i, MenuView *view) {
         ok = it->slots & ITEM_SLOT_USABLE;
         x = col * ITEM_COL_W;
         y = row * ITEM_ROW_H + (view->y + k);
+#if VERSION_JP /* (JP: the icon first) */
+        x2 = x + ITEM_ICON_X;
+        ui_drawItemIcon(x2, y, ITEM_OTZ_TEXT, slot->id, ok);
+        text_formatNumber(slot->count, numText, 2, TEXT_NUM_ASCII);
+        text_drawBlock(x + ITEM_NAME_X, y, ITEM_OTZ_TEXT, g_itemNames + it->name, ok ? TEXT_PAL_WHITE : TEXT_PAL_GREY);
+#else
         text_formatNumber(slot->count, numText, 2, TEXT_NUM_ASCII);
         x2 = x + ITEM_ICON_X;
         text_drawBlock(x + ITEM_NAME_X, y, ITEM_OTZ_TEXT, g_itemNames + it->name, ok ? TEXT_PAL_WHITE : TEXT_PAL_GREY);
         ui_drawItemIcon(x2, y, ITEM_OTZ_TEXT, slot->id, ok);
+#endif
         ui_drawSmallDigits(x2 + ITEM_COUNT_DX, y + ITEM_COUNT_DY, ITEM_OTZ_TEXT, numText, ok ? TEXT_PAL_WHITE : TEXT_PAL_GREY);
     }
 }
@@ -703,7 +739,11 @@ void menuItem_drawKweh(Window *w) {
     u8 *msg;
 
     msg = text_get(ITEM_TEXT_KWEH);
+#if VERSION_JP /* (JP: at a fixed place) */
+    text_drawBlock(w->x + ITEM_KWEH_TEXT_X, w->y + 6, w->otz, msg, TEXT_PAL_WHITE);
+#else
     text_drawBlock(w->x + ((w->w - text_measureWidth((s32)msg)) >> 1), w->y + 6, w->otz, msg, TEXT_PAL_WHITE);
+#endif
 }
 
 void menuItem_stepKweh(void) {
@@ -770,7 +810,11 @@ void menuItem_openArrange(void) {
     win_setOnOpened(s_menuItem.popup, menuItem_onArrangeOpened);
     win_setOnClosed(s_menuItem.popup, menuItem_onArrangeClosed);
     win_setShadow(s_menuItem.popup, 1);
+#if VERSION_JP
+    win_setTitle(s_menuItem.popup, (s32)s_menuItemArrangeTitle);
+#else
     win_setTitle(s_menuItem.popup, g_labelArrange);
+#endif
     s_menuItem.arrangeCursor = 0;
     s_menuItem.swapFrom = list->col + (list->top + list->cursor) * 2;
     s_menuItem.state = ITEM_STATE_BUSY;
@@ -798,15 +842,29 @@ void menuItem_onArrangeClosed(Window *w) {
 }
 
 void menuItem_loadImages(void) {
+#if VERSION_JP /* (JP: the picture goes to (0,256), whose contents are saved first and put back on exit) */
+    u8 *pixels = s_menuItemKeyImage + 0x40;
+
+    LoadImage(&s_menuItemKeyClutRect, (u32 *)(pixels - 0x40));
+    DrawSync(0);
+    StoreImage(&s_menuItemKeyImageRect, MENU_ITEM_VRAM_SAVE);
+    LoadImage(&s_menuItemKeyImageRect, (u32 *)pixels);
+    DrawSync(0);
+#else
     u8 *image = s_menuItemKeyImage;
 
     LoadImage(&s_menuItemKeyClutRect, (u32 *)image);
     DrawSync(0);
     LoadImage(&s_menuItemKeyImageRect, (u32 *)(image + 0x40));
     DrawSync(0);
+#endif
 }
 
 void menuItem_restoreVram(void) {
+#if VERSION_JP
+    LoadImage(&s_menuItemSavedRect, MENU_ITEM_VRAM_SAVE);
+    DrawSync(0);
+#endif
 }
 
 void menuItem_showKeyItem(s32 id) {

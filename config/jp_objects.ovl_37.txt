@@ -1,0 +1,5 @@
+# ovl_37 objects built from C for JP (tools/gen_version.py forced_objects; docs/jp-build.md, Phase B)
+rodata 0x4 ovl_37
+text 0x2D08 ovl_37
+sym s_menuItemKeyImage 0x801EDFC8
+sym s_menuItemKeyImageRect 0x801F3134  # (JP: VRAM (0,256), saved first)
