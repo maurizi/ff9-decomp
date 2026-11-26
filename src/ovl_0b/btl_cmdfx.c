@@ -16,8 +16,20 @@ void btl_setShadowSize(BtlUnit *unit, s32 width, u32 depth) {
 
 void btl_setUnitFade(BtlUnit *unit, s32 level) {
     BtlBgHeader *bg = btlbg_getHeader();
+#if VERSION_ES
+    s16 r;
+    s16 g;
+    s16 b;
+
+    btl_setModelAbr(unit->model, TPAGE_ABR(3));
+    r = bg->lightR * level / BTL_BRIGHTNESS_STEPS;
+    g = bg->lightG * level / BTL_BRIGHTNESS_STEPS;
+    b = bg->lightB * level / BTL_BRIGHTNESS_STEPS;
+    btl_fillModelRgb(unit->model, r, g, b);
+#else
     btl_setModelAbr(unit->model, TPAGE_ABR(3));
     btl_fillModelRgb(unit->model, (bg->lightR * level) << 11 >> 16, (bg->lightG * level) << 11 >> 16, (bg->lightB * level) << 11 >> 16);
+#endif
     if (level == 0) {
         unit->flags |= BTL_UNIT_HIDDEN;
     }

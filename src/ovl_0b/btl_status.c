@@ -1062,17 +1062,17 @@ void btl_setUnitBrightness(BtlUnit *unit, u32 brightness) {
     BtlBgHeader *bg;
     s32 shadow;
     u32 flags;
-    if (brightness < 0x20) {
+    if (brightness < BTL_BRIGHTNESS_STEPS) {
         i = 0;
         bg = btlbg_getHeader();
         btl_setModelAbr(unit->model, TPAGE_ABR(3));
         for (; i < unit->model->header->meshCount; i++) {
-            btl_setMeshRgb(unit->model, i, (s32)((bg->lightR * brightness) << 11) >> 16, (s32)((bg->lightG * brightness) << 11) >> 16, (s32)((bg->lightB * brightness) << 11) >> 16);
+            btl_setMeshRgb(unit->model, i, BTL_BRIGHTNESS_SCALE(bg->lightR, brightness), BTL_BRIGHTNESS_SCALE(bg->lightG, brightness), BTL_BRIGHTNESS_SCALE(bg->lightB, brightness));
         }
         if (unit->weaponModel != NULL) {
             btl_setModelAbr(unit->weaponModel, TPAGE_ABR(3));
             for (i = 0; i < unit->weaponModel->header->meshCount; i++) {
-                btl_setMeshRgb(unit->weaponModel, i, (s32)((bg->lightR * brightness) << 11) >> 16, (s32)((bg->lightG * brightness) << 11) >> 16, (s32)((bg->lightB * brightness) << 11) >> 16);
+                btl_setMeshRgb(unit->weaponModel, i, BTL_BRIGHTNESS_SCALE(bg->lightR, brightness), BTL_BRIGHTNESS_SCALE(bg->lightG, brightness), BTL_BRIGHTNESS_SCALE(bg->lightB, brightness));
             }
         }
         flags = unit->flags;
@@ -1081,7 +1081,7 @@ void btl_setUnitBrightness(BtlUnit *unit, u32 brightness) {
         if (!(flags & BTL_UNIT_PARTY)) {
             shadow += 9;
         }
-        g_gameState->gameData->ctx.battle->work->shadows[shadow].shade = (s32)(btlbg_getHeader()->shadowShade * brightness) >> 5;
+        g_gameState->gameData->ctx.battle->work->shadows[shadow].shade = BTL_BRIGHTNESS_SHADE(btlbg_getHeader()->shadowShade, brightness);
     }
 }
 

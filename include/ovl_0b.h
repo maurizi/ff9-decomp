@@ -4430,6 +4430,17 @@ void btl_enqueueCmd(struct BtlCmd *);
 void btl_makePartyGreyCluts(void);
 void btl_saveEnemyCluts(u32 *);
 void btl_savePartyCluts(u32 *);
+/* btl_setUnitBrightness: brightness 0 (black) .. STEPS - 1 (full), the light colour scaled to it. PAL fades over
+ * 26 steps (about the time of NTSC's 32 at 50 Hz) */
+#if VERSION_ES
+#define BTL_BRIGHTNESS_STEPS 26
+#define BTL_BRIGHTNESS_SCALE(c, b) ((s32)((c) * (b)) / BTL_BRIGHTNESS_STEPS)
+#define BTL_BRIGHTNESS_SHADE(c, b) ((s32)((c) * (b)) / BTL_BRIGHTNESS_STEPS)
+#else
+#define BTL_BRIGHTNESS_STEPS 0x20
+#define BTL_BRIGHTNESS_SCALE(c, b) ((s32)(((c) * (b)) << 11) >> 16)
+#define BTL_BRIGHTNESS_SHADE(c, b) ((s32)((c) * (b)) >> 5)
+#endif
 void btl_setUnitBrightness(struct BtlUnit *, u32);
 void btl_rollMagicFail(struct BtlCmd *);
 s32 btl_checkSwdMagUsable(struct BtlUnit *, s16);

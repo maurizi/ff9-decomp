@@ -714,10 +714,18 @@ void *tm_taskPlayerSelect(u32 *ot, void *prim, TmState *tm) {
             sp->x0 = TM_R1_NAME_LABEL_X;
             sp->y0 = TM_R1_NAME_LABEL_Y;
             sp->v0 = 0xD0;
+#if VERSION_ES /* (PAL: the wider translated label, set over the NTSC width) */
+            sp->u0 = 0x64;
+            sp->w = 0x1C;
+            sp->w = 0x24;
+            sp->clut = getClut(0, TM_CLUT_COIN);
+            sp->h = 8;
+#else
             sp->w = 0x1C;
             sp->h = 8;
             sp->clut = getClut(0, TM_CLUT_COIN);
             sp->u0 = 0x64;
+#endif
             sp->r0 = 0x80;
             sp->g0 = 0x80;
             sp->b0 = 0x80;
