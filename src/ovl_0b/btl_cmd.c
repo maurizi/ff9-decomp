@@ -3385,7 +3385,11 @@ u8 btl_missIfAirborne(BtlCalc *calc) {
 
 void btl_halveForSpread(BtlCalc *calc) {
     BtlCalc8 *cmd = calc->cmd;
-    if ((cmd->flags & BTL_CMDINFO_TARGETING) == 1 && (u32)((*(u32 *)cmd->ability & 0xF) - BTL_TGT_MULTI_ANY) < 3 && btl_countActiveUnits(cmd->targets < BTL_TARGETS_FIRST_ENEMY) >= 2) {
+    if ((cmd->flags & BTL_CMDINFO_TARGETING) == 1 && (u32)((*(u32 *)cmd->ability & 0xF) - BTL_TGT_MULTI_ANY) < 3
+#if !VERSION_JP /* (JP: halved however many units the side has left) */
+        && btl_countActiveUnits(cmd->targets < BTL_TARGETS_FIRST_ENEMY) >= 2
+#endif
+    ) {
         calc->multiplier /= 2;
     }
 }

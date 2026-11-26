@@ -555,9 +555,12 @@ void btl_makeGreyCluts(BtlUnit *unit) {
             rgb[0] = g_btlClutBuf[i][j] & 0x1F;
             rgb[1] = (g_btlClutBuf[i][j] >> 5) & 0x1F;
             rgb[2] = (g_btlClutBuf[i][j] >> 10) & 0x1F;
+#if !VERSION_JP /* (JP: black is greyed too) */
             if (rgb[0] == 0 && rgb[1] == 0 && rgb[2] == 0) {
                 grey = 0;
-            } else {
+            } else
+#endif
+            {
                 grey = (rgb[0] + rgb[1] + rgb[2]) / 3;
                 if (grey == 0) {
                     grey = 1;
@@ -576,6 +579,18 @@ void btl_makeEnemyGreyCluts(void) {
     s32 i;
     s8 rgb[3];
     s8 grey;
+#if VERSION_JP /* (JP: black is greyed too) */
+    for (i = 0; i < 0x600; i++) {
+        rgb[0] = p[i] & 0x1F;
+        rgb[1] = (p[i] >> 5) & 0x1F;
+        rgb[2] = (p[i] >> 10) & 0x1F;
+        grey = (rgb[0] + rgb[1] + rgb[2]) / 3;
+        if (grey <= 0) {
+            grey = 1;
+        }
+        p[i] = grey + ((grey << 10) + (grey << 5));
+    }
+#else
     for (i = 0; i < 0x600; i++) {
         rgb[0] = *p & 0x1F;
         rgb[1] = (*p >> 5) & 0x1F;
@@ -591,6 +606,7 @@ void btl_makeEnemyGreyCluts(void) {
         *p = grey + ((grey << 10) + (grey << 5));
         p++;
     }
+#endif
     g_btlClutRect.x = 0x100;
     g_btlClutRect.y = 0xDA;
     g_btlClutRect.h = 6;
@@ -603,27 +619,27 @@ void btl_makePartyGreyCluts(void) {
     s32 j;
     s8 rgb[3];
     s8 grey;
-    u16 *cluts;
     g_btlClutRect.x = 0x100;
     g_btlClutRect.y = 0xF2;
     g_btlClutRect.w = 0x100;
     g_btlClutRect.h = 1;
     for (i = 2; i < 0xC; i += 3) {
-        j = 0;
-        cluts = (u16 *)g_btlSavedCluts;
-        for (; j < 0x100; j++) {
-            rgb[0] = cluts[(i << 8) + j] & 0x1F;
-            rgb[1] = (cluts[(i << 8) + j] >> 5) & 0x1F;
-            rgb[2] = (cluts[(i << 8) + j] >> 10) & 0x1F;
+        for (j = 0; j < 0x100; j++) {
+            rgb[0] = ((u16 *)g_btlSavedCluts)[(i << 8) + j] & 0x1F;
+            rgb[1] = (((u16 *)g_btlSavedCluts)[(i << 8) + j] >> 5) & 0x1F;
+            rgb[2] = (((u16 *)g_btlSavedCluts)[(i << 8) + j] >> 10) & 0x1F;
+#if !VERSION_JP /* (as btl_makeEnemyGreyCluts) */
             if (rgb[0] == 0 && rgb[1] == 0 && rgb[2] == 0) {
                 grey = 0;
-            } else {
+            } else
+#endif
+            {
                 grey = (rgb[0] + rgb[1] + rgb[2]) / 3;
                 if (grey <= 0) {
                     grey = 1;
                 }
             }
-            cluts[(i << 8) + j] = grey + ((grey << 10) + (grey << 5));
+            ((u16 *)g_btlSavedCluts)[(i << 8) + j] = grey + ((grey << 10) + (grey << 5));
         }
         g_btlClutRect.y = i + 0xF2;
         LoadImage(&g_btlClutRect, (u32 *)((u16 *)g_btlSavedCluts + (i << 8)));

@@ -190,12 +190,12 @@ def forced_syms(ver, b):
     VER has no such symbol, as DROPS), for the symbols an object forced to C needs. {name: address or None}"""
     if (ver, b) not in _FORCED_SYMS:
         out = {}
-        path = C(f'{ver}_objects.{b}.txt')
-        if os.path.exists(path):
-            for l in open(path):
+        # (a main symbol only an overlay's code uses can be given in that overlay's file: `sym main:NAME ADDRESS`)
+        for path in [C(f'{ver}_objects.{b}.txt')] + (sorted(glob.glob(C(f'{ver}_objects.ovl_*.txt'))) if b == 'main' else []):
+            for l in open(path) if os.path.exists(path) else ():
                 f = l.split('#')[0].split()
-                if len(f) == 3 and f[0] == 'sym':
-                    out[f[1]] = None if f[2] == 'none' else int(f[2], 16)
+                if len(f) == 3 and f[0] == 'sym' and (f[1].startswith('main:') == (b == 'main' and not path.endswith('.main.txt'))):
+                    out[f[1].split(':')[-1]] = None if f[2] == 'none' else int(f[2], 16)
         _FORCED_SYMS[(ver, b)] = out
     return _FORCED_SYMS[(ver, b)]
 
@@ -211,6 +211,11 @@ def forced_new(ver, b):
             if len(f) >= 3 and f[0] == 'new':
                 out.append((f[1], int(f[2], 16), f[3].strip() if len(f) > 3 else ''))
     return out
+
+
+def new_syms(ver, b):
+    """NEW's symbols of VER in binary b plus its forced_new ones"""
+    return list(NEW.get(ver, {}).get(b, [])) + forced_new(ver, b)
 
 
 def forced_objects(ver, b):
@@ -543,7 +548,7 @@ def main():
         for (bb, name), va in sorted(by_name.items(), key=lambda kv: kv[1] or 0):
             if bb != b or va is None or name in seen or name in ('gcc2_compiled.', '__gnu_compiled_c'):
                 continue
-            if name in {n for n, a, t in NEW.get(VER[0], {}).get(b, [])}:
+            if name in {n for n, a, t in new_syms(VER[0], b)}:
                 continue
             if name.startswith('@') or name.endswith('_' + src) or b != 'main' and (('main', name) in by_name):
                 continue
@@ -599,7 +604,7 @@ def main():
     o2, e2, d2 = write_symbols(C(f'symbols.psyq.{src}.txt'), None, 'main')
     psyq_names = {re.match(r'\s*(\w+)', l).group(1) for l in o2 if re.match(r'\s*\w+\s*=', l)}
     e1 = [l for l in e1 if l.split()[0] not in psyq_names]
-    o1 += [f'{n} = 0x{a:08X}; // {attr}' for n, a, attr in NEW.get(ver, {}).get('main', [])]
+    o1 += [f'{n} = 0x{a:08X}; // {attr}' for n, a, attr in new_syms(ver, 'main')]
     open(C(f'symbols.{ver}.txt'), 'w').write('\n'.join(o1 + [f'// address-named US symbols at their {ver} address '
                                                               f'(tools/gen_version.py)'] + e1) + '\n')
     open(C(f'symbols.psyq.{ver}.txt'), 'w').write('\n'.join(o2) + '\n')

@@ -45,30 +45,40 @@ segments:
     subsegments:
       - [0x0, rodata]   # overlay header word (overlay id), an object of its own
       - [0x4, rodata]  # jp: changed objects
+      - [0x18, .rodata, btl_main]
+      - [0x154, .rodata, btl_update]
+      - [0x188, .rodata, btl_cmd]
+      - [0x69C, .rodata, btl_init]
       - [0x6E8, .rodata, btl_unit]
       - [0x714, .rodata, btl_attr]
-      - [0x8D8, rodata]  # jp: changed objects
+      - [0x8D8, .rodata, btl_status]
       - [0x964, .rodata, btl_cmdfx]
-      - [0xAC4, rodata]  # jp: changed objects
+      - [0xAC4, .rodata, btl_mesh]
       - [0xBB0, .rodata, btl_model]
       - [0xC24, .rodata, btlfx_script]
       - [0xC90, .rodata, btlfx_pool]
-      - [0xD00, rodata]  # jp: changed objects
+      - [0xD00, .rodata, hi_model]
+      - [0x11D0, .rodata, hi_vertex]
       - [0x1284, .rodata, btlfx_heap]
-      - [0x1364, rodata]  # jp: changed objects
-      - [0x163C, asm]  # jp: changed objects
+      - [0x1364, .rodata, btlfx_op]
+      - [0x13AC, .rodata, btlui]
+      - [0x163C, c, btl_main]
+      - [0x83D0, c, btl_update]
+      - [0x94A0, c, btl_cmd]
+      - [0x140AC, c, btl_init]
       - [0x15190, c, btl_unit]
       - [0x164D4, c, btl_attr]
-      - [0x17D24, asm]  # jp: changed objects
+      - [0x17D24, c, btl_status]
       - [0x1B3F8, c, btl_cmdfx]
       - [0x1BE24, c, btlcam_o1]
-      - [0x1E914, asm]  # jp: changed objects
+      - [0x1E914, c, btl_mesh]
       - [0x21C10, c, btl_model]
       - [0x233FC, c, btlseq]
-      - [0x25074, asm]  # jp: changed objects
+      - [0x25074, c, btl_popup]
       - [0x270F4, c, btlbg]
       - [0x27F6C, c, btlbg_asm]
       - [0x28620, textbin]    # g_btlbgBrightness: a data word inside the hand-written asm module
+      - [0x28624, c, btlbg_asm_b]
       - [0x28638, textbin]    # g_btlbgOtShift: another data word
       - [0x2863C, c, btlbg_asm_c]
       - [0x28B18, textbin]    # u16 lookup table embedded in .text (0x1000, 0xFE0, ...)
@@ -76,13 +86,14 @@ segments:
       - [0x2CF6C, c, btlfx_emit_asm]
       - [0x2F204, c, btlfx_script]
       - [0x33194, c, btlfx_pool]
-      - [0x344BC, asm]  # jp: changed objects
+      - [0x344BC, c, hi_model]
       - [0x36314, c, btl_mesh_asm]
-      - [0x385A0, asm]  # jp: changed objects
+      - [0x385A0, c, hi_vertex]
       - [0x38EE4, c, btlfx_particle_asm]
       - [0x39174, c, btlfx_heap]
       - [0x3CF84, c, btlfx_runframe_asm]
-      - [0x3D130, asm]  # jp: changed objects
+      - [0x3D130, c, btlfx_op]
+      - [0x42B0C, c, btlui]
       - [0x4DA4C, c, btlui_frame]
       - [0x4E234, data]
 

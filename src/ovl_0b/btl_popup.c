@@ -48,20 +48,33 @@ void btl_spawnPopups(BtlUnit *unit) {
     unit->mpChange = 0;
 }
 
+/* JP: status-tick popups start 12 pixels up */
+#if VERSION_JP
+#define BTL_TICK_POPUP_YOFS(popup) (popup)->info.b.yOfs = -12
+#else
+#define BTL_TICK_POPUP_YOFS(popup)
+#endif
 void btl_spawnTickPopups(BtlUnit *unit) {
     u8 flags = unit->tickFlags;
     u8 delay = 0;
+    BtlPopup *popup;
     if (!((unit->flags >> BTL_UNIT_HIDDEN_BIT) & 1)) {
         if (flags & BTL_TICK_REGEN) {
-            btl_popupHp((s32)unit, unit->tickHeal, (flags & BTL_TICK_REGEN_HURTS) ? 0 : BTL_POPCLUT_HEAL, 0)->info.b.noClamp = 1;
+            popup = btl_popupHp((s32)unit, unit->tickHeal, (flags & BTL_TICK_REGEN_HURTS) ? 0 : BTL_POPCLUT_HEAL, 0);
+            popup->info.b.noClamp = 1;
+            BTL_TICK_POPUP_YOFS(popup);
             delay = 4;
         }
         if (flags & BTL_TICK_POISON) {
-            btl_popupHp((s32)unit, unit->tickDamage, 0, delay)->info.b.noClamp = 1;
+            popup = btl_popupHp((s32)unit, unit->tickDamage, 0, delay);
+            popup->info.b.noClamp = 1;
+            BTL_TICK_POPUP_YOFS(popup);
             delay += 4;
         }
         if (flags & BTL_TICK_VENOM_MP) {
-            btl_popupMp((s32)unit, unit->tickMpDamage, 0, delay)->info.b.noClamp = 1;
+            popup = btl_popupMp((s32)unit, unit->tickMpDamage, 0, delay);
+            popup->info.b.noClamp = 1;
+            BTL_TICK_POPUP_YOFS(popup);
         }
     }
     unit->tickFlags = 0;
@@ -538,6 +551,11 @@ void btl_showMessage(u32 msgId, ...) {
         special = (u8 *)entries + tbl->entries[0].ofs;
         ch = msg[0] = *src++;
         while (ch != 0xFF) {
+#if VERSION_JP /* (JP: a two-byte code's second byte is never a special) */
+            if (ch >= TEXT_WIDE_FIRST) {
+                *dst++ = *src++;
+            } else
+#endif
             if (ch == special[0]) {
                 dst--;
                 str = va_arg(ap, s32);
@@ -635,7 +653,12 @@ void btl_updateScan(void) {
         bits = unit->elemWeak & ~unit->elemGuard;
         while ((k = g_gameState->gameData->ctx.battle->popups.scan.b[1]++) < 8) {
             if ((bits >> k) & 1) {
+#if VERSION_JP /* (JP: the element's name, then one "weak" text) */
+                text_copy(line, (u8 *)btl_getElementName(1 << k));
+                text_append(line, (u8 *)text_getFrom(g_btlScanTexts, BTL_SCAN_TEXT_WEAK));
+#else
                 text_copy(line, (u8 *)text_getFrom(g_btlScanTexts, k + BTL_SCAN_TEXT_WEAK));
+#endif
                 goto show;
             }
         }
@@ -680,10 +703,15 @@ void btl_updateDetect(void) {
         id = g_gameState->gameData->ctx.battle->popups.detectEnemy->steal.b[3 - slot];
         if (id != ITEM_NONE) {
             g_gameState->gameData->ctx.battle->popups.detectDelay = btl_getBannerDuration() - 1;
+#if VERSION_JP /* (JP: the item's name, then the "carries" text) */
+            text_copy(line, btl_getItemName(id));
+            text_append(line, (u8 *)text_getFrom(g_btlScanTexts, BTL_SCAN_TEXT_CARRIES));
+#else
             text_copy(line, (u8 *)text_getFrom(g_btlScanTexts, BTL_SCAN_TEXT_CARRIES));
             text_append(line, btl_getItemName(id));
 #if !VERSION_FR /* (French: nothing after the item's name) */
             text_append(line, s_btlDetectItemSuffix);
+#endif
 #endif
             text = line;
             kind = 2;
@@ -744,6 +772,6 @@ void btl_showCmdName(BtlCmd *cmd) {
     }
 }
 
-#if !VERSION_FR
+#if !VERSION_FR && !VERSION_JP
 INCLUDE_RODATA("asm/us/ovl_0b/nonmatchings/btl_popup", s_btlDetectItemSuffix);
 #endif

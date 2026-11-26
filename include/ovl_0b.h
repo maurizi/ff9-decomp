@@ -1316,6 +1316,27 @@ extern s32 g_btlbgScrollCount;
 #define BTL_COMMON_STATUS_INFO 0x1F4 /* copied to Battle.statusInfo (0x180 bytes) */
 #define BTL_COMMON_ABILITIES   0x1F5 /* copied to Battle.abilities (0xC00 bytes) */
 #define BTL_COMMON_STATUS_SETS 0x1F6 /* copied to Battle.statusSets (0x100 bytes) */
+/* JP only (btl_loadKanjiFont): the battle's kanji font (GameData.kanjiFont) and its glyph TIM. Evidence: [jp] [code] */
+#define BTL_COMMON_KANJI_FONT  0x16
+#define BTL_COMMON_KANJI_TIM   0x15
+/* BattleMem's place, from g_loadAreaEnd (btl_allocBattle): 0x80108800 (JP: 0x80108000, its load area 0x2800 higher) */
+#if VERSION_JP
+#define BTL_MEM_OFS 0x5E800
+#else
+#define BTL_MEM_OFS 0x61800
+#endif
+/* where g_modeHeap starts once btl_loadCommonData is done (JP: at the kanji TIM, loaded to VRAM by then) */
+#if VERSION_JP
+#define BTL_COMMON_HEAP_START BTL_COMMON_KANJI_TIM
+#else
+#define BTL_COMMON_HEAP_START BTL_COMMON_PORTRAITS
+#endif
+/* the encounter bundle buffer's size (Battle11C0.bundle; btl_allocBuffers puts bgData after it) */
+#if VERSION_JP
+#define BTL_BUNDLE_SIZE 0x2000
+#else
+#define BTL_BUNDLE_SIZE 0x2800
+#endif
 /* Battle.cmdSlots per unit (btl_initUnitCmds: party slots first, then the enemies'). Evidence: [code] */
 #define BTL_PARTY_CMD_SLOTS 6
 #define BTL_ENEMY_CMD_SLOTS 3
@@ -3035,8 +3056,12 @@ typedef struct Unk800F3F10 {
 
 /* moving menu sprite */
 typedef struct Unk800F412C {
+#if VERSION_JP
+    s32 text; /* the label (JP: its string, already at its place: no alignment) */
+#else
     s16 text; /* label index into g_winLabelStrings */
     s16 align; /* 1 = right-aligned (btlui_alignPanelLabel) */
+#endif
     u8 visible;
     u8 unk5; /* unused */
     u16 frame; /* slide frame */
@@ -3079,6 +3104,9 @@ extern Unk80105078 *g_btluiPanel;
 #elif VERSION_FR
 #define BTL_DISC_COVER_X 2 /* (French: the longest message, from the left edge) */
 #define BTL_DISC_COVER_TEXT s_btlDiscCoverText
+#elif VERSION_JP
+#define BTL_DISC_COVER_X 0x6D
+#define BTL_DISC_COVER_TEXT s_btlDiscCoverText /* (halfwidth katakana, '@' a space) */
 #else
 #define BTL_DISC_COVER_TEXT "Disc Cover Open"
 #endif
@@ -3094,12 +3122,18 @@ extern Unk80105078 *g_btluiPanel;
 #define BTLUI_SIDE_BACK_STEP 5
 #endif
 #define BTLUI_PANEL_ROW_H    12   /* row pitch: panel rows, the list windows' rows (h = rows * 12 + 8) */
-#if VERSION_PAL
-#define BTLUI_PANEL_NAME_DY 4 /* the name sprite in its panel row (PAL: the taller translated names' pictures) */
+#if VERSION_PAL || VERSION_JP
+#define BTLUI_PANEL_NAME_DY 4 /* the name sprite in its panel row (PAL: the taller translated names' pictures; JP too) */
 #else
 #define BTLUI_PANEL_NAME_DY 3 /* the name sprite in its panel row */
 #endif
 #define BTLUI_PANEL_X        0x8E /* left edge of the header rule and its clip */
+/* a party name picture's width, two side by side in the name image (btlui_initNamePrims; JP: narrower) */
+#if VERSION_JP
+#define BTLUI_NAME_W 0x48
+#else
+#define BTLUI_NAME_W 0x54
+#endif
 #define BTLUI_PANEL_HP_X     0xD0 /* HP digits (btlui_drawPanelHp) */
 #define BTLUI_PANEL_MP_X     0xEF /* MP digits (btlui_drawPanelMp) */
 #define BTLUI_PANEL_ATB_X    0x108 /* ATB gauge */
@@ -3221,6 +3255,19 @@ typedef struct {
     s32 free; /* free */
 } Unk80105060;
 extern volatile Unk80105060 g_btluiHeap;
+/* the cancel button (btlui_listInput, btlui_targetInput): Circle, Cross in the Japanese release (ff9.h BTN_CONFIRM) */
+#ifndef BTN_CANCEL
+#if VERSION_JP
+#define BTN_CANCEL BTN_CROSS
+#else
+#define BTN_CANCEL BTN_CIRCLE
+#endif
+#endif
+#if VERSION_JP
+#define BTLUI_HEAP_SIZE 0x6000 /* g_btluiHeap's size (btlui_initHeap) */
+#else
+#define BTLUI_HEAP_SIZE 0x8000 /* g_btluiHeap's size (btlui_initHeap) */
+#endif
 
 
 
@@ -4440,13 +4487,13 @@ s32 vib_update(void);
 extern u8 g_btlScanTexts[];
 /* g_btlScanTexts entries (tools/ff9text.py text_table): 0-7 the enemy categories "Humanoid".."Aerial" (bit k of
  * BtlEnemyType.category), then */
-#define BTL_SCAN_TEXT_CARRIES 8 /* "Carries " (Detect) */
+#define BTL_SCAN_TEXT_CARRIES 8 /* "Carries " (Detect; JP: the text after the item's name) */
 #define BTL_SCAN_TEXT_NOTHING 9 /* "Isn't carrying anything." */
 #define BTL_SCAN_TEXT_LV      10 /* TEXT_X_ADD, then "LV: " */
 #define BTL_SCAN_TEXT_HP      11 /* "HP: " */
 #define BTL_SCAN_TEXT_MP      12 /* TEXT_X_ADD, then "MP: " */
 #define BTL_SCAN_TEXT_SLASH   13 /* "/" */
-#define BTL_SCAN_TEXT_WEAK    14 /* + element bit: "Weak against Fire." .. "Weak against Shadow." */
+#define BTL_SCAN_TEXT_WEAK    14 /* + element bit: "Weak against Fire." .. "Weak against Shadow." (JP: one text, after btl_getElementName) */
 extern u8 s_btlDetectItemSuffix[]; /* "/\xFF" suffix string */
 void btl_setBanner(s32, s32);
 void btl_setBannerAt(s32, s32);
@@ -4714,7 +4761,13 @@ void btlcam_focusCaster(void);
 u32 btlfx_splitMeshVertices(BtlModel *, u16, s32);
 extern Unk800F3F10 g_btluiListShowSlide;
 extern Unk800F3F10 g_btluiListShowTitleSlide;
+#if VERSION_JP
+extern s32 g_btluiListTitles[]; /* (JP: the label strings) */
+#define BTLUI_LIST_TITLE(kind) g_btluiListTitles[kind]
+#else
 extern U16Pair g_btluiListTitles[];
+#define BTLUI_LIST_TITLE(kind) g_btluiListTitles[kind].text
+#endif
 s32 btl_pickRandomUnit(s32);
 s32 btlfx_stepSwingSound(u8 *, s32, s32);
 void btlui_closeList(void);
@@ -5417,6 +5470,44 @@ void btlfx_retryOp(void);
 extern s32 g_btlfxVibData[];
 extern u8 g_btlfxFileScript[];
 extern const u8 s_btluiTranceLabel[]; /* "TRANCE" label */
+/* the battle UI's labels: US reads them from the main label table (g_winLabelStrings), JP has its own strings in
+ * btlui's rodata (ASCII; words in .data point at them: g_btlui*ListLabel, g_btluiPanelLabels, g_btluiListTitles) */
+#if VERSION_JP
+extern const u8 s_btluiCommandLabel[]; /* "COMMAND" */
+extern const u8 s_btluiListLabelText[]; /* "ABILITY", "MP", "ITEM", "NUM", "THROW" (g_btlui*ListLabel) */
+extern const u8 s_btluiEnemyLabel[]; /* "ENEMY" */
+extern const u8 s_btluiPlayerLabel[]; /* "PLAYER" (and a stray '=' in its padding) */
+extern const u8 s_btluiPanelLabelText[]; /* "STATUS", "ATB", "MP", "HP", "NAME" (g_btluiPanelLabels) */
+/* the list windows' titles (btlui_open*List): one word each */
+extern s32 g_btluiAbilityListLabel; /* "ABILITY" */
+extern s32 g_btluiAbilityCostLabel; /* "MP" */
+extern s32 g_btluiItemListLabel; /* "ITEM" */
+extern s32 g_btluiItemCountLabel; /* "NUM" */
+extern s32 g_btluiThrowListLabel; /* "THROW" */
+extern s32 g_btluiThrowCountLabel; /* "NUM" */
+extern u8 *g_btluiHelpArgs[4]; /* text_setStringArg 0-3 for the help texts (btlui_initHelp): Change, Defend, Skip, target window (halfwidth katakana) */
+#define BTLUI_LABEL_COMMAND ((s32)s_btluiCommandLabel)
+#define BTLUI_LABEL_ENEMY ((s32)s_btluiEnemyLabel)
+#define BTLUI_LABEL_PLAYER ((s32)s_btluiPlayerLabel)
+#define BTLUI_LABEL_ABILITY_LIST g_btluiAbilityListLabel
+#define BTLUI_LABEL_ABILITY_COST g_btluiAbilityCostLabel
+#define BTLUI_LABEL_ITEM_LIST g_btluiItemListLabel
+#define BTLUI_LABEL_ITEM_COUNT g_btluiItemCountLabel
+#define BTLUI_LABEL_THROW_LIST g_btluiThrowListLabel
+#define BTLUI_LABEL_THROW_COUNT g_btluiThrowCountLabel
+#define BTLUI_PANEL_LABEL(label) ((label)->text)
+#else
+#define BTLUI_LABEL_COMMAND g_winLabelStrings.command
+#define BTLUI_LABEL_ENEMY g_winLabelStrings.labelEnemy
+#define BTLUI_LABEL_PLAYER g_winLabelStrings.labelPlayer
+#define BTLUI_LABEL_ABILITY_LIST g_winLabelStrings.abilityList
+#define BTLUI_LABEL_ABILITY_COST g_winLabelStrings.abilityCost
+#define BTLUI_LABEL_ITEM_LIST g_winLabelStrings.itemList
+#define BTLUI_LABEL_ITEM_COUNT g_winLabelStrings.itemCount
+#define BTLUI_LABEL_THROW_LIST g_winLabelStrings.throwList
+#define BTLUI_LABEL_THROW_COUNT g_winLabelStrings.itemCount
+#define BTLUI_PANEL_LABEL(label) (((s32 *)&g_winLabelStrings)[(label)->text])
+#endif
 /* BtlModel.texAnims seen as an array member: indexing it as an ARRAY_REF keeps `c ? 1 : 0` from folding into the address (btlfx_setUnitTexAnim) */
 typedef struct {
     BtlUnit9C50 e[3];
