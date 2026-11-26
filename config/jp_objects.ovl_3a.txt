@@ -1,0 +1,4 @@
+# ovl_3a objects built from C for JP (tools/gen_version.py forced_objects; docs/jp-build.md, Phase B)
+rodata 0x4 ovl_3a
+text 0x5A30 ovl_3a
+sym menuName_clampCursor none  # (JP: inline in menuName_input)

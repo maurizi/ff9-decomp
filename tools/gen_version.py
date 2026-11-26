@@ -209,7 +209,8 @@ def forced_new(ver, b):
         for l in open(path):
             f = l.split('#')[0].split(None, 3)
             if len(f) >= 3 and f[0] == 'new':
-                out.append((f[1], int(f[2], 16), f[3].strip() if len(f) > 3 else ''))
+                attrs = f[3].strip() if len(f) > 3 else ''
+                out.append((f[1], int(f[2], 16), attrs[2:].strip() if attrs.startswith('//') else attrs))
     return out
 
 

@@ -7,7 +7,14 @@
 #define FF9_BUILTIN_MEMCPY /* see memcpy in psyq.h */
 #include "ff9.h"
 
-#define NAME_MAX_LEN   8  /* letters in a name */
+#define NAME_MAX_LEN   8  /* name bytes copied to the character record */
+#if VERSION_JP
+#define NAME_MAX_CHARS 6  /* letters in a name (JP: 6 slots) */
+#define NAME_CHARSETS  3  /* JP: two 90-character kana grids, then the 60-character alphabet */
+#else
+#define NAME_MAX_CHARS 7  /* letters in a name */
+#define NAME_CHARSETS  2  /* alphabet, symbols */
+#endif
 #define NAME_GRID_COLS 15 /* characters per grid row (3 groups of 5) */
 
 #define NAME_ARG_CURRENT 12 /* menu argument >= this: id + NAME_ARG_CURRENT, start from the current name */
@@ -23,8 +30,13 @@
 #define NAME_PORTRAIT_WIN_H 0x32
 #define NAME_CMD_WIN_X 0xE /* side menu: Alphabet / Symbol, Delete / Confirm / Default */
 #define NAME_CMD_WIN_Y 0x52
+#if VERSION_JP
+#define NAME_CMD_WIN_W 0x40 /* (JP: three character-set rows) */
+#define NAME_CMD_WIN_H 0x79
+#else
 #define NAME_CMD_WIN_W 0x44
 #define NAME_CMD_WIN_H 0x69
+#endif
 #define NAME_HELP_WIN_X 0x1C /* "Pick a name." prompt, labelled Help */
 #define NAME_HELP_WIN_Y 0x26
 #define NAME_HELP_WIN_W 0x118
@@ -55,8 +67,12 @@
 #define NAME_PORTRAIT_VRAM_Y 0x100
 #define NAME_PORTRAIT_CLUT_Y 0x100 /* CLUT row (x 0) */
 #define NAME_CMD_SET_Y 9 /* side menu: first character-set row */
-#define NAME_CMD_DIV_Y 0x2A /* etched divider between the set rows and the action rows */
+#define NAME_CMD_DIV_Y 0x2A /* etched divider between the set rows and the action rows (JP: at half the window's height) */
+#if VERSION_JP
+#define NAME_CMD_ACTION_Y 0x41 /* first action row */
+#else
 #define NAME_CMD_ACTION_Y 0x31 /* first action row */
+#endif
 #define NAME_CMD_ROW_H 0x10
 #define NAME_CURSOR_X (-0xE) /* side menu cursor, relative to the window */
 #define NAME_CURSOR_DY 4 /* the cursor points this far below a row's text y */
@@ -74,32 +90,42 @@
 #define NAME_GROUP_COLS 5 /* symbol set: columns per group */
 #define NAME_GROUP_W 72 /* symbol set: group spacing */
 #define NAME_GROUP_CELL_W 13 /* symbol set: column spacing inside a group */
+#define NAME_KANA_ROWS 6     /* JP: kana grid rows (the alphabet set is the only one not in groups) */
+#define NAME_ALPHABET_ROWS 4 /* JP: alphabet grid rows */
 
 enum { NAME_FOCUS_MENU, NAME_FOCUS_GRID }; /* NameEntry.focus */
 
-/* side menu rows (NameEntry.menuCursor), in the order of their texts */
+/* side menu rows (NameEntry.menuCursor), in the order of their texts: the character sets, then the actions */
+#if VERSION_JP
+enum { NAME_MENU_KANA1, NAME_MENU_KANA2, NAME_MENU_ALPHABET, NAME_MENU_DELETE, NAME_MENU_CONFIRM, NAME_MENU_DEFAULT };
+#else
 enum { NAME_MENU_ALPHABET, NAME_MENU_SYMBOL, NAME_MENU_DELETE, NAME_MENU_CONFIRM, NAME_MENU_DEFAULT };
+#endif
 
 /* g_nameMenuText ids */
 #define NAME_TEXT_TITLE     0   /* "Name" */
 #define NAME_TEXT_PROMPT    1   /* "Pick a name." */
-#define NAME_TEXT_ALPHABET  2   /* "Alphabet", "Symbol": the character-set rows */
-#define NAME_TEXT_DELETE    4   /* "Delete", "Confirm", "Default": the action rows */
-#define NAME_TEXT_MENU_HELP 7   /* help for each side-menu row, + NAME_MENU_* */
-#define NAME_TEXT_GRID_HELP 0xC /* button help while in the grid */
-#define NAME_TEXT_CHARSET   0xD /* the grid characters: alphabet, then symbols */
+#define NAME_TEXT_SETS      2   /* "Alphabet", "Symbol": the character-set rows (NAME_CHARSETS) */
+#define NAME_TEXT_DELETE    (NAME_TEXT_SETS + NAME_CHARSETS) /* "Delete", "Confirm", "Default": the action rows */
+#define NAME_TEXT_MENU_HELP (NAME_TEXT_DELETE + 3)   /* help for each side-menu row, + NAME_MENU_* */
+#define NAME_TEXT_GRID_HELP (NAME_TEXT_MENU_HELP + NAME_MENU_DEFAULT + 1) /* button help while in the grid */
+#define NAME_TEXT_CHARSET   (NAME_TEXT_GRID_HELP + 1) /* the grid characters, one string per set */
 
 /* Name entry state (s_menuName). */
 typedef struct {
     u8 focus;          /* NAME_FOCUS_* */
     u8 menuCursor;     /* NAME_MENU_* */
-    u8 charSet;        /* 0 = alphabet, 1 = symbols */
+    u8 charSet;        /* 0 = alphabet, 1 = symbols (JP: kana, kana, alphabet) */
     u8 gridCursor;     /* NAME_GRID_COLS per row */
-    u8 len;            /* name length (max NAME_MAX_LEN) */
-    u8 gridSize[2];    /* characters in each set's grid */
+    u8 len;            /* name length (max NAME_MAX_CHARS) */
+    u8 gridSize[NAME_CHARSETS]; /* characters in each set's grid */
     u8 name[CHR_NAME_SIZE]; /* name being edited, 0xFF-terminated */
+#if VERSION_JP
+    u8 defaultName[CHR_NAME_SIZE];
+#else
     u8 defaultName[11];
-    u8 *charSets[2];   /* NAME_TEXT_CHARSET strings */
+#endif
+    u8 *charSets[NAME_CHARSETS]; /* NAME_TEXT_CHARSET strings */
     u8 startDefault;   /* menu argument < 12: the name starts as the default name, else as the current one */
     u8 pad25[3];
     u8 savedClut[0x104]; /* CLUT row saved by menuName_loadPortrait (StoreImage), restored on exit */
@@ -110,7 +136,7 @@ typedef struct {
 extern NameEntry s_menuName;
 
 extern RECT s_menuNameHelpBounds;
-extern u8 s_menuNameGridSize[2];
+extern u8 s_menuNameGridSize[NAME_CHARSETS];
 extern RECT *s_menuNameTitleWin; /* window pointers into s_menuName.windows */
 extern RECT *s_menuNamePortraitWin;
 extern RECT *s_menuNameCommandWin;
@@ -152,7 +178,9 @@ void menuName_restoreClut(void);
 s32 menuName_getNameId(s32);
 s32 menuName_getCharIdx(s32);
 void menuName_updateHelp(void);
-void menuName_clampCursor(void);
+#if !VERSION_JP
+void menuName_clampCursor(void); /* (JP: none, inline in menuName_input) */
+#endif
 
 /* Functions called before (or without) a declaration in scope (tools/decl_check.py --protos) */
 s32 chr_getPortrait(s32 charId); /* main */

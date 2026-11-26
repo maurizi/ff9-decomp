@@ -1,0 +1,17 @@
+# ovl_39 objects built from C for JP (tools/gen_version.py forced_objects; docs/jp-build.md, Phase B)
+rodata 0x4 ovl_39
+text 0x648C ovl_39
+sym menuSave_getDiscBit none  # (JP: no such function)
+new s_menuSaveSlotLabel 0x801FAFC0  // [string] (JP) the slot name "ｽﾛｯﾄ1" menuSave_drawHelp draws, its digit set per slot
+new s_menuSaveConfirmLabel 0x801FB048  // [string] (JP) "NOTICE", the confirm window's label
+new s_menuSaveCheckLabel 0x801FB050  // [string] (JP) "CHECK"
+new s_menuSaveErrorLabel 0x801FB084  // [string] (JP) "ERROR", menuSave_showError
+new s_menuSaveNoticeLabel 0x801FB08C  // [string] (JP) "NOTICE", menuSave_showNotice
+new s_menuSaveRegionLetters 0x801FB0D0  // [code] (JP) "IAE", menuSave_getFilePrefix takes the first as the product code's second letter
+new s_menuSaveDiscStartNames 0x801FB0D4  // [code] (JP) card title location per disc when saving for the next disc, menuSave_buildCardHeader
+new s_menuSaveLabelLoad 0x801F428C  // [string] (JP) "LOAD", s_menuSaveAccessTitles
+new s_menuSaveLabelSave 0x801F4294  // [string] (JP) "SAVE", s_menuSaveAccessTitles
+new s_menuSaveDiscStart4 0x801F42D0  // [string] (JP) DISC 4 start, s_menuSaveDiscStartNames
+new s_menuSaveDiscStart3 0x801F42E8  // [string] (JP) DISC 3 start
+new s_menuSaveDiscStart2 0x801F4300  // [string] (JP) DISC 2 start
+new s_menuSaveDiscStart1 0x801F4318  // [string] (JP) DISC 1 start

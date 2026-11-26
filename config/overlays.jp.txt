@@ -3,7 +3,7 @@
 # Menus at 0x801EDF00: menu_open(type, arg) loads main's D_8006CA40[type] and runs D_8006C9D4[type]
 # {init, update, exit}; type 0 is the main menu, whose screens load D_8006E510[screen] (docs/runtime-findings.md,
 # field/menu campaign). Type 6 loads 3d, which holds no code; type 7 (rewards) loads nothing.
-0a 800A9800 E960  22CC8   # field (confirmed at runtime: resident in the field)
+0a 800A9800 9D4   22CC8   # field (confirmed at runtime: resident in the field)
 0b 800A9800 163C  4E234   # battle (confirmed at runtime: resident in battle)
 0c 800A9800 17F0  258A4   # world map ("w_movementChange", "MAP JUMP")
 0d 800A9800 A24   C99C    # Tetra Master ("ENEMY CARD SELECT")
@@ -15,10 +15,10 @@
 36 801EDF00 29F4  50D4    # main-menu screen Card: the Tetra Master card collection (confirmed at runtime)
 37 801EDF00 2D18  5124    # main-menu screen Item (confirmed at runtime)
 38 801EDF00 540   1BBC    # main-menu screen Status (confirmed at runtime)
-39 801EDF00 6514  D0A8    # menu type 4: save / load (confirmed at runtime)
-3a 801EDF00 5974  6D5C    # menu type 1: name entry (confirmed at runtime)
-3b 801EDF00 58A8  680C    # menu type 3: party select (confirmed at runtime)
+39 801EDF00 648C  D0A8    # menu type 4: save / load (confirmed at runtime)
+3a 801EDF00 5A30  6D5C    # menu type 1: name entry (confirmed at runtime)
+3b 801EDF00 588C  680C    # menu type 3: party select (confirmed at runtime)
 3c 801EDF00 611C  A7E8    # menu type 2: shop (buy / sell / synthesis) (confirmed at runtime)
 3e 801EDF00 815C  8C58    # menu type 8: disc change ("Change to DISC") (confirmed at runtime)
 65 801EDF00 1330  5C14    # battle end: rewards (menu type 7, no load) and game over (confirmed at runtime)
-64 80198700 26A0  4BE4    # movie player (MBG_init/mbg_play; loaded by field ovl_0a, opening ovl_14, ending ovl_15)
+64 80198700 9A0   4BE4    # movie player (MBG_init/mbg_play; loaded by field ovl_0a, opening ovl_14, ending ovl_15)

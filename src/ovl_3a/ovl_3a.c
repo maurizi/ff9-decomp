@@ -47,25 +47,44 @@ void menuName_input(void) {
         }
         if (g_padRepeat & BTN_L1) {
             snd_playSe(SE_CURSOR);
-            s_menuName.charSet = s_menuName.charSet == 0 ? 1 : s_menuName.charSet - 1;
+            s_menuName.charSet = s_menuName.charSet == 0 ? NAME_CHARSETS - 1 : s_menuName.charSet - 1;
+#if !VERSION_JP
             menuName_clampCursor();
+#endif
             return;
         }
         if (g_padRepeat & BTN_R1) {
             snd_playSe(SE_CURSOR);
+#if VERSION_JP
+            s_menuName.charSet = s_menuName.charSet >= NAME_CHARSETS - 1 ? 0 : s_menuName.charSet + 1;
+#else
             s_menuName.charSet = s_menuName.charSet != 0 ? 0 : s_menuName.charSet + 1;
             menuName_clampCursor();
+#endif
             return;
         }
-        if (g_padRepeat & BTN_CROSS) {
+        if (g_padRepeat & BTN_CONFIRM) {
             menuName_confirm();
             return;
         }
+#if VERSION_JP
+        /* JP: the cursor is brought back into the alphabet grid after the grid or side menu input, not on a set change
+           (there is no menuName_clampCursor) */
+        if (s_menuName.focus == NAME_FOCUS_MENU) {
+            menuName_inputCommands();
+        } else {
+            menuName_inputGrid();
+        }
+        if (s_menuName.charSet == NAME_MENU_ALPHABET && s_menuName.gridCursor >= s_menuName.gridSize[NAME_MENU_ALPHABET]) {
+            s_menuName.gridCursor = s_menuName.gridSize[NAME_MENU_ALPHABET] + (u8)(s_menuName.gridCursor % NAME_GRID_COLS - NAME_GRID_COLS);
+        }
+#else
         if (s_menuName.focus == NAME_FOCUS_MENU) {
             menuName_inputCommands();
             return;
         }
         menuName_inputGrid();
+#endif
     }
 }
 
@@ -95,7 +114,7 @@ void menuName_inputGrid(void) {
         help_setBounds(NULL);
         return;
     }
-    if (g_padRepeat & BTN_CIRCLE) {
+    if (g_padRepeat & BTN_CANCEL) {
         snd_playSe(SE_CANCEL);
         if (s_menuName.len != 0) {
             s_menuName.len--;
@@ -107,10 +126,18 @@ void menuName_inputGrid(void) {
 void menuName_confirm(void) {
     if (s_menuName.focus == NAME_FOCUS_MENU) {
         switch (s_menuName.menuCursor) {
+#if VERSION_JP
+        case NAME_MENU_KANA1:
+        case NAME_MENU_KANA2:
+        case NAME_MENU_ALPHABET:
+#else
         case NAME_MENU_ALPHABET:
         case NAME_MENU_SYMBOL:
+#endif
             s_menuName.charSet = s_menuName.menuCursor;
+#if !VERSION_JP
             menuName_clampCursor();
+#endif
             snd_playSe(SE_CURSOR);
             break;
         case NAME_MENU_DELETE:
@@ -138,9 +165,9 @@ void menuName_confirm(void) {
         }
     } else {
         snd_playSe(SE_CURSOR);
-        s_menuName.name[s_menuName.len >= NAME_MAX_LEN - 1 ? s_menuName.len - 1 : s_menuName.len] =
+        s_menuName.name[s_menuName.len >= NAME_MAX_CHARS ? s_menuName.len - 1 : s_menuName.len] =
             s_menuName.charSets[s_menuName.charSet][s_menuName.gridCursor];
-        s_menuName.len = s_menuName.len >= NAME_MAX_LEN - 1 ? s_menuName.len : s_menuName.len + 1;
+        s_menuName.len = s_menuName.len >= NAME_MAX_CHARS ? s_menuName.len : s_menuName.len + 1;
     }
 }
 
@@ -167,17 +194,33 @@ void menuName_drawPortrait(void) {
 void menuName_drawCommands(void) {
     s32 i;
 
+#if VERSION_JP
+    ui_drawEtchedLine(s_menuNameCommandWin->x + 4, s_menuNameCommandWin->y + (s_menuNameCommandWin->h >> 1) - 2, NAME_OTZ_CMD_BOX, s_menuNameCommandWin->w - 9);
+#else
     ui_drawEtchedLine(s_menuNameCommandWin->x + 4, s_menuNameCommandWin->y + NAME_CMD_DIV_Y, NAME_OTZ_CMD_BOX, s_menuNameCommandWin->w - 9);
+#endif
     win_drawBox(s_menuNameCommandWin, NAME_OTZ_CMD_BOX, WIN_STYLE_BEVEL);
     win_drawShadow(s_menuNameCommandWin, NAME_OTZ_CMD_BOX, WIN_STYLE_BEVEL);
-    for (i = 0; i < 2; i++) {
-        text_drawBlock(s_menuNameCommandWin->x + NAME_TEXT_X, s_menuNameCommandWin->y + NAME_CMD_SET_Y + i * NAME_CMD_ROW_H, NAME_OTZ_CMD_TEXT, text_get(i + NAME_TEXT_ALPHABET),
+    for (i = 0; i < NAME_CHARSETS; i++) {
+        text_drawBlock(s_menuNameCommandWin->x + NAME_TEXT_X, s_menuNameCommandWin->y + NAME_CMD_SET_Y + i * NAME_CMD_ROW_H, NAME_OTZ_CMD_TEXT, text_get(i + NAME_TEXT_SETS),
                       s_menuName.charSet == i ? TEXT_PAL_YELLOW : TEXT_PAL_WHITE);
     }
     for (i = 0; i < NAME_MENU_DEFAULT - NAME_MENU_DELETE + 1; i++) {
         text_drawBlock(s_menuNameCommandWin->x + NAME_TEXT_X, s_menuNameCommandWin->y + NAME_CMD_ACTION_Y + i * NAME_CMD_ROW_H, NAME_OTZ_CMD_TEXT, text_get(i + NAME_TEXT_DELETE), TEXT_PAL_WHITE);
     }
 }
+
+#if VERSION_JP
+/* JP: the window labels are this file's own strings, after menuName_confirm's jump table (US/PAL: the main label table). The three bytes after NAME's
+   NUL are the linker's pad before the text bank, which the original link filled with leftovers. */
+static const char s_menuNameLabelHelp[] = "HELP";
+static const char s_menuNameLabelName[8] = "NAME\0\x95\x1C\x64";
+#define NAME_LABEL_HELP ((s32)s_menuNameLabelHelp)
+#define NAME_LABEL_NAME ((s32)s_menuNameLabelName)
+#else
+#define NAME_LABEL_HELP g_labelHelp
+#define NAME_LABEL_NAME g_labelName
+#endif
 
 void menuName_drawNameWindow(void) {
     LINE_F2 *line;
@@ -188,15 +231,15 @@ void menuName_drawNameWindow(void) {
     s32 y;
 
     k = 0;
-    cursor = NAME_MAX_LEN - 2;
-    if (s_menuName.len < NAME_MAX_LEN - 2) {
+    cursor = NAME_MAX_CHARS - 1;
+    if (s_menuName.len < NAME_MAX_CHARS - 1) {
         cursor = s_menuName.len;
     }
-    ui_drawLabel(s_menuNameNameWin->x + NAME_RULE_LABEL_X, s_menuNameNameWin->y + NAME_RULE_LABEL_Y, NAME_OTZ_TEXT, g_labelName, UI_LABEL_NORMAL);
+    ui_drawLabel(s_menuNameNameWin->x + NAME_RULE_LABEL_X, s_menuNameNameWin->y + NAME_RULE_LABEL_Y, NAME_OTZ_TEXT, NAME_LABEL_NAME, UI_LABEL_NORMAL);
     ui_drawEtchedLine(s_menuNameNameWin->x + 4, s_menuNameNameWin->y + NAME_DIV_Y, NAME_OTZ_BOX, s_menuNameNameWin->w - 8);
     win_drawBox(s_menuNameNameWin, NAME_OTZ_BOX, WIN_STYLE_LINE_RULE);
     win_drawShadow(s_menuNameNameWin, NAME_OTZ_BOX, WIN_STYLE_LINE_RULE);
-    for (i = 0; i < NAME_MAX_LEN - 1; i++) {
+    for (i = 0; i < NAME_MAX_CHARS; i++) {
         if (cursor != i || (g_menu.frame & 4)) {
             for (j = 0; j < 2; j++) {
                 line = (LINE_F2 *)g_primPtr;
@@ -218,6 +261,29 @@ void menuName_drawNameWindow(void) {
     for (i = 0; i < s_menuName.len; i++) {
         text_drawChar(s_menuNameNameWin->x + (NAME_SLOT_X + 1) + i * NAME_SLOT_W, s_menuNameNameWin->y + NAME_LETTER_Y, NAME_OTZ_TEXT, s_menuName.name[i], TEXT_PAL_WHITE);
     }
+#if VERSION_JP
+    /* JP: the kana in 6 rows of three groups of 5 (a i u e o), the alphabet in 4 rows of 15 */
+    if (s_menuName.charSet != NAME_MENU_ALPHABET) {
+        for (i = 0; i < NAME_KANA_ROWS; i++) {
+            for (j = 0; j < NAME_GRID_COLS / NAME_GROUP_COLS; j++) {
+                s32 c;
+                for (c = 0; c < NAME_GROUP_COLS; c++) {
+                    text_drawChar(s_menuNameNameWin->x + grp_x(j) + c * NAME_GROUP_CELL_W, s_menuNameNameWin->y + NAME_GRID_Y + i * NAME_GRID_ROW_H, NAME_OTZ_TEXT,
+                                  s_menuName.charSets[s_menuName.charSet][k], TEXT_PAL_WHITE);
+                    k++;
+                }
+            }
+        }
+    } else {
+        for (i = 0; i < NAME_ALPHABET_ROWS; i++) {
+            for (j = 0; j < NAME_GRID_COLS; j++) {
+                text_drawChar(s_menuNameNameWin->x + NAME_GRID_X + j * NAME_GRID_CELL_W, s_menuNameNameWin->y + NAME_GRID_Y + i * NAME_GRID_ROW_H, NAME_OTZ_TEXT,
+                              s_menuName.charSets[s_menuName.charSet][k], TEXT_PAL_WHITE);
+                k++;
+            }
+        }
+    }
+#else
     for (i = 0; i < (u8)(s_menuName.gridSize[s_menuName.charSet] / NAME_GRID_COLS); i++) {
         for (j = 0; j < NAME_GRID_COLS; j++) {
             text_drawChar(s_menuNameNameWin->x + NAME_GRID_X + j * NAME_GRID_CELL_W, s_menuNameNameWin->y + NAME_GRID_Y + i * NAME_GRID_ROW_H, NAME_OTZ_TEXT,
@@ -225,6 +291,7 @@ void menuName_drawNameWindow(void) {
             k++;
         }
     }
+#endif
     g_primPtr = text_buildFontTpage(&g_ot[NAME_OTZ_TEXT], g_primPtr);
 }
 
@@ -241,10 +308,10 @@ void menuName_drawCursor(void) {
         g_menuHelp.x = s_menuName.windows[2].x + NAME_CURSOR_X;
         h = &g_menuHelp;
         y = s_menuName.windows[2].y + s_menuName.menuCursor * NAME_CMD_ROW_H;
-        h->y = s_menuName.menuCursor >= NAME_MENU_DELETE ? y + (NAME_CMD_ACTION_Y - 2 * NAME_CMD_ROW_H + NAME_CURSOR_DY) : y + (NAME_CMD_SET_Y + NAME_CURSOR_DY);
+        h->y = s_menuName.menuCursor >= NAME_MENU_DELETE ? y + (NAME_CMD_ACTION_Y - NAME_CHARSETS * NAME_CMD_ROW_H + NAME_CURSOR_DY) : y + (NAME_CMD_SET_Y + NAME_CURSOR_DY);
     } else {
         gridRect = &s_menuName.windows[4];
-        if (s_menuName.charSet != 0) {
+        if (s_menuName.charSet != NAME_MENU_ALPHABET) {
             row = s_menuName.gridCursor / NAME_GRID_COLS;
             idx = s_menuName.gridCursor % NAME_GRID_COLS;
             g_menuHelp.y = gridRect->y + row * NAME_GRID_ROW_H + (NAME_GRID_Y + NAME_CURSOR_DY);
@@ -310,7 +377,7 @@ void menuName_drawHelp(void) {
     win_drawBox(s_menuNameHelpWin, NAME_OTZ_HELP_BOX, WIN_STYLE_LINE_RULE);
     win_drawShadow(s_menuNameHelpWin, NAME_OTZ_HELP_BOX, WIN_STYLE_LINE_RULE);
     text_drawBlock(s_menuNameHelpWin->x + NAME_PROMPT_X, s_menuNameHelpWin->y + NAME_TEXT_Y, NAME_OTZ_HELP_TEXT, text_get(NAME_TEXT_PROMPT), TEXT_PAL_WHITE);
-    ui_drawLabel(s_menuNameHelpWin->x + NAME_RULE_LABEL_X, s_menuNameHelpWin->y + NAME_RULE_LABEL_Y, NAME_OTZ_HELP_TEXT, g_labelHelp, UI_LABEL_NORMAL);
+    ui_drawLabel(s_menuNameHelpWin->x + NAME_RULE_LABEL_X, s_menuNameHelpWin->y + NAME_RULE_LABEL_Y, NAME_OTZ_HELP_TEXT, NAME_LABEL_HELP, UI_LABEL_NORMAL);
 }
 
 void menuName_loadPortrait(s32 chr) {
@@ -342,11 +409,13 @@ void menuName_updateHelp(void) {
     g_menuHelp.text = text_get(s_menuName.focus == NAME_FOCUS_MENU ? s_menuName.menuCursor + NAME_TEXT_MENU_HELP : NAME_TEXT_GRID_HELP);
 }
 
+#if !VERSION_JP
 void menuName_clampCursor(void) {
     if (s_menuName.charSet == 1 && s_menuName.gridCursor >= s_menuName.gridSize[1]) {
         s_menuName.gridCursor = s_menuName.gridSize[1] + (u8)(s_menuName.gridCursor % NAME_GRID_COLS - NAME_GRID_COLS);
     }
 }
+#endif
 
 INCLUDE_RODATA("asm/us/ovl_3a/nonmatchings/ovl_3a", g_nameMenuText);
 
