@@ -1328,5 +1328,5 @@ D_80104FFC = 0x80105C5C;
 D_80105004 = 0x80105C64;
 D_80105274 = 0x80105ED4;
 D_8010527C = 0x80105EDC;
+s_btlDiscCoverText = 0x800A7004; // [string] the battle pause disc cover message
 // address-named US symbols at their it address (tools/gen_version.py)
-s_btlDiscCoverText = 0x800A7004;

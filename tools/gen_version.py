@@ -50,8 +50,9 @@ ALIASES = {
 }
 # Symbols only VER has (code or data the US build doesn't link): {binary: [(name, address, attributes)]}
 NEW = {
+    'it': {'main': [('g_winLabelText', 0x8001210C, 'force_not_migration:True [string] label strings of g_winLabelStrings')],
+           'ovl_0b': [('s_btlDiscCoverText', 0x800A7004, '[string] the battle pause disc cover message')]},
     'de': {'main': [('g_winLabelText', 0x80012194, 'force_not_migration:True [string] label strings of g_winLabelStrings')]},
-    'it': {'main': [('g_winLabelText', 0x8001210C, 'force_not_migration:True [string] label strings of g_winLabelStrings')]},
     'es': {'main': [('file_checkLibCrypt', 0x8001E45C, 'type:func [code] LibCrypt sector check, file_initImg'),
                     ('file_crc16Table', 0x8001E568, 'type:func [code] CRC-16 0x8408 table, file_checkLibCrypt'),
                     ('file_crc16', 0x8001E5D0, 'type:func [code] CRC-16 of a buffer, file_checkLibCrypt'),
@@ -61,6 +62,11 @@ NEW = {
            'ovl_38': [('s_menuStatusPageSuffix', 0x801EE2A0, 'force_not_migration:True [string] ".0", menuStatus_drawAbilityPages')],
            'ovl_64': [('g_mbgPalVsyncStart', 0x8019DD64, 'type:s32 [code] mbg_update / mbg_stop PAL refresh count'),
                       ('s_mbgPalRefreshesFmt', 0x80199050, 'force_not_migration:True [string] " PAL refreshes", mbg_stop')]},
+}
+# Subsegment lines replaced in VER's yaml (a boundary the mapping can't see): {binary: [(old line, new line)]}
+YAML_EDITS = {
+    # Italian: the disc cover message ends the header object, btl_main's rodata starts after it
+    'it': {'ovl_0b': [('- [0x4, .rodata, btl_main]', '      - [0x28, .rodata, btl_main]')]},
 }
 # Subsegments only VER has (a module the US build doesn't link): {binary: [(offset, type, name)]}
 NEW_SUBSEGMENTS = {
@@ -247,6 +253,8 @@ def main():
         for (bb, name), va in sorted(by_name.items(), key=lambda kv: kv[1] or 0):
             if bb != b or va is None or name in seen or name in ('gcc2_compiled.', '__gnu_compiled_c'):
                 continue
+            if name in {n for n, a, t in NEW.get(VER[0], {}).get(b, [])}:
+                continue
             if name.startswith('@') or name.endswith('_' + src) or b != 'main' and (('main', name) in by_name):
                 continue
             if va in used:
@@ -410,6 +418,8 @@ def main():
                             bad.append(f'{l.strip()} ({how})')
                 l = f'{m.group(1)}0x{no:X}{m.group(3)}'
             lines.append(l)
+        for old, new in YAML_EDITS.get(ver, {}).get(b, []):
+            lines = [new if l.strip() == old else l for l in lines]
         extra = NEW_SUBSEGMENTS.get(ver, {}).get(b, [])
         if extra:
             out, pending = [], sorted(extra)

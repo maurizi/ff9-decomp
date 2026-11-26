@@ -1,14 +1,14 @@
 # Versions
 
-One source tree builds every version: `make VERSION=us` (the default) or `make VERSION=es`. The C is shared; where a
+One source tree builds every version: `make VERSION=us` (the default), `es`, `it` or `de`. The C is shared; where a
 version's code differs, the source says so with `#if VERSION_ES` (the Makefile defines `VERSION_<VER>=1`).
 
 | VERSION | release | exe | status |
 |---|---|---|---|
 | `us` | NTSC-U 1.0 (SLUS-01251/01295/01296/01297) and 1.1 (Greatest Hits) | `SLUS_012.51` | all 20 binaries match |
 | `es` | PAL Spanish (SLES-02969/12969/22969/32969) | `SLES_029.69` | all 20 binaries match (2 functions kept in asm) |
-| `it` | PAL Italian (SLES-02968...) | `SLES_029.68` | in progress |
-| `de` | PAL German (SLES-02967...) | `SLES_029.67` | in progress |
+| `it` | PAL Italian (SLES-02968/12968/22968/32968) | `SLES_029.68` | all 20 binaries match (2 functions kept in asm) |
+| `de` | PAL German (SLES-02967/12967/22967/32967) | `SLES_029.67` | all 20 binaries match (1 function kept in asm) |
 
 US 1.1's executable and code overlays are 1.0's byte for byte; its FF9.IMG differs in one picture (dir 1,
 file 0x2718), so it needs nothing here. The PAL Italian release (SLES-02968) is a separate link of the same code as
@@ -28,6 +28,9 @@ Like `disks/us/`, nothing under `disks/<VER>/` is committed:
 ## Making a version's configs
 
 The configs of a version other than `us` are generated, never edited by hand:
+
+For another PAL language, map from the Spanish build: `tools/vermap.py it --base es` and `tools/gen_version.py it
+--base es` (its configs are the template, so what Spanish needed carries over).
 
 1. `python3 tools/vermap.py VER` (host, needs a built US tree for `build/us/*.elf`) maps every symbol of the US
    build to its address in VER: functions by their words with relocatable fields masked, then the addresses the

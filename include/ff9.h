@@ -4367,8 +4367,10 @@ typedef struct {
 #define MSGWIN_CENTER_Y     74  /* TEXT_WIN_CENTER: y = 74 - h / 2 */
 #define MSGWIN_DEFAULT_Y    110 /* WINLAYOUT_ANCHOR_NONE: y = 110 - h / 2 */
 #define MSGWIN_BOTTOM_Y     (-48) /* bottom anchors: y = -48 - h, i.e. bottom edge at 208 once the s8 WinLayout.y wraps */
-#if VERSION_PAL
+#if VERSION_ES
 #define MSGWIN_ATE_MIN_W    0xA3 /* MSG_FLAG_ATE windows are at least this wide (PAL: the longer title) */
+#elif VERSION_IT
+#define MSGWIN_ATE_MIN_W    0x86
 #else
 #define MSGWIN_ATE_MIN_W    0x72 /* MSG_FLAG_ATE windows are at least this wide */
 #endif

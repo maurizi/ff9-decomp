@@ -33,6 +33,7 @@ void menuSave_init(void) {
     }
 }
 
+#if !(VERSION_IT || VERSION_DE) /* (Italian, German: later in the file, without the slot name) */
 void menuSave_drawHelp(void) {
     u8 *slotName = text_get(g_menu.cardSlot + SAVE_TEXT_SLOT1);
     s32 w = text_measureWidth((s32)slotName);
@@ -46,6 +47,7 @@ void menuSave_drawHelp(void) {
     win_drawBox(&s_menuSaveHelpRect, SAVE_OTZ_HEADER, WIN_STYLE_LINE_RULE);
     win_drawShadow(&s_menuSaveHelpRect, SAVE_OTZ_HEADER, WIN_STYLE_LINE_RULE);
 }
+#endif
 
 void menuSave_inputSlot(void) {
     if (g_padRepeat & BTN_CIRCLE) {
@@ -181,7 +183,7 @@ void menuSave_drawFileInfo(RECT *rect, s32 z, s32 i) {
     /* PAL: after the file name, whose word for "File" is the label table's */
     w = text_measureSmall((u8 *)g_winLabelStrings.labelFile);
     w += text_measureSmall((u8 *)"00");
-    ui_drawSmallDigits(rect->x + w + SAVE_FILE_NAME_X, rect->y + SAVE_FILE_HEADER_Y, z, "/DISCO", TEXT_PAL_WHITE);
+    ui_drawSmallDigits(rect->x + w + SAVE_FILE_NAME_X, rect->y + SAVE_FILE_HEADER_Y, z, SAVE_FILE_DISC_TEXT, TEXT_PAL_WHITE);
     ui_drawSmallDigits(rect->x + w + SAVE_FILE_DISC_NUM_DX, rect->y + SAVE_FILE_HEADER_Y, z, numText, TEXT_PAL_WHITE);
 #else
     ui_drawSmallDigits(rect->x + SAVE_FILE_DISC_X, rect->y + SAVE_FILE_HEADER_Y, z, "/DISC", TEXT_PAL_WHITE);
@@ -377,6 +379,18 @@ void menuSave_drawTitle(void) {
     win_drawShadow(&s_menuSaveTitleRect, SAVE_OTZ_HEADER, WIN_STYLE_BEVEL);
     text_drawBlock(s_menuSaveTitleRect.x + SAVE_HELP_TEXT_X, s_menuSaveTitleRect.y + SAVE_HELP_TEXT_Y, SAVE_OTZ_HEADER - 1, (u8 *)text_getFrom(g_saveMenuText, s_menuSave.mode), TEXT_PAL_WHITE);
 }
+
+#if VERSION_IT || VERSION_DE
+void menuSave_drawHelp(void) {
+    /* Italian, German: no slot name box above the help */
+    if (s_menuSave.help != NULL) {
+        text_drawBlock(s_menuSaveHelpRect.x + SAVE_HELP_TEXT_X, s_menuSaveHelpRect.y + SAVE_HELP_TEXT_Y, SAVE_OTZ_HEADER, s_menuSave.help, TEXT_PAL_WHITE);
+    }
+    ui_drawLabel(s_menuSaveHelpRect.x + WIN_TITLE_X, s_menuSaveHelpRect.y + WIN_TITLE_Y, SAVE_OTZ_HEADER, g_labelHelp, UI_LABEL_NORMAL);
+    win_drawBox(&s_menuSaveHelpRect, SAVE_OTZ_HEADER, WIN_STYLE_LINE_RULE);
+    win_drawShadow(&s_menuSaveHelpRect, SAVE_OTZ_HEADER, WIN_STYLE_LINE_RULE);
+}
+#endif
 
 void menuSave_drawState(void) {
     void (*fn)(void) = s_menuSaveDrawFns[s_menuSave.state];

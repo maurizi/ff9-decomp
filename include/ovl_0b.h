@@ -3071,8 +3071,10 @@ extern Unk80105078 *g_btluiPanel;
 #define BTL_DISC_COVER_X 0x3C
 #define BTL_DISC_COVER_TEXT s_btlDiscCoverText /* (btl_main.c: its padding holds two stray bytes) */
 #elif VERSION_IT
-#define BTL_DISC_COVER_TEXT "CHIUDI IL COPERCHIO DELLA CONSOLE!"
+#define BTL_DISC_COVER_X 0x28
+#define BTL_DISC_COVER_TEXT s_btlDiscCoverText
 #elif VERSION_DE
+#define BTL_DISC_COVER_X 0x50
 #define BTL_DISC_COVER_TEXT "DAS CD-FACH IST OFFEN."
 #else
 #define BTL_DISC_COVER_TEXT "Disc Cover Open"
@@ -3131,7 +3133,11 @@ typedef struct {
 #define BTLUI_LIST_ROW_H 15   /* row pitch: command rows, the hand cursor, ability / item rows */
 #define BTLUI_CMD_TEXT_X 0xA  /* command names: x inside the window */
 #define BTLUI_CMD_TEXT_Y 6    /* first command name's y inside the window */
+#if VERSION_DE
+#define BTLUI_SIDE_W     0x46 /* Defend / Change box beside the cursor row (German: wider) */
+#else
 #define BTLUI_SIDE_W     0x3E /* Defend / Change box beside the cursor row */
+#endif
 #define BTLUI_SIDE_H     0x11
 /* target window (btlui_drawTargetList, btlui_drawTargetListOverlay): enemy column left, party column right of an
  * etched divider, rows BTLUI_LIST_ROW_H apart, a hand left of each targeted name */

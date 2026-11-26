@@ -59,8 +59,12 @@ enum {
 #define SAVE_SLOT_TEXT_X 10 /* slot window: Slot 1 / Slot 2 */
 #define SAVE_SLOT_TEXT_Y 10
 #define SAVE_SLOT_ROW_H 18
-#if VERSION_PAL
+#if VERSION_ES
 #define SAVE_SLOT_CURSOR_X 0x6E /* slot cursor (screen; PAL: the longer slot names) */
+#elif VERSION_IT
+#define SAVE_SLOT_CURSOR_X 0x68
+#elif VERSION_DE
+#define SAVE_SLOT_CURSOR_X 0x60
 #else
 #define SAVE_SLOT_CURSOR_X 0x74 /* slot cursor (screen) */
 #endif
@@ -79,8 +83,15 @@ enum {
 #define SAVE_FILE_NAME_X 6
 #define SAVE_FILE_DISC_X 0x30
 #define SAVE_FILE_DISC_NUM_X 0x56
-#if VERSION_PAL
+#if VERSION_DE
+#define SAVE_FILE_DISC_NUM_DX 0x1E /* PAL: the disc numbers, after the file name's width */
+#elif VERSION_PAL
 #define SAVE_FILE_DISC_NUM_DX 0x33 /* PAL: the disc numbers, after the file name's width */
+#endif
+#if VERSION_DE
+#define SAVE_FILE_DISC_TEXT "/CD"
+#else
+#define SAVE_FILE_DISC_TEXT "/DISCO"
 #endif
 #define SAVE_FILE_PORTRAIT_X 6 /* party portraits */
 #define SAVE_FILE_PORTRAIT_Y 0xD
@@ -105,8 +116,13 @@ enum {
 #define SAVE_FILE_MSG_Y 0x16
 #define SAVE_BOOK_X 0xE /* access window: the book animation and its text */
 #define SAVE_BOOK_Y 0x12
+#if VERSION_DE
+#define SAVE_ACCESS_TEXT_X 0x40 /* (German: the longer text, further left and higher) */
+#define SAVE_ACCESS_TEXT_Y 8
+#else
 #define SAVE_ACCESS_TEXT_X 0x4A
 #define SAVE_ACCESS_TEXT_Y 0xE
+#endif
 #define PORTRAIT_NONE 0xFF   /* SaveMember.portrait of an empty party slot */
 
 /* SaveFile.state: s_menuSaveFileDrawers index, text SAVE_TEXT_FILE_HELP + state */

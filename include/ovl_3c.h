@@ -353,4 +353,9 @@ void shopBuy_confirm(void);
 void shopBuy_loadList(void);
 void shopSell_confirm(void);
 
+#if VERSION_DE
+#undef SHOP_MENU_CURSOR_X
+#define SHOP_MENU_CURSOR_X 0x6A /* (German: the longer menu words) */
+#endif
+
 #endif

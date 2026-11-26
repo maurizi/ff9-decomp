@@ -207,4 +207,20 @@ void menuStatus_updateHelp(void);
 
 extern const u8 s_menuStatusColon[]; /* name strings */
 
+/* German layout over the defaults above */
+#if VERSION_DE
+#undef STATUS_CMDBOX_X
+#define STATUS_CMDBOX_X 0xDC
+#undef STATUS_CMDBOX_W
+#define STATUS_CMDBOX_W 0x4A
+#undef STATUS_EXP_LABEL_X
+#define STATUS_EXP_LABEL_X 0x72
+#undef STATUS_TRANCE_GAUGE_X
+#define STATUS_TRANCE_GAUGE_X 0xB2
+#undef STATUS_EXP_X
+#define STATUS_EXP_X 0xAA
+#undef STATUS_NEXT_X
+#define STATUS_NEXT_X 0xB1
+#endif
+
 #endif

@@ -44,7 +44,7 @@ segments:
     bss_size: 0x0
     subsegments:
       - [0x0, rodata]   # overlay header word (overlay id), an object of its own
-      - [0x4, .rodata, btl_main]
+      - [0x28, .rodata, btl_main]
       - [0x164, .rodata, btl_update]
       - [0x198, .rodata, btl_cmd]
       - [0x6AC, .rodata, btl_init]
