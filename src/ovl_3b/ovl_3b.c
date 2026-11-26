@@ -1,5 +1,20 @@
 #include "ovl_3b.h"
 
+#if VERSION_JP
+/* JP: the window labels are this file's own strings (US/PAL: the main label table). The three bytes after INFO's
+   NUL are the linker's pad before the text bank, which the original link filled with leftovers. */
+static const char s_menuPartyLabelHelp[] = "HELP";
+static const char s_menuPartyLabelParty[] = "PARTY";
+static const char s_menuPartyLabelInfo[8] = "INFO\0\xF6\xAF\x4E";
+#define PARTY_LABEL_HELP ((s32)s_menuPartyLabelHelp)
+#define PARTY_LABEL_PARTY ((s32)s_menuPartyLabelParty)
+#define PARTY_LABEL_INFO ((s32)s_menuPartyLabelInfo)
+#else
+#define PARTY_LABEL_HELP g_labelHelp
+#define PARTY_LABEL_PARTY g_labelParty
+#define PARTY_LABEL_INFO g_labelInfo
+#endif
+
 void menuParty_inputParty(void) {
     if ((g_padRepeat & PAD_UP) && s_menuParty.cursor[s_menuParty.mode].idx != 0) {
         s_menuParty.cursor[s_menuParty.mode].idx--;
@@ -78,7 +93,7 @@ void menuParty_drawParty(void) {
     s32 textId;
     u8 *label;
 
-    ui_drawLabel(s_menuPartyListRect.x + PARTY_LIST_LABEL_X, s_menuPartyListRect.y + WIN_TITLE_Y, PARTY_OTZ_LIST, g_labelParty, UI_LABEL_NORMAL);
+    ui_drawLabel(s_menuPartyListRect.x + PARTY_LIST_LABEL_X, s_menuPartyListRect.y + WIN_TITLE_Y, PARTY_OTZ_LIST, PARTY_LABEL_PARTY, UI_LABEL_NORMAL);
     for (i = 0; i < PARTY_SIZE - 1; i++) {
         ui_drawEtchedLine(s_menuPartyListRect.x + 4, s_menuPartyListRect.y + PARTY_DIV_Y + i * PARTY_ROW_H, PARTY_OTZ_LIST, s_menuPartyListRect.w - 9);
     }
@@ -106,7 +121,7 @@ void menuParty_drawInfo(void) {
     s32 dx;
     s32 dy;
 
-    ui_drawLabel(s_menuPartyInfoRect.x + PARTY_RULE_LABEL_X, s_menuPartyInfoRect.y + WIN_TITLE_Y, PARTY_OTZ_LIST, g_labelInfo, UI_LABEL_NORMAL);
+    ui_drawLabel(s_menuPartyInfoRect.x + PARTY_RULE_LABEL_X, s_menuPartyInfoRect.y + WIN_TITLE_Y, PARTY_OTZ_LIST, PARTY_LABEL_INFO, UI_LABEL_NORMAL);
     ui_drawEtchedLine(s_menuPartyInfoRect.x + 4, s_menuPartyInfoRect.y + PARTY_DIV_Y, PARTY_OTZ_BOX, s_menuPartyInfoRect.w - 8);
     win_drawBox(&s_menuPartyInfoRect, PARTY_OTZ_BOX, WIN_STYLE_LINE_RULE);
     win_drawShadow(&s_menuPartyInfoRect, PARTY_OTZ_SHADOW, WIN_STYLE_LINE_RULE);
@@ -195,11 +210,11 @@ void menuParty_exit(void) {
 
 void menuParty_input(void) {
     if (!fade_isBusy()) {
-        if (g_padPressed & BTN_CIRCLE) {
+        if (g_padPressed & BTN_CANCEL) {
             menuParty_confirm();
             return;
         }
-        if (g_padPressed & BTN_CROSS) {
+        if (g_padPressed & BTN_CONFIRM) {
             menuParty_pick();
             return;
         }
@@ -226,7 +241,7 @@ void menuParty_drawTitle(void) {
 }
 
 void menuParty_drawHelp(void) {
-    ui_drawLabel(s_menuPartyHelpRect.x + PARTY_RULE_LABEL_X, s_menuPartyHelpRect.y + WIN_TITLE_Y, PARTY_OTZ_BOX, g_labelHelp, UI_LABEL_NORMAL);
+    ui_drawLabel(s_menuPartyHelpRect.x + PARTY_RULE_LABEL_X, s_menuPartyHelpRect.y + WIN_TITLE_Y, PARTY_OTZ_BOX, PARTY_LABEL_HELP, UI_LABEL_NORMAL);
     win_drawBox(&s_menuPartyHelpRect, PARTY_OTZ_BOX, WIN_STYLE_LINE_RULE);
     win_drawShadow(&s_menuPartyHelpRect, PARTY_OTZ_SHADOW, WIN_STYLE_LINE_RULE);
     text_drawBlock(s_menuPartyHelpRect.x + PARTY_HELP_TEXT_X, s_menuPartyHelpRect.y + PARTY_TEXT_Y, PARTY_OTZ_TEXT, text_get(s_menuParty.size), TEXT_PAL_WHITE);

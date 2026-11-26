@@ -17,7 +17,7 @@
 38 801EDF00 540   1BBC    # main-menu screen Status (confirmed at runtime)
 39 801EDF00 6514  D0A8    # menu type 4: save / load (confirmed at runtime)
 3a 801EDF00 5974  6D5C    # menu type 1: name entry (confirmed at runtime)
-3b 801EDF00 58A8  680C    # menu type 3: party select (confirmed at runtime)
+3b 801EDF00 588C  680C    # menu type 3: party select (confirmed at runtime)
 3c 801EDF00 6100  A7E8    # menu type 2: shop (buy / sell / synthesis) (confirmed at runtime)
 3e 801EDF00 815C  8C58    # menu type 8: disc change ("Change to DISC") (confirmed at runtime)
 65 801EDF00 1384  5C14    # battle end: rewards (menu type 7, no load) and game over (confirmed at runtime)
