@@ -53,7 +53,8 @@ Shared-C differences found while building, all `#if VERSION_JP`: confirm is Circ
 ## Phase B: JP objects back to C
 
 The goal: every JP binary built from C (ports compile `src/` with `NON_MATCHING`, so a JP object kept as asm is code
-a port does not have). Done so far: ovl_14 and ovl_15 (all their objects are C for JP and match).
+a port does not have). Done so far: ovl_14, ovl_15 and main (all their objects are C for JP and match; main's
+`text_buildBlock` is asm for the matching JP build only).
 
 ### The mechanism
 
@@ -116,6 +117,13 @@ by several binaries (ff9.h, res_ids.h) are where conflicts are likely: keep such
 - The opening movie: skippable with Start or Circle (`PAD_CONFIRM`) until its very end, and the black frame after a
   frame not decoded is not tied to skipping. The ending movie paces itself: 4 VBlanks a frame, 3 every 50th
   (ending_movieSwap).
+- main: JP links US db.c's `game_*State` and tu_80021640.c's `cdRead_*` apart, so they are TUs of their own in every
+  version (gamestate.c, cdread.c). The GameState block is at 0x8008F800 (`RAM_GAME_STATE`), the common db is file
+  0x2710, the packet buffers 0x3000 bytes each. Two-byte text: `text_buildBlock` and `msg_init` use
+  `GameData.kanjiFont` (codes from its `codeBase` high byte index its glyphs from `codeBase`); message lines are 16
+  high (`MSG_LINE_H`); there are no capitalised names. Buttons: `BTN_CONFIRM` / `BTN_CANCEL` (ff9.h) in msg_input,
+  the player's talk and run buttons; the controller icons in text are drawn from their slots unswapped.
+- `text|rodata OFFSET -` in config/jp_objects.<bin>.txt ends a forced object where its neighbour is not C yet.
 - `vermap.py` places data by its neighbours: in an object JP reordered, check data addresses with refpair.py.
 - `drift.py` and `fdiff.py` read the JP symbol files: an address there may be off (two identical small functions,
   e.g. empty scene hooks); `symcheck.py` after a match fixes them.
