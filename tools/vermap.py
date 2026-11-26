@@ -287,6 +287,16 @@ def main():
                     d, n = by_addr[ua].most_common(1)[0]
                     if ua + d != va:
                         va, how = ua + d, f'func~{sc:.2f}'
+                elif sc < 1.0:
+                    # reached only through pointers: snap to a nearby start with the US first word right after a
+                    # jr ra (the previous function's end)
+                    i0, first = vb.index(va), us.w[us.index(ua)]
+                    if not (vb.w[i0] == first and vb.w[i0 - 2] == 0x03E00008):
+                        for k in sorted(range(-0x40, 0x40), key=abs):
+                            i = i0 + k
+                            if 2 <= i < len(vb.w) and vb.w[i] == first and vb.w[i - 2] == 0x03E00008:
+                                va = vb.addr(i)
+                                break
             else:
                 lo = bisect.bisect_left(ref_addrs, ua)
                 hi = bisect.bisect_left(ref_addrs, ua + max(size, 1))

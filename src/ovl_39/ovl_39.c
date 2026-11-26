@@ -124,13 +124,27 @@ void menuSave_drawFileList(void) {
 }
 
 void menuSave_drawFile(RECT *rect, s32 otz, s32 file) {
+#if VERSION_ES
+    char name[16];
+#else
     char name[8];
+#endif
     void (*fn)(RECT *, s32, s32);
     s32 winColor;
+#if VERSION_ES
+    s32 len;
 
+    /* PAL: the label table's word for "File", then the number */
+    strcpy(name, (char *)g_winLabelStrings.labelFile);
+    strcat((u8 *)name, (u8 *)"00");
+    len = strlen(name);
+    name[len - 2] = (file + 1) / 10 + '0';
+    name[len - 1] = (file + 1) % 10 + '0';
+#else
     strcpy(name, "File00");
     name[4] = (file + 1) / 10 + '0';
     name[5] = (file + 1) % 10 + '0';
+#endif
     ui_drawSmallDigits(rect->x + SAVE_FILE_NAME_X, rect->y + SAVE_FILE_HEADER_Y, otz, (u8 *)name, TEXT_PAL_WHITE);
     fn = s_menuSaveFileDrawers[s_menuSave.files[file].state];
     if (fn != NULL) {
@@ -151,6 +165,9 @@ void menuSave_drawFileInfo(RECT *rect, s32 z, s32 i) {
     SaveFile *entry;
     s32 j;
     s32 len;
+#if VERSION_ES
+    s32 w;
+#endif
 
     entry = &s_menuSave.files[i];
     len = 0;
@@ -160,8 +177,16 @@ void menuSave_drawFileInfo(RECT *rect, s32 z, s32 i) {
         }
     }
     numText[len] = 0;
+#if VERSION_ES
+    /* PAL: after the file name, whose word for "File" is the label table's */
+    w = text_measureSmall((u8 *)g_winLabelStrings.labelFile);
+    w += text_measureSmall((u8 *)"00");
+    ui_drawSmallDigits(rect->x + w + SAVE_FILE_NAME_X, rect->y + SAVE_FILE_HEADER_Y, z, "/DISCO", TEXT_PAL_WHITE);
+    ui_drawSmallDigits(rect->x + w + SAVE_FILE_DISC_NUM_DX, rect->y + SAVE_FILE_HEADER_Y, z, numText, TEXT_PAL_WHITE);
+#else
     ui_drawSmallDigits(rect->x + SAVE_FILE_DISC_X, rect->y + SAVE_FILE_HEADER_Y, z, "/DISC", TEXT_PAL_WHITE);
     ui_drawSmallDigits(rect->x + SAVE_FILE_DISC_NUM_X, rect->y + SAVE_FILE_HEADER_Y, z, numText, TEXT_PAL_WHITE);
+#endif
     for (j = 0; j < PARTY_SIZE; j++) {
         if (entry->party[j].portrait != PORTRAIT_NONE) {
             ui_drawPortraitId(rect->x + SAVE_FILE_PORTRAIT_X + j * SAVE_FILE_PORTRAIT_W, rect->y + SAVE_FILE_PORTRAIT_Y, z, entry->party[j].portrait, SAVE_FILE_PORTRAIT_H, 0);
@@ -1892,7 +1917,7 @@ void menuSave_buildCardHeader(CardFileHeader *hdr, s32 elapsed) {
     hdr->blocks = 1;
     title = hdr->title;
     memset(hdr->pad44, 0, sizeof(hdr->pad44));
-    sec = (u32)elapsed / 60;
+    sec = (u32)elapsed / VBLANK_HZ;
     min = sec / 60;
     hour = min / 60;
     min = min % 60;
