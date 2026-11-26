@@ -17,6 +17,7 @@ menuCard_onDiscardOpened = 0x801F2E14; // type:func [runtime] docs/runtime-findi
 menuCard_onDiscardClosed = 0x801F2E24; // type:func [runtime] docs/runtime-findings.md field/menu campaign, window closed callback, state 1 (c_xo)
 menuCard_refresh = 0x801F1B88; // type:func [runtime] docs/runtime-findings.md field/menu campaign, counts per id (func_80062560), collector points and rank
 menuCard_calcCollectorPoints = 0x801F2038; // type:func [runtime] docs/runtime-findings.md field/menu campaign, out = 110, 1, 5, 116 at menu_card (screen "Collectors Lv 116p")
+menuCard_drawGrid = 0x801F0D18; // type:func [runtime] docs/runtime-findings.md field/menu campaign, ablation removes the CARD window
 menuCard_drawInfo = 0x801F0EC4; // type:func [runtime] docs/runtime-findings.md field/menu campaign, ablation removes the INFO window (rank, Win/Lose/Draw)
 menuCard_drawCardInfo = 0x801F2564; // type:func [runtime] docs/runtime-findings.md field/menu campaign, ablation removes the CARD INFO window
 menuCard_drawCursor = 0x801F156C; // type:func [runtime] docs/runtime-findings.md field/menu campaign, ablation removes the hand cursor

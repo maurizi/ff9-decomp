@@ -1,0 +1,4 @@
+# ovl_36 objects built from C for JP (tools/gen_version.py forced_objects; docs/jp-build.md, Phase B)
+rodata 0x4 ovl_36
+text 0x2960 ovl_36
+sym menuCard_drawGrid 0x801F0D18
