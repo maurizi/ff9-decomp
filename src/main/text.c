@@ -1,5 +1,14 @@
 #include "ff9.h"
 
+/* the party name image (text_renderNameGlyph): two names a row of 12 lines, PARTY_NAME_W bytes */
+#if VERSION_JP /* (JP: names of up to 6 characters, 0x48 pixels apart) */
+#define PARTY_NAME_W   0x48
+#define PARTY_NAME_LEN 6
+#else
+#define PARTY_NAME_W   0x54
+#define PARTY_NAME_LEN 7
+#endif
+
 s32 text_renderNameGlyph(s32 x, s32 hi, s32 ch) {
     u8 rowPixels[16];
     u8 w;
@@ -45,7 +54,7 @@ s32 text_renderNameGlyph(s32 x, s32 hi, s32 ch) {
                 shifted = pixVal << 4; if (hi) { *pix = old | (pixVal << 6); } else { *pix = old | shifted; }
             }
         }
-        dst += 0x54;
+        dst += PARTY_NAME_W;
     }
     return width + x;
 }
@@ -110,18 +119,40 @@ void text_draw(s32 x, s32 y, s32 otz, u8 *str, s32 pal) {
     g_primPtr = (u8 *)sprt + 8;
 }
 
+#if VERSION_JP && !defined(NON_MATCHING) /* (other registers in the glyph branches; the C below has the same effect) */
+INCLUDE_ASM("asm/us/main/nonmatchings/text", text_buildBlock);
+#else
 u8 *text_buildBlock(s32 x, s32 y, u32 *ot, u8 *str, s32 mode, u8 *pkt) {
     s32 w;
     s32 x0;
     u8 th;
+#if VERSION_JP
+    u8 kth; /* (JP: the kanji font's first two-byte code) */
+#endif
     Font *font;
     s32 ch;
     s32 k;
+#if VERSION_JP
+    Font *kfont;
+    GameData *gd;
+
+    kth = 0;
+    gd = g_gameState->gameData;
+    font = gd->font;
+    th = font->extCode >> 8;
+    g_textColor = mode;
+    x0 = x;
+    kfont = gd->kanjiFont;
+    if (kfont != NULL) {
+        kth = kfont->codeBase >> 8;
+    }
+#else
 
     font = g_gameState->gameData->font;
     g_textColor = mode;
     x0 = x;
     th = font->extCode >> 8;
+#endif
     while ((ch = *str) != TEXT_END) {
         if (ch == TEXT_ESC) {
             str++;
@@ -214,6 +245,14 @@ u8 *text_buildBlock(s32 x, s32 y, u32 *ot, u8 *str, s32 mode, u8 *pkt) {
             x = x0;
             y += 15;
         } else {
+#if VERSION_JP
+            if (kfont != NULL && ch >= kth) {
+                ch = (ch << 8) + str[1] - kfont->codeBase;
+                str++;
+                pkt = text_buildGlyph(x, y, ot, *(kfont->glyphs + ch), g_textColor, &w, (SprtWords *)pkt);
+                x += w;
+            } else
+#endif
             if (ch >= th) {
                 ch = (ch << 8) + str[1] - font->extCode + font->extBase;
                 str++;
@@ -232,6 +271,7 @@ u8 *text_buildBlock(s32 x, s32 y, u32 *ot, u8 *str, s32 mode, u8 *pkt) {
     pkt += sizeof(DrTpageWords);
     return pkt;
 }
+#endif
 
 u8 *text_buildPlain(s32 x, s32 y, u32 *ot, Character *ch, s32 *w, u8 *pkt) {
     s32 adv;
@@ -299,9 +339,11 @@ u8 *ui_buildLabel(s32 x, s32 y, u32 *ot, s32 str, s32 mode, u8 *pkt) {
         clut += 0x40;
         rgbc = GPU_CODE(GPU_SPRT | GPU_ABE);
     }
+#if !VERSION_JP /* (JP: no NULL check) */
     if (cur == NULL) {
         return (u8 *)sprt;
     }
+#endif
     while ((ch = *cur) != 0) {
         if ((u32)(ch - 'A') < 26) {
             glyph = &((SpriteDesc16 *)g_uiSprites)[*cur - 8];
@@ -335,14 +377,23 @@ u8 *ui_buildLabel(s32 x, s32 y, u32 *ot, s32 str, s32 mode, u8 *pkt) {
                 sprt->xy = (x & 0xFFFF) | (y << 16);
                 w = glyph->w;
             }
+#elif VERSION_JP /* (JP: the size first, the advance after) */
+            sprt->xy = (x & 0xFFFF) | (y << 16);
+            sprt->wh = glyph->w | (glyph->h << 16);
+            sprt->uvclut = glyph->uv | (clut << 16);
+            addPrim(ot, sprt);
+            sprt++;
+            w = glyph->w;
 #else
             sprt->xy = (x & 0xFFFF) | (y << 16);
             w = glyph->w;
 #endif
+#if !VERSION_JP
             sprt->uvclut = glyph->uv | (clut << 16);
             sprt->wh = glyph->w | (glyph->h << 16);
             addPrim(ot, sprt);
             sprt++;
+#endif
         } else {
             w = 5;
         }
@@ -498,12 +549,21 @@ u8 *text_buildCode(s32 x, s32 y, u32 *ot, s32 code, s32 *w, u8 *pkt) {
     case TEXT_BTN_R2:
         pkt = ui_buildSprite(x, y + 2, ot, UI_SPRITE_R2, 0, w, pkt);
         break;
+#if VERSION_JP /* (JP: the slots text_getCodeWidth measures; US draws them the other way round) */
+    case TEXT_PAD_CIRCLE:
+        pkt = ui_buildSprite(x, y + 2, ot, text_getButtonSprite(PAD_SLOT_CROSS), 0, w, pkt);
+        break;
+    case TEXT_PAD_CROSS:
+        pkt = ui_buildSprite(x, y + 2, ot, text_getButtonSprite(PAD_SLOT_CIRCLE), 0, w, pkt);
+        break;
+#else
     case TEXT_PAD_CIRCLE:
         pkt = ui_buildSprite(x, y + 2, ot, text_getButtonSprite(PAD_SLOT_CIRCLE), 0, w, pkt);
         break;
     case TEXT_PAD_CROSS:
         pkt = ui_buildSprite(x, y + 2, ot, text_getButtonSprite(PAD_SLOT_CROSS), 0, w, pkt);
         break;
+#endif
     case TEXT_PAD_TRIANGLE:
         pkt = ui_buildSprite(x, y + 2, ot, text_getButtonSprite(PAD_SLOT_TRIANGLE), 0, w, pkt);
         break;
@@ -753,7 +813,11 @@ s32 text_formatTime(s32 frames, u8 *out, s32 blink) {
     }
     if ((u8)sub < VBLANK_HZ / 2) {
         out[2] = ':';
+#if VERSION_JP
+        out[5] = '.'; /* (JP: hh:mm.ss) */
+#else
         out[5] = ':';
+#endif
     } else {
         out[5] = ' ';
         out[2] = ' ';
@@ -805,6 +869,7 @@ u8 *text_append(u8 *dst, u8 *src) {
     return start;
 }
 
+#if !VERSION_JP /* (JP: after text_measureStyle) */
 s32 ui_measureLabel(u8 *str) {
     s32 w;
     Glyph8 *glyph;
@@ -843,6 +908,7 @@ s32 ui_measureLabel(u8 *str) {
     }
     return w;
 }
+#endif
 
 TextSize text_measure(u8 *str) {
     TextSize size;
@@ -962,17 +1028,17 @@ TextSize text_measure(u8 *str) {
 s32 text_initNameImage(s32 work) {
     g_nameGlyphs = work;
     g_nameImage = work + 0x4000;
-    memset(g_nameImage, 0, 0x3F0);
+    memset(g_nameImage, 0, PARTY_NAME_W * 12);
     return g_nameImage;
 }
 
 void text_renderPartyName(s32 slot) {
-    s32 x = (slot & 1) * 0x54;
+    s32 x = (slot & 1) * PARTY_NAME_W;
     s32 y = slot >> 1;
     s32 i;
     u8 *name = g_gameState->gameData->party[slot]->name;
 
-    for (i = 0; i < 7; i++) {
+    for (i = 0; i < PARTY_NAME_LEN; i++) {
         if (*name == 0xFF) {
             break;
         }
@@ -1066,6 +1132,37 @@ u8 *text_buildDpad(s32 x, s32 y, u32 *ot, u32 dirMask, u8 flag, s32 *outWidth, u
 s32 text_measureStyle(u8 *str, s32 idx) {
     return g_textMeasureFuncs[idx](str);
 }
+
+#if VERSION_JP /* (JP: no '.' or '_' glyph) */
+s32 ui_measureLabel(u8 *str) {
+    s32 w;
+    Glyph8 *glyph;
+    u8 ch;
+    s32 adv;
+
+    w = 0;
+    glyph = NULL;
+    while ((ch = *str) != 0) {
+        if (ch >= 'A' && ch <= 'Z') {
+            glyph = (Glyph8 *)&g_uiSprites[*str - 8];
+        } else if (ch >= 'a' && ch <= 'z') {
+            glyph = (Glyph8 *)&g_uiSprites[*str - 0x28];
+        } else if (ch >= '0' && ch <= '9') {
+            glyph = (Glyph8 *)&g_uiSprites[*str - 2];
+        } else if (ch == '&') {
+            glyph = (Glyph8 *)&g_uiSprites[UI_SPRITE_AMPERSAND];
+        }
+        if (*str == ' ') {
+            adv = 5;
+        } else {
+            adv = glyph->advance;
+        }
+        str++;
+        w += adv - 1;
+    }
+    return w;
+}
+#endif
 
 s32 text_measureSmall(u8 *str) {
     s32 w = 0;

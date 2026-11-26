@@ -54,7 +54,7 @@ segments:
       - [0x106C, .rodata, preload]
       - [0x1098, .rodata, psyq_80016BB8]
       - [0x10E8, .rodata, cd]
-      - [0x1100, rodata]  # jp: changed objects
+      - [0x1100, .rodata, text]
       - [0x14C0, .rodata, window]
       - [0x14E4, .rodata, chr]
       - [0x1624, .rodata, help]
@@ -91,7 +91,7 @@ segments:
       - [0x14BF8, c, psyq_8002420C]
       - [0x14C28, c, ui]
       - [0x197E4, c, psyq_80028D90]
-      - [0x19804, asm]  # jp: changed objects
+      - [0x19804, c, text]
       - [0x1C974, c, tu_8002BEEC]
       - [0x1D438, c, window]
       - [0x1F5EC, c, psyq_8002EB64]

@@ -35,3 +35,5 @@ rodata 0x1CD4 event
 text 0x287D0 event
 rodata 0x21AC -    # (msg's rodata: asm)
 text 0x14C28 ui
+rodata 0x1100 text
+text 0x19804 text
