@@ -10,6 +10,23 @@ void msg_init(void) {
         msg_resetWindows();
         win_closeAll();
     }
+#if VERSION_JP /* (JP: the kanji font in the field, the world map and after a battle) */
+    g_msgReady = 0;
+    curFont = g_gameState->gameData->font;
+    g_penGlyphDecode.lead = 0;
+    g_penGlyphs = curFont->glyphs;
+    g_penGlyphDecode.extRange = *(s32 *)&curFont->extCode;
+    g_msgFontGlyphCount = curFont->glyphCount;
+    if (g_gameState->mode == GS_MODE_FIELD || g_gameState->mode == GS_MODE_WORLD || g_gameState->mode == GS_MODE_BATTLE_END) {
+        curFont = g_gameState->gameData->kanjiFont;
+        g_penKanjiGlyphs = curFont->glyphs;
+        g_penGlyphDecode.kanjiCode = *(s32 *)&curFont->codeBase;
+    } else {
+        g_penGlyphDecode.kanjiCode = -1;
+    }
+    gs = g_gameState;
+    switch (gs->mode) {
+#else
     gs = g_gameState;
     g_msgReady = 0;
     curFont = gs->gameData->font;
@@ -19,6 +36,7 @@ void msg_init(void) {
     g_msgFontGlyphCount = curFont->glyphCount;
     g_penGlyphDecode.kanjiCode = -1;
     switch (gs->mode) {
+#endif
     case GS_MODE_FIELD:
         g_msgTable = gs->gameData->ctx.ovl65->fieldArea->msgTable;
         break;
@@ -82,7 +100,11 @@ void msg_beginDraw(void) {
         g_penPktPtr = pp;
         g_msgDrawPktStart = g_msgBattlePktPtr = (u8 *)tbl;
     } else {
+#if VERSION_JP
+        g_msgDrawBufMode = 0x2000;
+#else
         g_msgDrawBufMode = 0x4000;
+#endif
         cur = g_primPtr;
         g_penPktPtr = &g_primPtr;
         g_msgDrawPktStart = cur;
@@ -113,6 +135,7 @@ static inline s32 msg_measureLine_width(u8 *str) {
     return w;
 }
 
+#if !VERSION_JP
 /* copy character ch's name into g_msgNameBuf, converting the case */
 static inline void msg_measureLine_name(s32 ch) {
     u8 *name = g_gameState->gameData->characters[ch].name;
@@ -131,6 +154,7 @@ static inline void msg_measureLine_name(s32 ch) {
         g_msgNameBuf[k] = code;
     }
 }
+#endif
 
 void msg_measureLine(u8 **pp, s32 *pw) {
     u8 *text;
@@ -165,6 +189,7 @@ void msg_measureLine(u8 **pp, s32 *pw) {
             case TEXT_PARTY_NAME + 3:
                 w += msg_measureLine_width(g_gameState->gameData->characters[evt_getPartyChrIndex(code - TEXT_PARTY_NAME)].name);
                 break;
+#if !VERSION_JP /* (JP: no capitalised names) */
             case TEXT_CHAR_NAME_CAPS + CHR_ZIDANE:
             case TEXT_CHAR_NAME_CAPS + CHR_VIVI:
             case TEXT_CHAR_NAME_CAPS + CHR_DAGGER:
@@ -176,6 +201,7 @@ void msg_measureLine(u8 **pp, s32 *pw) {
                 msg_measureLine_name(code - TEXT_CHAR_NAME_CAPS);
                 w += msg_measureLine_width(g_msgNameBuf);
                 break;
+#endif
             case TEXT_MSG_ITEM_NAME:
                 num = g_msgNumbers[*text++];
                 if (num < ITEM_ID_KEY_FIRST) {
@@ -394,6 +420,7 @@ void msg_renderText(MsgWindow *w, u8 *msgText) {
                 last = end - cur == 0;
                 msg_renderText_value(w, evt_getPartyChrIndex(code - TEXT_PARTY_NAME), msg_emitCharName, last);
                 break;
+#if !VERSION_JP
             case TEXT_CHAR_NAME_CAPS + CHR_ZIDANE:
             case TEXT_CHAR_NAME_CAPS + CHR_VIVI:
             case TEXT_CHAR_NAME_CAPS + CHR_DAGGER:
@@ -404,6 +431,7 @@ void msg_renderText(MsgWindow *w, u8 *msgText) {
             case TEXT_CHAR_NAME_CAPS + CHR_AMARANT:
                 msg_renderText_value(w, code - TEXT_CHAR_NAME_CAPS, msg_emitCharNameCaps, end == cur);
                 break;
+#endif
             case TEXT_BTN_CIRCLE:
             case TEXT_BTN_CROSS:
             case TEXT_BTN_TRIANGLE:
@@ -427,6 +455,11 @@ void msg_renderText(MsgWindow *w, u8 *msgText) {
             case TEXT_PAD_L2:
             case TEXT_PAD_R2:
                 pen_move(0, 1);
+#if VERSION_JP /* (JP: the slots as they are, as text_buildCode) */
+                pen_drawSprite(g_msgIconSprites[(g_gameState->config >> CFG_BIT_CONTROLLER) & 1
+                                                    ? (g_gameState->padMap >> (code * 4)) & 0xF
+                                                    : code & 0xF]);
+#else
                 if (code < TEXT_PAD_TRIANGLE) { /* circle, cross */
                     code ^= 1;
                 }
@@ -435,6 +468,7 @@ void msg_renderText(MsgWindow *w, u8 *msgText) {
                     code ^= 1;
                 }
                 pen_drawSprite(g_msgIconSprites[code]);
+#endif
                 pen_move(1, -1);
                 break;
             case TEXT_DPAD_UP:
@@ -578,7 +612,9 @@ void msg_advanceText(MsgWindow *w, u8 *msgText) {
                 break;
             case TEXT_BANK_TEXT:
                 cur++;
+#if !VERSION_JP /* (JP: an item name is not typed out like a name) */
             case TEXT_MSG_ITEM_NAME:
+#endif
             case TEXT_MSG_NUMBER:
                 cur++;
             case TEXT_CHAR_NAME + CHR_ZIDANE:
@@ -593,6 +629,7 @@ void msg_advanceText(MsgWindow *w, u8 *msgText) {
             case TEXT_PARTY_NAME + 1:
             case TEXT_PARTY_NAME + 2:
             case TEXT_PARTY_NAME + 3:
+#if !VERSION_JP
             case TEXT_CHAR_NAME_CAPS + CHR_ZIDANE:
             case TEXT_CHAR_NAME_CAPS + CHR_VIVI:
             case TEXT_CHAR_NAME_CAPS + CHR_DAGGER:
@@ -601,6 +638,7 @@ void msg_advanceText(MsgWindow *w, u8 *msgText) {
             case TEXT_CHAR_NAME_CAPS + CHR_QUINA:
             case TEXT_CHAR_NAME_CAPS + CHR_EIKO:
             case TEXT_CHAR_NAME_CAPS + CHR_AMARANT:
+#endif
                 if (!(w->flags & MSGW_SKIP)) {
                     w->pendingChars = 1;
                     w->typeAccum = 0;
@@ -612,6 +650,9 @@ void msg_advanceText(MsgWindow *w, u8 *msgText) {
             case TEXT_Y_UP:
             case TEXT_SPRITE:
             case TEXT_FLAG_ICON:
+#if VERSION_JP
+            case TEXT_MSG_ITEM_NAME:
+#endif
             skip1:
                 cur++;
                 break;
@@ -682,7 +723,11 @@ void msg_drawText(MsgWindow *w) {
         msgText += *(u16 *)&((u32 *)msgText)[(g_evtMode == EVT_MODE_BATTLE || g_evtMode == EVT_MODE_BATTLE_END) ? i : i * 2 + 1];
     }
     if (msgText != NULL) {
+#if VERSION_JP
+        pen_move(((w->w - w->textWidth) >> 1) + 4, 4); /* (JP: the text 2 lower, in its taller lines) */
+#else
         pen_move(((w->w - w->textWidth) >> 1) + 4, 2);
+#endif
         pen_pushPos();
         if (w->textPos < w->pageStart) {
             w->textPos = w->pageStart;
@@ -719,7 +764,7 @@ void msg_drawText(MsgWindow *w) {
 s32 msg_input(MsgWindow *w, s32 pad) {
     u8 winFlags;
 
-    if ((g_evtMode == EVT_MODE_FIELD && (pad & (BTN_CROSS | BTN_SQUARE))) || (g_evtMode != EVT_MODE_FIELD && (pad & BTN_CROSS))) {
+    if ((g_evtMode == EVT_MODE_FIELD && (pad & (BTN_CONFIRM | BTN_SQUARE))) || (g_evtMode != EVT_MODE_FIELD && (pad & BTN_CONFIRM))) {
         winFlags = w->flags;
         if (!(winFlags & MSGW_NO_INPUT)) {
             if (w->waitFrames == MSGW_WAIT_INPUT) {
@@ -753,7 +798,7 @@ s32 msg_input(MsgWindow *w, s32 pad) {
                 g_msgChoice = 0;
             }
             g_gameState->gameData->soundHook(SND_SE_PLAY, SE_CURSOR, SND_SE_GROUP_MENU, SND_PAN_CENTER, SND_VOL_MAX);
-        } else if (!(pad & BTN_CIRCLE) || g_msgChoiceCancel < 0) {
+        } else if (!(pad & BTN_CANCEL) || g_msgChoiceCancel < 0) {
             return 0;
         } else {
             g_msgChoice = g_msgChoiceCancel;
@@ -905,7 +950,11 @@ static inline u8 *msg_getEntry_inline(s32 i, WinLayout *out) {
         packed = ((u32 *)msgText)[g_evtMode == EVT_MODE_BATTLE_END ? i : i * 2];
         if (out != NULL) {
             out->w = MSG_ENTRY_W(packed) + MSG_PAD_W;
+#if VERSION_JP /* (JP: the line count is always the packed word's) */
+            out->h = MSG_ENTRY_LINES(packed) * MSG_LINE_H + MSG_PAD_H;
+#else
             out->h = (g_evtMode == EVT_MODE_BATTLE_END ? MSG_ENTRY_LINES(packed) : ((MsgEntry8 *)msgText)[i].lines) * MSG_LINE_H + MSG_PAD_H;
+#endif
         }
         msgText += MSG_ENTRY_OFS(packed);
     }
@@ -1330,7 +1379,11 @@ s32 msg_emitItemName(s32 id, s32 maxChars) {
         str = (u8 *)card_getName(id - ITEM_ID_CARD_FIRST);
     }
     itemName = str;
+#if VERSION_JP /* (JP: names of up to 16 bytes) */
+    for (len = 0; len < 16; len++) {
+#else
     for (len = 0; len < 32; len++) {
+#endif
         if (!esc && itemName[len] == TEXT_END) {
             break;
         }
@@ -1364,6 +1417,7 @@ s32 msg_emitCharName(s32 chr, s32 maxChars) {
     return len;
 }
 
+#if !VERSION_JP /* (JP: no capitalised names) */
 s32 msg_emitCharNameCaps(s32 ch, s32 maxChars) {
     s32 i;
     s32 j;
@@ -1397,6 +1451,7 @@ s32 msg_emitCharNameCaps(s32 ch, s32 maxChars) {
     }
     return i;
 }
+#endif
 
 void msg_drawWindowContent(Window *win) {
     GameData *gd = g_gameState->gameData;
@@ -1419,7 +1474,11 @@ void msg_drawChoiceCursor(Window *w) {
         g_penOt = gd->ot[gd->drawBuf] + w->otz;
         pen_begin();
         pen_pushPos();
+#if VERSION_JP
+        ofs = 9;
+#else
         ofs = 8;
+#endif
         pen_setPos(w->x - 3, w->y + ((g_msgChoiceLine + g_msgChoice) * MSG_LINE_H + ofs));
         pen_drawSprite(UI_SPRITE_HAND);
         pen_popPos();
@@ -1606,12 +1665,17 @@ void msg_drawAtePrompt(void) {
             pen_drawSprite(UI_SPRITE_ATE_EVENT);
 #endif
         } else {
+#if VERSION_JP /* (JP: SELECT, then the words after it in sprite 0x53) */
+            pen_drawSprite(UI_SPRITE_SELECT);
+            pen_drawSprite(UI_SPRITE_ATE_PRESS);
+#else
             pen_move(-2, 0);
             pen_drawSprite(UI_SPRITE_ATE_PRESS);
             pen_move(2, 0);
             pen_drawSprite(UI_SPRITE_SELECT);
 #if !(VERSION_IT || VERSION_FR) /* (Italian, French: "Premi SELECT", nothing after) */
             pen_drawSprite(UI_SPRITE_ATE_TO_SEE);
+#endif
 #endif
         }
     } else if ((g_atePromptTimer / 15) & 1) {

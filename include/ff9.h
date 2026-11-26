@@ -3988,6 +3988,7 @@ static inline void chr_updateStats_inline(Character *chr) {
 extern void (*g_fadeSeekFuncs[])(FadeState *, s32);
 extern s32 g_msgReady;
 extern u32 *g_penGlyphs;
+extern u32 *g_penKanjiGlyphs; /* the kanji font's glyphs (JP msg_init; pen_getGlyph) */
 extern s32 g_msgFontGlyphCount;
 void win_closeAll(void);
 void msg_resetChoices(void);
@@ -4400,7 +4401,11 @@ typedef struct {
 #endif
 #define MSGWIN_BALLOON_MIN_W 0x1D /* balloon and MSG_FLAG_NO_TAIL windows: minimum width */
 /* message window text metrics (msg_renderText, msg_getLayout) */
+#if VERSION_JP
+#define MSG_LINE_H          16 /* (JP: the taller kanji lines) */
+#else
 #define MSG_LINE_H          14 /* line pitch: TEXT_NEWLINE, window height per line, the choice cursor */
+#endif
 #define MSG_TAB_W           0x12 /* TEXT_TAB advance */
 #define MSG_PAD_W           9  /* window width = the entry's text width + 9 */
 #define MSG_PAD_H           6  /* window height = lines * MSG_LINE_H + 6 */

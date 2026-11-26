@@ -61,7 +61,7 @@ segments:
       - [0x1854, .rodata, menu_screen]
       - [0x19E4, .rodata, evt_object]
       - [0x1CD4, .rodata, event]
-      - [0x21AC, rodata]  # jp: changed objects
+      - [0x21AC, .rodata, msg]
       - [0x2718, .rodata, psyq_80056CAC]
       - [0x2748, .rodata, akao]
       - [0x2848, .rodata, card]
@@ -113,10 +113,10 @@ segments:
       - [0x3C6D0, c, psyq_8004BC90]
       - [0x3C840, c, rand]
       - [0x3C960, c, rand_asm]
-      - [0x3C9F0, asm]  # jp: changed objects
+      - [0x3C9F0, c, msg]
       - [0x41450, c, psyq_80050CF8]
       - [0x41490, c, tu_80050D38]
-      - [0x416A4, asm]  # jp: changed objects
+      - [0x416A4, c, evt_expr_asm]
       - [0x43958, c, psyq_80053204]
       - [0x43AD8, c, asm_80053384]
       - [0x44078, c, tu_80053924]
