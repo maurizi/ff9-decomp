@@ -1,5 +1,23 @@
 #include "ovl_39.h"
 
+#if VERSION_JP
+/* JP: the window labels are ASCII strings of the overlay's own (US/PAL: main's label table); HELP and FILE are this
+   file's literals, the others .data (ovl_39.h) */
+#define SAVE_LABEL_HELP ((s32)"HELP")
+#define SAVE_LABEL_FILE ((s32)"FILE")
+#define SAVE_LABEL_CONFIRM ((s32)s_menuSaveConfirmLabel)
+#define SAVE_LABEL_CHECK ((s32)s_menuSaveCheckLabel)
+#define SAVE_LABEL_ERROR ((s32)s_menuSaveErrorLabel)
+#define SAVE_LABEL_NOTICE ((s32)s_menuSaveNoticeLabel)
+#else
+#define SAVE_LABEL_HELP g_labelHelp
+#define SAVE_LABEL_FILE g_labelFile
+#define SAVE_LABEL_CONFIRM g_labelNotice
+#define SAVE_LABEL_CHECK g_labelCheck
+#define SAVE_LABEL_ERROR g_labelError
+#define SAVE_LABEL_NOTICE g_labelNotice
+#endif
+
 #if VERSION_FR /* (French, English: the overlay header word starts this file's rodata: config YAML_EDITS) */
 INCLUDE_RODATA("asm/us/ovl_39/nonmatchings/ovl_39", D_801EDF00_fr);
 #elif VERSION_EN
@@ -41,14 +59,21 @@ void menuSave_init(void) {
 
 #if !(VERSION_IT || VERSION_DE || VERSION_FR) /* (Italian, German, French: later in the file, without the slot name) */
 void menuSave_drawHelp(void) {
+#if VERSION_JP
+    /* JP: the slot name is "ｽﾛｯﾄ1" in the small digits font, its digit set to the slot */
+    s_menuSaveSlotLabel[4] = g_menu.cardSlot + '1';
+    ui_drawSmallDigits(s_menuSaveSlotNameRect.x + SAVE_SLOT_LABEL_X, s_menuSaveSlotNameRect.y + SAVE_SLOT_LABEL_Y, SAVE_OTZ_HEADER, (u8 *)s_menuSaveSlotLabel,
+                       (menuSave_isSlotReady(g_menu.cardSlot, 1) == 0) * TEXT_PAL_GREY);
+#else
     u8 *slotName = text_get(g_menu.cardSlot + SAVE_TEXT_SLOT1);
     s32 w = text_measureWidth((s32)slotName);
 
     text_drawBlock(s_menuSaveSlotNameRect.x + ((s_menuSaveSlotNameRect.w - w) >> 1), s_menuSaveSlotNameRect.y + 2, SAVE_OTZ_HEADER, slotName, (menuSave_isSlotReady(g_menu.cardSlot, 1) == 0) * TEXT_PAL_GREY);
+#endif
     if (s_menuSave.help != NULL) {
         text_drawBlock(s_menuSaveHelpRect.x + SAVE_HELP_TEXT_X, s_menuSaveHelpRect.y + SAVE_HELP_TEXT_Y, SAVE_OTZ_HEADER, s_menuSave.help, TEXT_PAL_WHITE);
     }
-    ui_drawLabel(s_menuSaveHelpRect.x + WIN_TITLE_X, s_menuSaveHelpRect.y + WIN_TITLE_Y, SAVE_OTZ_HEADER, g_labelHelp, UI_LABEL_NORMAL);
+    ui_drawLabel(s_menuSaveHelpRect.x + WIN_TITLE_X, s_menuSaveHelpRect.y + WIN_TITLE_Y, SAVE_OTZ_HEADER, SAVE_LABEL_HELP, UI_LABEL_NORMAL);
     win_drawBox(&s_menuSaveSlotNameRect, SAVE_OTZ_HEADER, WIN_STYLE_LINE);
     win_drawBox(&s_menuSaveHelpRect, SAVE_OTZ_HEADER, WIN_STYLE_LINE_RULE);
     win_drawShadow(&s_menuSaveHelpRect, SAVE_OTZ_HEADER, WIN_STYLE_LINE_RULE);
@@ -56,7 +81,7 @@ void menuSave_drawHelp(void) {
 #endif
 
 void menuSave_inputSlot(void) {
-    if (g_padRepeat & BTN_CIRCLE) {
+    if (g_padRepeat & BTN_CANCEL) {
         snd_playSe(SE_CANCEL);
         if (g_menu.type != 0) {
             menuSave_close();
@@ -73,7 +98,7 @@ void menuSave_inputSlot(void) {
         snd_playSe(SE_CURSOR);
         g_menu.cardSlot = g_menu.cardSlot != 0 ? 0 : g_menu.cardSlot + 1;
     }
-    if (g_padRepeat & BTN_CROSS) {
+    if (g_padRepeat & BTN_CONFIRM) {
         menuSave_selectSlot();
     }
 }
@@ -105,7 +130,7 @@ void menuSave_drawFileList(void) {
     MenuList *list = &s_menuSave.list;
 
     menuSave_drawScrollArrows();
-    ui_drawLabel(SAVE_FILE_LABEL_X, SAVE_FILE_LABEL_Y, SAVE_OTZ_RULE, g_labelFile, UI_LABEL_NORMAL);
+    ui_drawLabel(SAVE_FILE_LABEL_X, SAVE_FILE_LABEL_Y, SAVE_OTZ_RULE, SAVE_LABEL_FILE, UI_LABEL_NORMAL);
     ui_drawRule(SAVE_LIST_X, SAVE_RULE_Y, SAVE_OTZ_RULE, 1, SAVE_LIST_W, (g_gameState->config >> CFG_BIT_WINDOW_COLOR) & 1);
     rowRect.x = SAVE_LIST_X;
     rowRect.y = 0;
@@ -148,6 +173,10 @@ void menuSave_drawFile(RECT *rect, s32 otz, s32 file) {
     len = strlen(name);
     name[len - 2] = (file + 1) / 10 + '0';
     name[len - 1] = (file + 1) % 10 + '0';
+#elif VERSION_JP
+    strcpy(name, "\xCC\xA7\xB2\xD9" "00"); /* "ﾌｧｲﾙ00" (halfwidth katakana) */
+    name[4] = (file + 1) / 10 + '0';
+    name[5] = (file + 1) % 10 + '0';
 #else
     strcpy(name, "File00");
     name[4] = (file + 1) / 10 + '0';
@@ -392,7 +421,7 @@ void menuSave_drawHelp(void) {
     if (s_menuSave.help != NULL) {
         text_drawBlock(s_menuSaveHelpRect.x + SAVE_HELP_TEXT_X, s_menuSaveHelpRect.y + SAVE_HELP_TEXT_Y, SAVE_OTZ_HEADER, s_menuSave.help, TEXT_PAL_WHITE);
     }
-    ui_drawLabel(s_menuSaveHelpRect.x + WIN_TITLE_X, s_menuSaveHelpRect.y + WIN_TITLE_Y, SAVE_OTZ_HEADER, g_labelHelp, UI_LABEL_NORMAL);
+    ui_drawLabel(s_menuSaveHelpRect.x + WIN_TITLE_X, s_menuSaveHelpRect.y + WIN_TITLE_Y, SAVE_OTZ_HEADER, SAVE_LABEL_HELP, UI_LABEL_NORMAL);
     win_drawBox(&s_menuSaveHelpRect, SAVE_OTZ_HEADER, WIN_STYLE_LINE_RULE);
     win_drawShadow(&s_menuSaveHelpRect, SAVE_OTZ_HEADER, WIN_STYLE_LINE_RULE);
 }
@@ -441,12 +470,12 @@ void menuSave_inputFileList(void) {
     MenuList *list = &s_menuSave.list;
 
     if (list->scroll == 0) {
-        if (g_padRepeat & BTN_CIRCLE) {
+        if (g_padRepeat & BTN_CANCEL) {
             snd_playSe(SE_CANCEL);
             menuSave_backToSlots();
             return;
         }
-        if (g_padRepeat & BTN_CROSS) {
+        if (g_padRepeat & BTN_CONFIRM) {
             menuSave_selectFile();
             return;
         }
@@ -678,7 +707,7 @@ void menuSave_openConfirm(s32 id, s32 yes, s32 no) {
     win_setDrawContent(s_menuSaveConfirm.win, menuSave_drawConfirm);
     win_setDrawOverlay(s_menuSaveConfirm.win, menuSave_drawConfirmCursor);
     win_setShadow(s_menuSaveConfirm.win, 1);
-    win_setTitle(s_menuSaveConfirm.win, g_labelNotice);
+    win_setTitle(s_menuSaveConfirm.win, SAVE_LABEL_CONFIRM);
 }
 
 void menuSave_drawConfirm(Window *w) {
@@ -720,13 +749,13 @@ void menuSave_initConfirm(void) {
 
 void menuSave_inputConfirm(void) {
     if (s_menuSaveConfirm.win->state == WIN_STATE_OPEN) {
-        if (g_padRepeat & BTN_CROSS) {
+        if (g_padRepeat & BTN_CONFIRM) {
             snd_playSe(SE_CURSOR);
             win_close(s_menuSaveConfirm.win);
             s_menuSave.phase = SAVE_PH_WAIT;
             return;
         }
-        if (g_padRepeat & BTN_CIRCLE) {
+        if (g_padRepeat & BTN_CANCEL) {
             snd_playSe(SE_CANCEL);
             s_menuSaveConfirm.choice = CONFIRM_NO;
             win_close(s_menuSaveConfirm.win);
@@ -815,7 +844,7 @@ void menuSave_openCheck(void) {
     win_setDrawContent(s_menuSaveCheck.win, menuSave_drawCheck);
     win_setOnOpened(s_menuSaveCheck.win, menuSave_onCheckOpened);
     win_setOnClosed(s_menuSaveCheck.win, menuSave_onCheckClosed);
-    win_setTitle(s_menuSaveCheck.win, g_labelCheck);
+    win_setTitle(s_menuSaveCheck.win, SAVE_LABEL_CHECK);
     win_setShadow(s_menuSaveCheck.win, 1);
     sl = g_menu.cardSlot;
     switch (s_menuSave.cardStatus[sl]) {
@@ -1151,7 +1180,11 @@ void menuSave_copyHeader(SaveFile *entry, SaveHeader *h) {
     entry->version = h->version;
     entry->name = h->name;
     entry->location = h->location;
+#if VERSION_JP
+    entry->name.v[6] = 0xFF; /* (JP: names of up to 6 letters) */
+#else
     entry->name.v[7] = 0xFF;
+#endif
     entry->discs = h->discs;
     entry->level = h->level;
     entry->playTime = h->playTime;
@@ -1263,8 +1296,13 @@ void menuSave_openMessage(s32 id, s32 title) {
         win_setDrawContent(msg->win, menuSave_drawMessage);
         win_setOnOpened(msg->win, menuSave_onMessageOpened);
         win_setOnClosed(msg->win, menuSave_onMessageClosed);
+#if VERSION_JP
+        win_setTitle(msg->win, title);
+        win_setShadow(msg->win, 1);
+#else
         win_setShadow(msg->win, 1);
         win_setTitle(msg->win, title);
+#endif
     }
 }
 
@@ -1281,11 +1319,11 @@ void menuSave_inputMessage(void) {
 }
 
 void menuSave_showError(s32 id) {
-    menuSave_openMessage(id, g_labelError);
+    menuSave_openMessage(id, SAVE_LABEL_ERROR);
 }
 
 void menuSave_showNotice(s32 id) {
-    menuSave_openMessage(id, g_labelNotice);
+    menuSave_openMessage(id, SAVE_LABEL_NOTICE);
 }
 
 u8 menuSave_setMessageActive(u8 enable) {
@@ -1375,8 +1413,13 @@ u8 menuSave_startAccess(s32 mode) {
     win_setDrawContent(s_menuSaveAccess.win, menuSave_drawAccess);
     win_setOnOpened(s_menuSaveAccess.win, menuSave_onAccessOpened);
     win_setOnClosed(s_menuSaveAccess.win, menuSave_onAccessClosed);
+#if VERSION_JP
+    win_setTitle(s_menuSaveAccess.win, s_menuSaveAccessTitles[mode]);
+    win_setShadow(s_menuSaveAccess.win, 1);
+#else
     win_setShadow(s_menuSaveAccess.win, 1);
     win_setTitle(s_menuSaveAccess.win, g_winLabelStrings.labels[s_menuSaveAccessTitles[mode]]);
+#endif
     return 1;
 }
 
@@ -1395,6 +1438,12 @@ INCLUDE_RODATA("asm/us/ovl_39/nonmatchings/ovl_39", s_menuSaveIconOdd);
 INCLUDE_RODATA("asm/us/ovl_39/nonmatchings/ovl_39", s_menuSaveIconMinute);
 
 INCLUDE_RODATA("asm/us/ovl_39/nonmatchings/ovl_39", s_menuSaveIconHour);
+
+#if VERSION_JP
+/* JP: the access window's titles (s_menuSaveAccessTitles: SAVE, LOAD) */
+const char s_menuSaveLabelLoad[] = "LOAD";
+const char s_menuSaveLabelSave[] = "SAVE";
+#endif
 
 void menuSave_updateSave(void) {
     SaveAccess *access;
@@ -1610,6 +1659,9 @@ u8 menuSave_setAccessActive(u8 enable) {
 
 u8 *menuSave_getFilePrefix(void) {
     memcpy(s_menuSaveFilePrefix, s_menuSaveProductCode, SAVE_PREFIX_LEN + 1);
+#if VERSION_JP
+    s_menuSaveFilePrefix[1] = s_menuSaveRegionLetters[0]; /* "BI": Japan */
+#endif
     return s_menuSaveFilePrefix;
 }
 
@@ -1877,7 +1929,9 @@ void menuSave_buildHeader(SaveBuf *save) {
     } else {
         h->discs = g_gameState->disc;
     }
+#if !VERSION_JP
     h->discs = menuSave_getDiscBit();
+#endif
     h->version = SAVE_VERSION;
     h->level = g_gameState->gameData->characters[chrIdx].level;
     h->playTime = elapsed;
@@ -1904,7 +1958,21 @@ void menuSave_buildHeader(SaveBuf *save) {
 
 void menuSave_getLocation(u8 *dst) {
     u8 *name;
+#if !VERSION_JP
     u8 *fallback;
+#else
+    s32 n;
+    Font *font;
+    Font *kanji;
+    u8 kanjiLead;
+    u8 extLead;
+    s32 c;
+
+    n = 0;
+    font = g_gameState->gameData->font;
+    kanji = g_gameState->gameData->kanjiFont;
+    kanjiLead = 0;
+#endif
 
     if (s_menuSave.mode == SAVE_MODE_NEXT_DISC) {
         name = text_get(fld_getDiscChangeDisc() + SAVE_TEXT_DISC_START);
@@ -1912,13 +1980,48 @@ void menuSave_getLocation(u8 *dst) {
         name = g_gameState->gameData->locationName;
     }
     if (name == NULL) {
+#if VERSION_JP
+        name = text_get(SAVE_TEXT_NO_LOCATION);
+        memset(dst, 0xFF, sizeof(SaveLocation));
+        memcpy(dst, name, text_getLength(name));
+#else
         fallback = text_get(SAVE_TEXT_NO_LOCATION);
         memset(dst, 0xFF, sizeof(SaveLocation));
         memcpy(dst, fallback, text_getLength(fallback));
+#endif
     } else {
         memset(s_menuSaveLocationBuf, 0xFF, sizeof(s_menuSaveLocationBuf));
         memcpy(s_menuSaveLocationBuf, name, text_getLength(name));
+#if VERSION_JP
+        /* JP: cut after 13 characters, a two-byte one (from the font's extCode, or the kanji font's codeBase) counting
+           as one, or at text code 0x4C */
+        extLead = font->extCode >> 8;
+        name = s_menuSaveLocationBuf;
+        if (kanji != NULL) {
+            kanjiLead = kanji->codeBase >> 8;
+        }
+        c = s_menuSaveLocationBuf[0];
+        while (c != TEXT_END) {
+            if ((kanji == NULL || c < kanjiLead) && c < extLead) {
+                n++;
+                if (c == 0x4C) {
+                    *name = TEXT_END;
+                    break;
+                }
+            } else {
+                n++;
+                name++;
+            }
+            name++;
+            if (n >= SAVE_LOCATION_CHARS) {
+                *name = TEXT_END;
+                break;
+            }
+            c = *name;
+        }
+#else
         s_menuSaveLocationBuf[sizeof(SaveLocation) - 1] = 0xFF; /* cut to fit */
+#endif
         memset(dst, 0xFF, sizeof(SaveLocation));
         memcpy(dst, s_menuSaveLocationBuf, text_getLength(s_menuSaveLocationBuf));
     }
@@ -1952,11 +2055,22 @@ void menuSave_buildCardHeader(CardFileHeader *hdr, s32 elapsed) {
     title[0x11] += (s_menuSave.file + 1) / 10;
     fileNo = s_menuSave.file + 1;
     title[0x17] += hour / 10;
+#if !VERSION_JP
     title[0x20] = 0;
+#endif
     title[0x19] += hour % 10;
     title[0x1D] += min / 10;
     title[0x1F] += min % 10;
     title[0x13] += fileNo % 10;
+#if VERSION_JP
+    /* JP: "ＦＦ９／ファイル００／００：００／" then the location in Shift-JIS: GameData.debugLocationName, or "ＤＩＳＣ　Ｎ〜スタート"
+       when saving for the next disc */
+    if (s_menuSave.mode == SAVE_MODE_NEXT_DISC) {
+        strcat(title, (u8 *)s_menuSaveDiscStartNames[fld_getDiscChangeDisc()]);
+    } else if (g_gameState->gameData->debugLocationName != NULL) {
+        strcat(title, g_gameState->gameData->debugLocationName);
+    }
+#endif
     if (sec == 0) {
         if (min == 0) {
             icon = &s_menuSaveIconHour;
@@ -2013,6 +2127,7 @@ void menuSave_packData(SaveData *saveData) {
     menuSave_packCards(saveData->cards);
 }
 
+#if !VERSION_JP
 s32 menuSave_getDiscBit(void) {
     if ((u16)g_evtGlobalVars.h[0] < STORY_DISC2) {
         return 1 << 0;
@@ -2025,6 +2140,7 @@ s32 menuSave_getDiscBit(void) {
     }
     return 1 << 3;
 }
+#endif
 
 void menuSave_initCrcTable(void) {
     u16 i;
@@ -2260,7 +2376,22 @@ void menuSave_cardInit(void) {
 
 INCLUDE_RODATA("asm/us/ovl_39/nonmatchings/ovl_39", s_menuSaveProductCode);
 
+#if VERSION_JP
+/* JP: the card title's location when saving for the next disc (s_menuSaveDiscStartNames), "ＤＩＳＣ　Ｎ〜スタート" in
+   Shift-JIS, disc 4 first */
+const char s_menuSaveDiscStart4[] = "\x82\x63\x82\x68\x82\x72\x82\x62\x81\x40\x82\x53\x81\x60\x83\x58\x83\x5E\x81\x5B\x83\x67";
+const char s_menuSaveDiscStart3[] = "\x82\x63\x82\x68\x82\x72\x82\x62\x81\x40\x82\x52\x81\x60\x83\x58\x83\x5E\x81\x5B\x83\x67";
+const char s_menuSaveDiscStart2[] = "\x82\x63\x82\x68\x82\x72\x82\x62\x81\x40\x82\x51\x81\x60\x83\x58\x83\x5E\x81\x5B\x83\x67";
+const char s_menuSaveDiscStart1[] = "\x82\x63\x82\x68\x82\x72\x82\x62\x81\x40\x82\x50\x81\x60\x83\x58\x83\x5E\x81\x5B\x83\x67";
+#endif
+
+#if VERSION_JP && !defined(NON_MATCHING)
+/* (the strings above leave gcc in .rdata, so this include must not switch back to .text: menuSave_firstFile's
+   strings, which gcc emits next without a section directive, follow the template in .rodata) */
+__asm__(".section .rodata\n    .include \"asm/us/ovl_39/nonmatchings/ovl_39/s_menuSaveTitleTemplate.s\"");
+#else
 INCLUDE_RODATA("asm/us/ovl_39/nonmatchings/ovl_39", s_menuSaveTitleTemplate);
+#endif
 
 /* dir: a struct DIRENTRY * passed as an int, as libapi's firstfile/nextfile take it */
 s32 menuSave_firstFile(s32 chan, s32 dir) {

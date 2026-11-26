@@ -200,6 +200,19 @@ def forced_syms(ver, b):
     return _FORCED_SYMS[(ver, b)]
 
 
+def forced_new(ver):
+    """`new NAME ADDRESS // ATTRIBUTES` lines of config/<ver>_objects.*.txt: a symbol VER has and US does not (as NEW),
+    e.g. a JP-only string the forced C names. {binary: [(name, address, attributes)]}"""
+    out = {}
+    for path in sorted(glob.glob(C(f'{ver}_objects.*.txt'))):
+        b = os.path.basename(path)[len(ver) + 9:-4]
+        for l in open(path):
+            m = re.match(r'new\s+(\w+)\s+(0x[0-9A-Fa-f]+)\s*(?://)?\s*(.*)$', l.strip())
+            if m:
+                out.setdefault(b, []).append((m.group(1), int(m.group(2), 16), (m.group(3) or '').strip()))
+    return out
+
+
 def forced_objects(ver, b):
     """config/<ver>_objects.<bin>.txt: objects built from C for VER at given places although the code search did not
     find them unchanged (their C has `#if VERSION_JP` parts): lines `text|rodata OFFSET OBJECT`, OFFSET as in the yaml
@@ -430,6 +443,8 @@ def main():
         return provide(ver)
     FIX.extend(FIXUPS.get(ver, []))
     VER.append(ver)
+    for b, lst in forced_new(ver).items():
+        NEW.setdefault(ver, {}).setdefault(b, []).extend(lst)
     by_name, by_addr = load_map(ver)
     exe_path = exe_of(ver)
     exe = os.path.basename(exe_path)

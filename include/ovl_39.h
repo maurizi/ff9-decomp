@@ -69,6 +69,8 @@ enum {
 #define SAVE_SLOT_CURSOR_X 0x6E
 #elif VERSION_FR
 #define SAVE_SLOT_CURSOR_X 0x6E
+#elif VERSION_JP
+#define SAVE_SLOT_CURSOR_X 0x6E
 #else
 #define SAVE_SLOT_CURSOR_X 0x74 /* slot cursor (screen) */
 #endif
@@ -85,6 +87,9 @@ enum {
 /* file row, relative to the row */
 #define SAVE_FILE_HEADER_Y 3 /* "FILE n" "/DISC" n */
 #define SAVE_FILE_NAME_X 6
+#define SAVE_SLOT_LABEL_X 0xE /* JP: the slot name, in its box */
+#define SAVE_SLOT_LABEL_Y 5
+#define SAVE_LOCATION_CHARS 13 /* JP: characters of the location name kept in the save header */
 #define SAVE_FILE_DISC_X 0x30
 #define SAVE_FILE_DISC_NUM_X 0x56
 #if VERSION_DE
@@ -123,7 +128,11 @@ enum {
 #define SAVE_FILE_PLACE_W 0x9C
 #define SAVE_FILE_PLACE_H 0x15
 #define SAVE_FILE_PLACE_TEXT_X 8
+#if VERSION_JP
+#define SAVE_FILE_PLACE_TEXT_Y 4
+#else
 #define SAVE_FILE_PLACE_TEXT_Y 3
+#endif
 #define SAVE_FILE_MSG_X 0x10 /* "Empty block" / other game / corrupted */
 #define SAVE_FILE_MSG_Y 0x16
 #define SAVE_BOOK_X 0xE /* access window: the book animation and its text */
@@ -641,13 +650,24 @@ extern void (*s_menuSaveCheckSteps[])(void);
 extern u8 s_menuSaveCheckRetries[]; /* tries allowed per CARD_RES_* */
 extern u8 s_menuSaveResetAfterMsg[]; /* per SAVE_ST_* */
 extern u8 s_menuSavePortraitIds[]; /* portrait per chr_getPortrait result */
-extern s32 s_menuSaveAccessTitles[]; /* g_winLabelStrings index per ACCESS_* */
+extern s32 s_menuSaveAccessTitles[]; /* g_winLabelStrings index per ACCESS_* (JP: the label string's address) */
 extern RECT s_menuSaveGaugeTexWindow;
 extern u32 s_menuSaveGaugeColors[3];
 extern u8 s_menuSaveHelpBuf[];
 extern u8 s_menuSaveVramBackup[]; /* CLUT row + first image strip */
 extern u8 s_menuSaveFilePrefix[13];
 extern u8 s_menuSaveLocationBuf[0x26];
+#if VERSION_JP
+/* JP: window labels and other strings of this overlay's own (US/PAL: main's label table, the text bank); the
+   .data ones are asm in every version, the rodata ones are ovl_39.c's */
+extern char s_menuSaveSlotLabel[8];     /* "ｽﾛｯﾄ1" (halfwidth katakana), digit set per slot (menuSave_drawHelp) */
+extern char s_menuSaveConfirmLabel[];   /* "NOTICE", the confirm window */
+extern char s_menuSaveCheckLabel[];     /* "CHECK" */
+extern char s_menuSaveErrorLabel[];     /* "ERROR", menuSave_showError */
+extern char s_menuSaveNoticeLabel[];    /* "NOTICE", menuSave_showNotice */
+extern char s_menuSaveRegionLetters[];  /* "IAE": the product code's second letter (Japan, America, Europe) */
+extern char *s_menuSaveDiscStartNames[4]; /* card title location when saving for the next disc, per disc */
+#endif
 
 /* ---- functions ---- */
 
@@ -772,7 +792,9 @@ void menuSave_startLoad(void);
 void menuSave_buildHeader(SaveBuf *);
 void menuSave_getLocation(u8 *);
 void menuSave_buildCardHeader(CardFileHeader *, s32);
-s32 menuSave_getDiscBit(void);
+#if !VERSION_JP
+s32 menuSave_getDiscBit(void); /* (JP: none, the header keeps the disc number) */
+#endif
 void menuSave_initCrcTable(void);
 u16 menuSave_crc16(u8 *, s32);
 u8 menuSave_applyLoaded(void);
