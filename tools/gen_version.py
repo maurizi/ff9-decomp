@@ -211,7 +211,7 @@ def forced_objects(ver, b):
         for l in open(path):
             f = l.split('#')[0].split()
             if len(f) == 3 and f[0] in out:
-                out[f[0]][f[2]] = int(f[1], 16)
+                out[f[0]][f[2] if f[2] != '-' else '-' + f[1]] = int(f[1], 16)  # (`OFFSET -`: a forced object's end)
     return out
 
 
@@ -297,12 +297,15 @@ def object_layout(ver, b, lines, size, off0):
     if forced['text'] or forced['rodata']:
         sub0 = [l for l in lines if re.match(r'\s*- \[0x[0-9A-Fa-f]+, (c|\.rodata),', l)]
         end0 = next((off(l) for l in lines[lines.index(sub0[-1]) + 1:] if re.match(r'\s*- \[0x', l)), size)
+        ends = {sec: [o - off0 for name, o in forced[sec].items() if name.startswith('-')] for sec in forced}
         for sec in ('text', 'rodata'):
             for name, o in forced[sec].items():
+                if name.startswith('-'):
+                    continue  # (`OFFSET -`: only where the forced object before it ends; the rest stays asm/rodata)
                 found[sec][name] = (o - off0, None)
                 keep.add(name)
         for sec in ('text', 'rodata'):
-            starts = sorted(a for a, n in found[sec].values())
+            starts = sorted([a for a, n in found[sec].values()] + ends[sec])
             text_starts = sorted(a for a, n in found['text'].values())
             for name, (a, n) in list(found[sec].items()):
                 if n is None:

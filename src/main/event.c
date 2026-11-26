@@ -755,9 +755,11 @@ WinLayout *evt_getMsgLayout(EvtObject *obj, s32 id, s32 flags) {
             break;
         }
     }
+#if !VERSION_JP /* (JP: no minimum width for MSG_FLAG_NO_TAIL) */
     if ((flags & MSG_FLAG_NO_TAIL) && w->w < MSGWIN_BALLOON_MIN_W) {
         w->w = MSGWIN_BALLOON_MIN_W;
     }
+#endif
     w->tailMode |= flags & (MSG_FLAG_FRAMELESS | MSG_FLAG_NO_FOLLOW);
     return w;
 }
@@ -2387,7 +2389,7 @@ void evt_movePlayer(EvtObject *obj) {
     }
     if (!analog) {
         run = ((GameConfig *)&g_gameState->config)->movementRun;
-        if ((pad & BTN_CIRCLE) ? (run ^ 1) != 0 : run != 0) {
+        if ((pad & BTN_CANCEL) ? (run ^ 1) != 0 : run != 0) { /* (the cancel button: JP Cross) */
             speed = EVT_PLAYER_RUN_SPEED;
         }
         if (pad & PAD_LEFT) {
@@ -2771,7 +2773,7 @@ void evt_checkPlayerAction(EvtObject *player) {
     EvtObject *target;
 
     pressed = msg_getPadPressed();
-    btn = pressed & (g_evtMode == EVT_MODE_FIELD ? (BTN_CROSS | BTN_SQUARE) : BTN_CROSS);
+    btn = pressed & (g_evtMode == EVT_MODE_FIELD ? (BTN_CONFIRM | BTN_SQUARE) : BTN_CONFIRM);
     if (btn && (target = evt_findNearestObject(player, EVT_FIND_TALK, NULL)) != NULL) {
         g_evtTalkAngle = evt_angleToObject(player, target, player->pos.rotY);
         if ((u32)(g_evtTalkAngle + 0x3FF) < 0x7FF) {

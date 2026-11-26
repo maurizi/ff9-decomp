@@ -31,3 +31,6 @@ text 0x23590 chr
 text 0x25B90 help
 text 0x267B4 menu_screen
 sym g_menuHelp 0x800772B8
+rodata 0x1CD4 event
+text 0x287D0 event
+rodata 0x21AC -    # (msg's rodata: asm)
