@@ -35,7 +35,11 @@ void game_allocData(void) {
     gd->chrModels = (void *)(buf + 0x558);
     gd->chrModelObjs = (void *)buf;
     gd->packetBuf = (s32)(buf + 0x60C);
+#if VERSION_JP
+    g_allocTop = gd->packetBuf + 0x6000; /* (JP: two 0x3000-byte packet buffers, game_initGfx) */
+#else
     g_allocTop = gd->packetBuf + 0x8000;
+#endif
     gd->preloadQueue = (void *)g_allocTop;
     g_allocTop += 0x120;
     gd->musicSeq = (void *)g_allocTop;
@@ -137,6 +141,27 @@ s32 game_loadCommonAkao(void) {
     return 0;
 }
 
+#if VERSION_JP /* (JP: the TIMs one by one, the last of US's eight (0x2716) left out) */
+#define LOAD_COMMON_TIM(id)                                                                                            \
+    if ((addr = (s32)db_lookupRegistered(DB_GET_ADDR, (id) | DB_TIM, 0)) != 0) {                                      \
+        file_loadTim(addr);                                                                                            \
+        DrawSync(0);                                                                                                   \
+    }
+s32 game_loadCommonImages(void) {
+    GameData *gd = g_gameState->gameData;
+    s32 addr;
+
+    gd->font = db_lookupRegistered(DB_GET_ADDR, DB_FONT, 0);
+    LOAD_COMMON_TIM(0);
+    LOAD_COMMON_TIM(0x2710);
+    LOAD_COMMON_TIM(0x2711);
+    LOAD_COMMON_TIM(0x2712);
+    LOAD_COMMON_TIM(0x2713);
+    LOAD_COMMON_TIM(0x2714);
+    LOAD_COMMON_TIM(0x2715);
+    return 0;
+}
+#else
 s32 game_loadCommonImages(void) {
     GameData *gd = g_gameState->gameData;
     u16 ids[8] = { 0, 0x2710, 0x2711, 0x2712, 0x2713, 0x2714, 0x2715, 0x2716 };
@@ -153,6 +178,7 @@ s32 game_loadCommonImages(void) {
     }
     return 0;
 }
+#endif
 
 s32 game_loadCommonDb(void) {
     FileEntry *file = file_find(DIR_COMMON, FILE_COMMON_DB);

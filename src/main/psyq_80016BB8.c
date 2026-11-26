@@ -48,7 +48,9 @@ INCLUDE_ASM("asm/us/main/nonmatchings/psyq_80016BB8", func_80017990);
 
 INCLUDE_ASM("asm/us/main/nonmatchings/psyq_80016BB8", _spu_Fw1ts);
 
+#if !VERSION_JP /* (JP: with libcd, psyq_8001E3C0) */
 INCLUDE_ASM("asm/us/main/nonmatchings/psyq_80016BB8", DeliverEvent);
+#endif
 
 INCLUDE_ASM("asm/us/main/nonmatchings/psyq_80016BB8", _SpuDataCallback);
 

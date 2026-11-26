@@ -278,4 +278,8 @@ CardInfo *card_getInfoTable(void) {
 
 INCLUDE_RODATA("asm/us/main/nonmatchings/card", g_cardArrowBits);
 
+#if VERSION_JP /* (JP: the card names are rodata of this object) */
+INCLUDE_RODATA("asm/us/main/nonmatchings/card", g_cardNames);
+#endif
+
 INCLUDE_RODATA("asm/us/main/nonmatchings/card", g_cardInfo);

@@ -77,12 +77,14 @@ segments:
       - [0x97E4, c, pad]
       - [0xA05C, c, psyq_80019798]
       - [0xCFBC, c, db]
+      - [0xD3CC, c, gamestate]   # (a TU of its own: JP links it apart from db)
       - [0xD9BC, c, psyq_8001D0F8]
       - [0xDB2C, c, gamedata]
       - [0xE15C, c, psyq_8001D898]
       - [0xE16C, c, file]
       - [0xEE54, c, psyq_8001E3C0]
       - [0x120D4, c, tu_80021640]
+      - [0x12210, c, cdread]   # (a TU of its own: JP links it apart from tu_80021640)
       - [0x123CC, c, preload]
       - [0x13110, textbin]  # PAL only
       - [0x1341C, c, cd]

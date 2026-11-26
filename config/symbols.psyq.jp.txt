@@ -141,6 +141,7 @@ CdInit = 0x8001B5EC; // type:func libcd/EVENT.OBJ
 CdPosToInt = 0x8001B74C; // type:func libcd/SYS.OBJ
 CD_getsector = 0x8001B89C; // type:func libcd/BIOS_2.OBJ
 CD_getsector2 = 0x8001B9BC; // type:func libcd/BIOS_3.OBJ
+CdDataCallback = 0x8001BAAC; // type:func libcd/S_023.OBJ
 CdReset = 0x80023820; // type:func libcd/S_007.OBJ
 SetDrawTPage = 0x800243F8; // type:func libgpu/P33.OBJ
 GetClut = 0x80028FE4; // type:func libgpu/P01.OBJ

@@ -86,6 +86,10 @@ INCLUDE_ASM("asm/us/main/nonmatchings/psyq_8001E3C0", func_80021234);
 
 INCLUDE_ASM("asm/us/main/nonmatchings/psyq_8001E3C0", func_8002125C);
 
+#if VERSION_JP /* (JP: in libcd's objects) */
+INCLUDE_ASM("asm/us/main/nonmatchings/psyq_8001E3C0", DeliverEvent);
+
+#endif
 INCLUDE_ASM("asm/us/main/nonmatchings/psyq_8001E3C0", CdPosToInt);
 
 u8 CdStatus(void) {

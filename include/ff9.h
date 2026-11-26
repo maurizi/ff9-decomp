@@ -725,6 +725,12 @@ typedef struct {
     u8 h; /* h */
     u16 tpage; /* tpage */
 } SpriteDef;
+/* a SpriteDef's uv/clut word: JP's code reads u, v and clut apart */
+#if VERSION_JP
+#define SPRITEDEF_UVCLUT(def) (((u8 *)&(def)->uvclut)[0] | (((u8 *)&(def)->uvclut)[1] << 8) | (((u16 *)&(def)->uvclut)[1] << 16))
+#else
+#define SPRITEDEF_UVCLUT(def) ((def)->uvclut)
+#endif
 extern SpriteDef g_uiSprites[];
 
 /* member header slide (ui_*MemberSwitch, ui_drawMemberHeader) */
@@ -3649,7 +3655,7 @@ static inline u8 *ui_buildSpriteDef_inline(s32 x, s32 y, u32 *ot, SpriteDef *def
         sprt->rgbc = GPU_RGBC(GPU_SPRT, GPU_RGB_NEUTRAL);
     }
     sprt->xy = (x & 0xFFFF) | (y << 16);
-    sprt->uvclut = def->uvclut;
+    sprt->uvclut = SPRITEDEF_UVCLUT(def);
     sprt->wh = def->w | (def->h << 16);
     addPrim(ot, sprt);
     sprt++;
@@ -3982,6 +3988,7 @@ static inline void chr_updateStats_inline(Character *chr) {
 extern void (*g_fadeSeekFuncs[])(FadeState *, s32);
 extern s32 g_msgReady;
 extern u32 *g_penGlyphs;
+extern u32 *g_penKanjiGlyphs; /* the kanji font's glyphs (JP msg_init; pen_getGlyph) */
 extern s32 g_msgFontGlyphCount;
 void win_closeAll(void);
 void msg_resetChoices(void);
@@ -4205,7 +4212,7 @@ void game_onReset(void);
 typedef struct {
     u8 pad0[8];
     s32 dirCount; /* directory count */
-    u8 padC[4];
+    u32 discBits; /* the disc's bit (1 on disc 1); JP's file_initImg ORs it into GameState.disc */
     DirInfo dirs[15];
 } Ff9ImgHeader;
 
@@ -4394,7 +4401,11 @@ typedef struct {
 #endif
 #define MSGWIN_BALLOON_MIN_W 0x1D /* balloon and MSG_FLAG_NO_TAIL windows: minimum width */
 /* message window text metrics (msg_renderText, msg_getLayout) */
+#if VERSION_JP
+#define MSG_LINE_H          16 /* (JP: the taller kanji lines) */
+#else
 #define MSG_LINE_H          14 /* line pitch: TEXT_NEWLINE, window height per line, the choice cursor */
+#endif
 #define MSG_TAB_W           0x12 /* TEXT_TAB advance */
 #define MSG_PAD_W           9  /* window width = the entry's text width + 9 */
 #define MSG_PAD_H           6  /* window height = lines * MSG_LINE_H + 6 */

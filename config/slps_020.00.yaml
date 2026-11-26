@@ -48,40 +48,50 @@ segments:
     subsegments:
       - [0x800, .rodata, main]
       - [0x860, .rodata, psyq_80012B68]
-      - [0xB30, rodata]  # jp: changed objects
+      - [0xB30, .rodata, db]
+      - [0xB50, .rodata, file]
+      - [0xBAC, .rodata, psyq_8001E3C0]
       - [0x106C, .rodata, preload]
-      - [0x1098, rodata]  # jp: changed objects
+      - [0x1098, .rodata, psyq_80016BB8]
       - [0x10E8, .rodata, cd]
-      - [0x1100, rodata]  # jp: changed objects
+      - [0x1100, .rodata, text]
       - [0x14C0, .rodata, window]
-      - [0x14E4, rodata]  # jp: changed objects
+      - [0x14E4, .rodata, chr]
+      - [0x1624, .rodata, help]
+      - [0x1854, .rodata, menu_screen]
       - [0x19E4, .rodata, evt_object]
-      - [0x1CD4, rodata]  # jp: changed objects
+      - [0x1CD4, .rodata, event]
+      - [0x21AC, .rodata, msg]
       - [0x2718, .rodata, psyq_80056CAC]
       - [0x2748, .rodata, akao]
-      - [0x2848, rodata]  # jp: changed objects
+      - [0x2848, .rodata, card]
       - [0x2E50, .rodata, psyq_80063864]
       - [0x2F30, .rodata, tu_80064BE4]
       - [0x2F44, .rodata, psyq_80065208]
       - [0x2F64, .rodata, item_use]
       - [0x3078, c, main]
       - [0x3440, c, psyq_80012B68]
-      - [0x7290, asm]  # jp: changed objects
+      - [0x7290, c, gamestate]
       - [0x7880, c, psyq_8001D0F8]
-      - [0x79F0, asm]  # jp: changed objects
+      - [0x79F0, c, gamedata]
+      - [0x80A0, c, psyq_8001D898]
+      - [0x80B0, c, db]
+      - [0x84C0, c, file]
+      - [0x906C, c, psyq_8001E3C0]
+      - [0xC2FC, c, cdread]
       - [0xC4B8, c, preload]
       - [0xD1FC, c, init]
-      - [0xD3FC, asm]  # jp: changed objects
+      - [0xD3FC, c, psyq_80016BB8]
       - [0xF754, c, pad]
       - [0xFFCC, c, psyq_80019798]
-      - [0x12F2C, asm]  # jp: changed objects
+      - [0x12F2C, c, tu_80021640]
       - [0x13068, c, cd]
       - [0x14020, c, psyq_80023634]
       - [0x140B0, c, tu_800236C4]
       - [0x14BF8, c, psyq_8002420C]
-      - [0x14C28, asm]  # jp: changed objects
+      - [0x14C28, c, ui]
       - [0x197E4, c, psyq_80028D90]
-      - [0x19804, asm]  # jp: changed objects
+      - [0x19804, c, text]
       - [0x1C974, c, tu_8002BEEC]
       - [0x1D438, c, window]
       - [0x1F5EC, c, psyq_8002EB64]
@@ -91,21 +101,22 @@ segments:
       - [0x2157C, c, tu_80030AF4]
       - [0x22AE0, c, psyq_80032058]
       - [0x22B00, c, menu]
-      - [0x23590, asm]  # jp: changed objects
+      - [0x23590, c, chr]
+      - [0x25B90, c, help]
       - [0x261D4, c, text_asm]
       - [0x26258, c, spr_anim]
-      - [0x267B4, asm]  # jp: changed objects
+      - [0x267B4, c, menu_screen]
       - [0x270B4, c, evt_object]
-      - [0x287D0, asm]  # jp: changed objects
+      - [0x287D0, c, event]
       - [0x3C5BC, c, math_asm]
       - [0x3C630, c, evt_main]
       - [0x3C6D0, c, psyq_8004BC90]
       - [0x3C840, c, rand]
       - [0x3C960, c, rand_asm]
-      - [0x3C9F0, asm]  # jp: changed objects
+      - [0x3C9F0, c, msg]
       - [0x41450, c, psyq_80050CF8]
       - [0x41490, c, tu_80050D38]
-      - [0x416A4, asm]  # jp: changed objects
+      - [0x416A4, c, evt_expr_asm]
       - [0x43958, c, psyq_80053204]
       - [0x43AD8, c, asm_80053384]
       - [0x44078, c, tu_80053924]
@@ -123,7 +134,7 @@ segments:
       - [0x4D368, c, psyq_8005CC14]
       - [0x4D538, c, akao]
       - [0x52A58, c, psyq_80062304]
-      - [0x52A98, asm]  # jp: changed objects
+      - [0x52A98, c, card]
       - [0x53290, c, psyq_80062B3C]
       - [0x53590, c, dep]
       - [0x5383C, c, psyq_800630E8]

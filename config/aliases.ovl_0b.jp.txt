@@ -1,6 +1,3 @@
-s_cdDirDot = 0x80010554;
-s_cdDirDotDot = 0x80010558;
-g_vramCopyRectIdx = 0x800685BC;
 D_80068BEC = 0x80068B40;
 D_80068BF6 = 0x80068B4A;
 g_listCursorSprites = 0x80068E04;
