@@ -1140,7 +1140,7 @@ void btlui_drawCmdList(Window *win) {
 
 INCLUDE_RODATA("asm/us/ovl_0b/nonmatchings/btlui", g_battleText);
 
-#if !VERSION_ES /* (PAL: one "TRANCE" string, g_btluiHighlightLabel) */
+#if !VERSION_PAL /* (PAL: one "TRANCE" string, g_btluiHighlightLabel) */
 /* TRANCE label */
 INCLUDE_RODATA("asm/us/ovl_0b/nonmatchings/btlui", s_btluiTranceLabel);
 #else
@@ -3347,7 +3347,11 @@ void btlui_drawPanelHighlight(void) {
 void btlui_drawPanelName(s32 unit, u32 row) {
     s32 k = g_btluiPanel->slot[row];
     SPRT *sprt = &g_btluiPrims->names[k][g_drawBufs.cur];
-    sprt->y0 = g_btluiPanel->y + row * BTLUI_PANEL_ROW_H + 3;
+#if VERSION_PAL
+    sprt->y0 = g_btluiPanel->y + (row * BTLUI_PANEL_ROW_H + BTLUI_PANEL_NAME_DY);
+#else
+    sprt->y0 = g_btluiPanel->y + row * BTLUI_PANEL_ROW_H + BTLUI_PANEL_NAME_DY;
+#endif
     sprt->clut = g_btluiRowCluts[(u8)g_btluiPanel->rowColor[row]] + ((k >> 1) << 6);
     addPrim(&g_ot[16], sprt);
     if (row >= g_btluiPanel->rowCount - 1) {

@@ -51,10 +51,10 @@ s32 btl_update(void) {
     case BTL_PHASE_EXIT:
         btl_updateUnits(gd, battle);
         if (battle->subPhase == 1) {
-            fade_out(0x20);
+            fade_out(BTL_BRIGHTNESS_STEPS);
             battle->subPhase++;
         } else if (battle->subPhase == 2) {
-            if (battle->exitTimer++ > 0x20) {
+            if (battle->exitTimer++ > BTL_BRIGHTNESS_STEPS) {
                 return (u8)btl_saveParty(battle);
             }
         }
@@ -65,11 +65,11 @@ s32 btl_update(void) {
             gd->battleFlags |= GD_BTL_EXIT_PRELOAD;
             if (battle->subPhase == 0) {
                 if (gd->battleResult != 5) {
-                    fade_out(0x20);
+                    fade_out(BTL_BRIGHTNESS_STEPS);
                 }
                 battle->subPhase++;
             } else if (battle->subPhase == 1) {
-                if (battle->exitTimer++ > 0x20) {
+                if (battle->exitTimer++ > BTL_BRIGHTNESS_STEPS) {
                     return (u8)btl_saveParty(battle);
                 }
             }
@@ -193,7 +193,7 @@ void btl_victory(GameData *gd, Battle *battle) {
                         unit->flags |= BTL_UNIT_HIDDEN;
                     } else {
                         done = 0;
-                        if ((s8)battle->fleeBrightness == 0x20) {
+                        if ((s8)battle->fleeBrightness == BTL_BRIGHTNESS_STEPS) {
                             btl_soundCmd(SND_SE_PLAY, SE_FLEE_1, 0, SND_PAN_CENTER, SND_VOL_MAX);
                             btl_soundCmd(SND_SE_PLAY, SE_FLEE_2, 0, SND_PAN_CENTER, SND_VOL_MAX);
                             btl_soundCmd(SND_SE_PLAY, SE_FLEE_3, 0, SND_PAN_CENTER, SND_VOL_MAX);
@@ -207,7 +207,7 @@ void btl_victory(GameData *gd, Battle *battle) {
         }
         btl_updateKo(unit);
     }
-    if (battle->subPhase == BTL_END_ESCAPE && (s8)battle->fleeBrightness < 0x20) {
+    if (battle->subPhase == BTL_END_ESCAPE && (s8)battle->fleeBrightness < BTL_BRIGHTNESS_STEPS) {
         battle->fleeBrightness -= 2;
     }
     if (done) {
@@ -351,7 +351,7 @@ void btl_updateIntro(GameData *gd, Battle *battle) {
                 btl_initEnemies(battle);
                 ot = btl_initEnemyState(battle, ot);
             } else if (enemyLoadFlags & BTL_LOAD_ENEMY_GREY) {
-                if ((s8)battle->enemyBrightness >= 0x20) {
+                if ((s8)battle->enemyBrightness >= BTL_BRIGHTNESS_STEPS) {
                     battle->loadFlags = enemyLoadFlags | BTL_LOAD_ENEMIES_SHOWN;
                 } else {
                     battle->enemyBrightness += 4;
@@ -366,7 +366,7 @@ void btl_updateIntro(GameData *gd, Battle *battle) {
                 btl_savePartyCluts(ot);
                 btl_initParty(battle);
             } else if (partyLoadFlags & BTL_LOAD_PARTY_GREY) {
-                if ((s8)battle->partyBrightness >= 0x20) {
+                if ((s8)battle->partyBrightness >= BTL_BRIGHTNESS_STEPS) {
                     battle->loadFlags = partyLoadFlags | BTL_LOAD_PARTY_SHOWN;
                 } else {
                     battle->partyBrightness += 4;

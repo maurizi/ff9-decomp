@@ -148,7 +148,7 @@ void fld_discPromptInput(void) {
     }
 }
 
-#if !VERSION_ES /* (PAL: the window has no title) */
+#if !VERSION_PAL /* (PAL: the window has no title) */
 /* DISC CHANGE label */
 INCLUDE_RODATA("asm/us/ovl_0a/nonmatchings/fld_disc", g_fieldDiscChangeLabel);
 #endif
@@ -157,7 +157,7 @@ void fld_discPromptDraw(void) {
     s32 y;
     HelpState *help;
 
-#if !VERSION_ES
+#if !VERSION_PAL
     ui_drawLabel(g_fieldDiscChangeRect.x + 8, g_fieldDiscChangeRect.y + WIN_TITLE_Y, 0xA, g_fieldDiscChangeLabel, UI_LABEL_NORMAL);
 #endif
     text_drawBlock(g_fieldDiscChangeRect.x + 0xE, g_fieldDiscChangeRect.y + 0xA, 0xA, text_get(FLD_DISC_TEXT_PROMPT), TEXT_PAL_WHITE);

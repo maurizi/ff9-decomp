@@ -799,7 +799,7 @@ static inline MsgWindow *msg_open_init(s32 id, WinLayout *layout) {
 /* window titles */
 INCLUDE_RODATA("asm/us/main/nonmatchings/msg", g_msgAteTitle);
 
-#if !VERSION_ES /* (PAL: the label table's "MOGNET") */
+#if !VERSION_PAL /* (PAL: the label table's "MOGNET") */
 INCLUDE_RODATA("asm/us/main/nonmatchings/msg", g_msgMognetTitle);
 #endif
 
@@ -859,7 +859,7 @@ void msg_open(s32 msg, s32 id, WinLayout *layout, s32 flags) {
         if (flags & MSG_FLAG_ATE) {
             win_setTitle(w->window, (s32)g_msgAteTitle);
         } else if (flags & MSG_FLAG_MOGNET) {
-#if VERSION_ES
+#if VERSION_PAL
             win_setTitle(w->window, g_winLabelStrings.labelMognet);
 #else
             win_setTitle(w->window, (s32)g_msgMognetTitle);
@@ -1599,7 +1599,7 @@ void msg_drawAtePrompt(void) {
     if ((g_atePromptMode & ATE_PROMPT_STYLE_MASK) != ATE_PROMPT_BLINK) {
         if ((g_atePromptTimer / 44) & 1) {
             pen_drawSprite(UI_SPRITE_ATE_ACTIVE);
-#if !VERSION_ES /* (PAL: the whole "ACTIVE TIME EVENT" in one sprite) */
+#if !VERSION_PAL /* (PAL: the whole "ACTIVE TIME EVENT" in one sprite) */
             pen_move(2, 0);
             pen_drawSprite(UI_SPRITE_ATE_TIME);
             pen_move(2, 0);
@@ -1614,7 +1614,7 @@ void msg_drawAtePrompt(void) {
         }
     } else if ((g_atePromptTimer / 15) & 1) {
         pen_drawSprite(UI_SPRITE_ATE_ACTIVE_GREY);
-#if !VERSION_ES
+#if !VERSION_PAL
         pen_move(2, 0);
         pen_drawSprite(UI_SPRITE_ATE_TIME_GREY);
         pen_move(2, 0);
@@ -1872,7 +1872,7 @@ void rain_set(s32 count, u32 speed) {
     g_fieldRain.stopping = count == 0 && speed != 0;
 }
 
-#if VERSION_ES
+#if VERSION_PAL
 /* PAL: the window label strings of g_winLabelStrings ("BRAZOS" .. "HABILIDADES"), after this file's jump tables
  * (NTSC-U keeps them in card.c's rodata) */
 INCLUDE_RODATA("asm/us/main/nonmatchings/msg", g_winLabelText);

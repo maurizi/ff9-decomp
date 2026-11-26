@@ -64,9 +64,9 @@ void btl_initBanner(void) {
     g_btlBanner.text = 0xFF;
     duration = g_btlBannerDurations[(g_gameState->config >> CFG_SHIFT_BTL_MSG_SPEED) & 7];
     bannerRect = &g_btlBanner.rect;
-    bannerRect->x = 0x60;
+    bannerRect->x = BTL_BANNER_X;
     bannerRect->y = 8;
-    bannerRect->w = 0x80;
+    bannerRect->w = BTL_BANNER_W;
     bannerRect->h = 0x15;
     g_btlBanner.duration = duration;
 }
@@ -144,7 +144,7 @@ u8 *btl_buildBanner(u8 *pkt) {
             defRect->h = g_btlBanner.size.h + 6;
             bannerRect = defRect;
         }
-        pkt = btl_buildBannerFrame(text_buildBlock(bannerRect->x + ((bannerRect->w - g_btlBanner.size.w) >> 1), bannerRect->y + 3,
+        pkt = btl_buildBannerFrame(text_buildBlock(bannerRect->x + ((bannerRect->w - g_btlBanner.size.w) >> 1), bannerRect->y + BTL_BANNER_TEXT_Y,
                                            g_btlBanner.ot, &g_btlBanner.text, TEXT_PAL_WHITE, pkt),
                              bannerRect);
     }

@@ -15,7 +15,7 @@ void btl_startBattle(void) {
     msg_beginDraw();
     evt_update();
     btl_loadModelsStep(1);
-    fade_in(0x20);
+    fade_in(BTL_BRIGHTNESS_STEPS);
     btlcam_playScene(btl_getSceneData(BTL_SCENE_CAM_INTRO));
     battle->phase = BTL_PHASE_INTRO;
 }

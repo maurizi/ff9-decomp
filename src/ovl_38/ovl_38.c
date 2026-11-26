@@ -188,7 +188,7 @@ INCLUDE_RODATA("asm/us/ovl_38/nonmatchings/ovl_38", s_menuStatusCmdNames);
 
 INCLUDE_RODATA("asm/us/ovl_38/nonmatchings/ovl_38", s_menuStatusColon);
 
-#if VERSION_ES
+#if VERSION_PAL
 INCLUDE_RODATA("asm/us/ovl_38/nonmatchings/ovl_38", s_menuStatusPageSuffix);
 #endif
 
@@ -218,7 +218,7 @@ void menuStatus_drawAbilityPages(void) {
     s32 base = 0;
     RECT *pageRect;
     s32 z;
-#if VERSION_ES
+#if VERSION_PAL
     s32 w;
 #endif
 
@@ -233,7 +233,7 @@ void menuStatus_drawAbilityPages(void) {
             z = STATUS_OTZ_PAGE0 - i;
             ui_drawLabel(pageRect->x + WIN_TITLE_X, pageRect->y + WIN_TITLE_Y, z, g_winLabelStrings.abilityList, UI_LABEL_NORMAL);
             if (s_menuStatus.pageOnTop[i] != 0) {
-#if VERSION_ES
+#if VERSION_PAL
                 /* PAL: one label, "No" + ".n", right-aligned (the translated "No" is longer) */
                 strcpy((char *)s_menuStatusPageLabel, (char *)g_winLabelStrings.labelNo);
                 strcat(s_menuStatusPageLabel, (u8 *)s_menuStatusPageSuffix);

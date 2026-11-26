@@ -109,7 +109,7 @@ typedef struct {
 #define MBG_AUDIO_SECTORS 0xC /* mbg_streamSetAudioBuffer: audio sectors buffered */
 #define MBG_AUDIO_BUF_SIZE (MBG_AUDIO_SECTORS * 0x800)
 #define MBG_NO_LAST_FRAME 99999 /* mbg_streamStart lastFrame from mbg_play: none, play to the stream's end */
-#if VERSION_ES
+#if VERSION_PAL
 #define MBG_SHORT_FRAME_PERIOD 72 /* mbg_update: every 72nd movie frame waits one vblank less (g_mbgPlayer.shortFrame) */
 #else
 #define MBG_SHORT_FRAME_PERIOD 50 /* mbg_update: every 50th movie frame waits one vblank less (g_mbgPlayer.shortFrame) */
@@ -121,7 +121,7 @@ typedef struct {
 #define MBG_SWITCH_PENDING 1 /* mbg_setRgb24 while playing: switch the rgb24 mode at the next frame end */
 #define MBG_SWITCH_RESET_ENV 2 /* switched: mbg_update calls mbg_setGraphEnv and clears it */
 extern Ovl64State g_mbgPlayer;
-#if VERSION_ES
+#if VERSION_PAL
 extern s32 g_mbgPalVsyncStart; /* PAL: VSync(-1) at the movie's first update, -1 before; mbg_stop prints the vblanks since */
 extern const char s_mbgPalRefreshesFmt[]; /* " PAL refreshes : %ld [%ld/second]\n" */
 #endif

@@ -190,10 +190,12 @@ u8 *btl_drawPopups(u8 *pkt) {
         }
     }
     btl_drawStatusCountdown(&ctx);
+#if !VERSION_PAL /* (PAL: each digit run and glyph sets its own page, btl_drawPopupDigits / btl_drawPopupGlyph) */
     ((u8 *)ctx.prim)[3] = 1;
     ctx.prim[1] = get_mode(0, 0, g_popupDigitSprites[0].tpage);
     addPrim(ctx.ot, ctx.prim);
     ctx.prim += 2;
+#endif
     fxState = g_btlfxEnv->state;
     if (((fxState->flags ^ 1) & 1) | ((fxState->phase == BTLFX_PHASE_IDLE) | ((fxState->flags >> 15) & 1))) {
         btl_drawStatusIcons(&ctx);
@@ -317,6 +319,13 @@ void btl_drawPopupDigits(Unk800CCD00 *ctx, u32 digits) {
         xy.vx -= BTL_POPUP_DIGIT_W;
         digits >>= BTL_POPDIGITS_DIGIT_BITS;
     }
+#if VERSION_PAL
+    /* PAL: the digits' texture page after them (the popup glyphs are on several pages) */
+    setlen(ctx->prim, 1);
+    ctx->prim[1] = GPU_CODE(GPU_DRAW_MODE) | (g_popupDigitSprites[0].tpage & 0x9FF);
+    addPrim(ctx->ot, ctx->prim);
+    ctx->prim += 2;
+#endif
 }
 
 void btl_drawPopupGlyph(Unk800CCD00 *ctx, SpriteDef *glyph) {
@@ -327,6 +336,13 @@ void btl_drawPopupGlyph(Unk800CCD00 *ctx, SpriteDef *glyph) {
     ctx->prim[4] = (glyph->h << 16) | glyph->w;
     addPrim(ctx->ot, ctx->prim);
     ctx->prim += 5;
+#if VERSION_PAL
+    /* PAL: the glyph's own texture page */
+    setlen(ctx->prim, 1);
+    ctx->prim[1] = GPU_CODE(GPU_DRAW_MODE) | (glyph->tpage & 0x9FF);
+    addPrim(ctx->ot, ctx->prim);
+    ctx->prim += 2;
+#endif
 }
 
 void btl_drawStatusIcons(Unk800CCD00 *ctx) {
@@ -702,8 +718,13 @@ void btl_showCmdName(BtlCmd *cmd) {
                 break;
             case 0xFE:
                 name = nameBuf;
+#if VERSION_PAL /* (PAL: the word before the ability's name) */
+                text_copy(name, (u8 *)text_getFrom(g_btlCmdNameTexts, 0));
+                text_append(name, btl_getAbilityName(cmd->subNo));
+#else
                 text_copy(name, btl_getAbilityName(cmd->subNo));
                 text_append(name, (u8 *)text_getFrom(g_btlCmdNameTexts, 0));
+#endif
                 break;
             default:
                 if (mapped < 0xC0) {

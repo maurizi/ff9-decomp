@@ -1,5 +1,9 @@
 #include "ovl_0b.h"
 
+#if VERSION_ES
+static const char s_btlDiscCoverText[32] = "CIERRA LA CUBIERTA DEL DISCO.\0qp";
+#endif
+
 void btl_entry(void) {
     btl_initMode();
     do {
@@ -67,7 +71,7 @@ void btl_updatePause(void) {
             g_btlPauseStpOff.code[1] = 0;
             addPrim(g_btlPauseOt, &g_btlPauseStpOff);
             if (g_gameState->gameData->ctx.battle->flags & BTL_FLAG_DISC_COVER_OPEN) {
-                text_buildSmall(0x66, 0x6D, g_btlPauseOt, "Disc Cover Open", TEXT_PAL_YELLOW, (u8 *)g_gameState->gameData->ctx.battle->work->prims[g_gameState->gameData->drawBuf]);
+                text_buildSmall(BTL_DISC_COVER_X, 0x6D, g_btlPauseOt, BTL_DISC_COVER_TEXT, TEXT_PAL_YELLOW, (u8 *)g_gameState->gameData->ctx.battle->work->prims[g_gameState->gameData->drawBuf]);
             } else {
                 ui_buildSprite((SCREEN_W - g_uiSprites[UI_SPRITE_PAUSE].w) / 2, (0xDA - g_uiSprites[UI_SPRITE_PAUSE].h) / 2, g_btlPauseOt, UI_SPRITE_PAUSE, 0, &w, g_btlPauseSprite);
             }

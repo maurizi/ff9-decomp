@@ -309,7 +309,7 @@ u8 *ui_buildLabel(s32 x, s32 y, u32 *ot, s32 str, s32 mode, u8 *pkt) {
             glyph = &((SpriteDesc16 *)g_uiSprites)[*cur - 0x28];
         } else if ((u32)(ch - '0') < 10) {
             glyph = &((SpriteDesc16 *)g_uiSprites)[*cur - 2];
-#if VERSION_ES
+#if VERSION_PAL
         } else if ((u8)ch == '!') {
             glyph = (SpriteDesc16 *)&g_uiSprites[UI_SPRITE_EXCLAMATION];
         } else if ((u32)(ch - UI_LABEL_ACCENT_FIRST) < UI_LABEL_ACCENT_LAST - UI_LABEL_ACCENT_FIRST + 1) {
@@ -325,7 +325,7 @@ u8 *ui_buildLabel(s32 x, s32 y, u32 *ot, s32 str, s32 mode, u8 *pkt) {
         if (*cur != ' ') {
             setlen(sprt, PRIM_LEN(SPRT));
             sprt->rgbc = rgbc;
-#if VERSION_ES
+#if VERSION_PAL
             /* an accent: over the next letter, which it leaves in place */
             if (*cur >= UI_LABEL_ACCENT_FIRST && *cur <= UI_LABEL_ACCENT_LAST) {
                 sprt->xy = ((x + g_uiLabelAccentXYByChar[*cur][0]) & 0xFFFF) |
@@ -820,7 +820,7 @@ s32 ui_measureLabel(u8 *str) {
             glyph = (Glyph8 *)&g_uiSprites[*str - 0x28];
         } else if (ch >= '0' && ch <= '9') {
             glyph = (Glyph8 *)&g_uiSprites[*str - 2];
-#if VERSION_ES
+#if VERSION_PAL
         } else if (ch == '!') {
             glyph = (Glyph8 *)&g_uiSprites[UI_SPRITE_EXCLAMATION];
         } else if (ch >= UI_LABEL_ACCENT_FIRST && ch <= UI_LABEL_ACCENT_LAST) {

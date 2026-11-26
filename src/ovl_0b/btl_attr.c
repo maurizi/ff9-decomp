@@ -80,12 +80,12 @@ void btl_copyStats(Unk800BD8C0 *dst, Unk800BD8C0 *src) {
 
 void btl_resetAtbSpeed(Unk800BD8F0 *unit) {
     s32 speed;
-    unit->atbSpeed = 10;
+    unit->atbSpeed = BTL_ATB_SPEED_NORMAL;
     speed = (g_gameState->config >> CFG_SHIFT_BTL_SPEED) & 7;
     if (speed == 0) {
-        unit->atbSpeed = 8;
+        unit->atbSpeed = BTL_ATB_SPEED_SLOW;
     } else if (speed == 2) {
-        unit->atbSpeed = 14;
+        unit->atbSpeed = BTL_ATB_SPEED_FAST;
     }
 }
 

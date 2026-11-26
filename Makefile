@@ -7,11 +7,14 @@ VERSION  ?= us
 DISC_DIR ?= disks/$(VERSION)/raw
 
 DISKS    := disks/$(VERSION)
-# Versions (docs/versions.md): us = NTSC-U 1.0 and 1.1 (the same code), es = PAL Spanish. The configs of a version
-# other than us come from tools/vermap.py + tools/gen_version.py; the C is shared, with `#if VERSION_ES` where the
-# code differs.
+# Versions (docs/versions.md): us = NTSC-U 1.0 and 1.1 (the same code), es/it/de = PAL Spanish/Italian/German.
+# The configs of a version other than us come from tools/vermap.py + tools/gen_version.py; the C is shared, with
+# `#if VERSION_PAL` where all PAL builds differ and `#if VERSION_ES` (_IT, _DE) where one language does.
 MAIN_us  := SLUS_012.51
 MAIN_es  := SLES_029.69
+MAIN_it  := SLES_029.68
+MAIN_de  := SLES_029.67
+PAL_VERSIONS := es it de
 MAIN     := $(MAIN_$(VERSION))
 MAIN_LC  := $(shell echo $(MAIN) | tr A-Z a-z)
 SPLAT_YAML := config/$(MAIN_LC).yaml
@@ -32,7 +35,7 @@ LD       := mipsel-linux-gnu-ld
 OBJCOPY  := mipsel-linux-gnu-objcopy
 PYTHON   := python3
 SPLAT    := $(PYTHON) -m splat split
-MASPSX   := $(PYTHON) tools/maspsx/maspsx.py
+MASPSX   := $(PYTHON) tools/maspsx_ff9.py
 
 CC_FLAGS      ?= -O2 -G0
 ASPSX_VERSION ?= 2.77
@@ -40,7 +43,7 @@ ASPSX_VERSION ?= 2.77
 # modern compiler, which rejects implicit declarations; tools/decl_check.py compares them with the definitions).
 CC_CHECKS := -Werror-implicit-function-declaration
 CPP_FLAGS := -nostdinc -Iinclude -undef -D__GNUC__=2 -Dmips -D__mips__ -D_LANGUAGE_C -DLANGUAGE_C \
-             -DVERSION_$(shell echo $(VERSION) | tr a-z A-Z)=1
+             -DVERSION_$(shell echo $(VERSION) | tr a-z A-Z)=1 $(if $(filter $(PAL_VERSIONS),$(VERSION)),-DVERSION_PAL=1)
 ASFLAGS   := -march=r3000 -mabi=32 -EL -no-pad-sections -O0 -Iinclude
 LDFLAGS   := -T $(LD_SCRIPT) \
              -T config/undefined_funcs_auto.$(VERSION).txt \

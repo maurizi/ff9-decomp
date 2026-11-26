@@ -345,7 +345,7 @@ void wm_cameraFollow(void) {
         break;
     case 1:
         g_worldCameraStartPhase = 2;
-#if VERSION_ES /* (PAL: no fade in after a Map Jump) */
+#if VERSION_PAL /* (PAL: no fade in after a Map Jump) */
         if (g_worldMapJump != 0) {
             break;
         }

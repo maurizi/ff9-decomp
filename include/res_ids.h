@@ -98,7 +98,7 @@
 #define FILE_TM_DATA 0x2715 /* tm_loadDataFile */
 #define FILE_WM_DATA_LATE 0x2716 /* wm_getWorldDataFileId, from story 0x2B52 on */
 #define FILE_OPENING_DATA 0x2717 /* opening_loadData */
-#if VERSION_ES
+#if VERSION_PAL
 #define FILE_BOOT_SCREEN 0x2719 /* opening_bootScreenLoad (PAL: the next file of the directory, its own picture) */
 #else
 #define FILE_BOOT_SCREEN 0x2718 /* opening_bootScreenLoad */
@@ -113,8 +113,20 @@
 #define SCREEN_W 320
 #define SCREEN_H 224
 #define SCREEN_H_NTSC 240
-/* the TV picture's lines, which game_setScreenHeight centres the display in (PAL 288) */
+/* PAL language builds: the last digits of their exe names (SLES_029.69 ...) and their localisation folder (a path
+ * printed by menu_screen.c) */
 #if VERSION_ES
+#define PAL_EXE_NUM "69"
+#define PAL_LOC_DIR "loc_es"
+#elif VERSION_IT
+#define PAL_EXE_NUM "68"
+#define PAL_LOC_DIR "loc_it"
+#elif VERSION_DE
+#define PAL_EXE_NUM "67"
+#define PAL_LOC_DIR "loc_gr"
+#endif
+/* the TV picture's lines, which game_setScreenHeight centres the display in (PAL 288) */
+#if VERSION_PAL
 #define SCREEN_H_TV 288
 #else
 #define SCREEN_H_TV SCREEN_H_NTSC

@@ -124,14 +124,14 @@ void menuSave_drawFileList(void) {
 }
 
 void menuSave_drawFile(RECT *rect, s32 otz, s32 file) {
-#if VERSION_ES
+#if VERSION_PAL
     char name[16];
 #else
     char name[8];
 #endif
     void (*fn)(RECT *, s32, s32);
     s32 winColor;
-#if VERSION_ES
+#if VERSION_PAL
     s32 len;
 
     /* PAL: the label table's word for "File", then the number */
@@ -165,7 +165,7 @@ void menuSave_drawFileInfo(RECT *rect, s32 z, s32 i) {
     SaveFile *entry;
     s32 j;
     s32 len;
-#if VERSION_ES
+#if VERSION_PAL
     s32 w;
 #endif
 
@@ -177,7 +177,7 @@ void menuSave_drawFileInfo(RECT *rect, s32 z, s32 i) {
         }
     }
     numText[len] = 0;
-#if VERSION_ES
+#if VERSION_PAL
     /* PAL: after the file name, whose word for "File" is the label table's */
     w = text_measureSmall((u8 *)g_winLabelStrings.labelFile);
     w += text_measureSmall((u8 *)"00");

@@ -911,7 +911,7 @@ void btl_initState(void) {
     battle->subPhase = 0;
     battle->exitTimer = 0;
     battle->escapeHeld = 0;
-    battle->fleeBrightness = 0x20;
+    battle->fleeBrightness = BTL_BRIGHTNESS_STEPS;
     battle->loadFlags = 0;
     battle->partyBrightness = 0;
     battle->enemyBrightness = 0;

@@ -235,27 +235,47 @@ def main():
     ap.add_argument('ver')
     ap.add_argument('--bin', nargs='*')
     ap.add_argument('--out')
+    ap.add_argument('--base', default='us', help='the version mapped from (its build/BASE/*.elf), default us; a PAL '
+                    'language maps best from another PAL one (es)')
     args = ap.parse_args()
+    base = args.base
     ovl_vram = {}
     for l in open(os.path.join(ROOT, 'config/overlays.us.txt')):
         if l[:1] in '#\n':
             continue
         t = l.split()
         ovl_vram[t[0]] = int(t[1], 16)
-    funcs = collections.defaultdict(list)
-    for l in open(os.path.join(ROOT, 'config/functions.us.txt')):
-        if l[:1] == '#':
-            continue
-        b, name, size, addr = l.split()
-        funcs[b].append((int(addr, 16), int(size, 16), name))
     bins = args.bin or ['main'] + ['ovl_' + k for k in sorted(ovl_vram)]
+
+    def elf_of(b):
+        if b != 'main':
+            return os.path.join(ROOT, f'build/{base}', b + '.elf')
+        if base == 'us':
+            return os.path.join(ROOT, 'build/us/slus_012.51.elf')
+        exe = [q for q in glob.glob(os.path.join(ROOT, f'disks/{base}/S*_0*.*')) if not q.endswith('.CNF')][0]
+        return os.path.join(ROOT, f'build/{base}', os.path.basename(exe).lower() + '.elf')
+    funcs = collections.defaultdict(list)
+    if base == 'us':
+        for l in open(os.path.join(ROOT, 'config/functions.us.txt')):
+            if l[:1] == '#':
+                continue
+            b, name, size, addr = l.split()
+            funcs[b].append((int(addr, 16), int(size, 16), name))
+    else:
+        # the base build's own functions (its ELF knows their sizes)
+        for b in bins:
+            seen = set()
+            for name, value, size, typ in elf_symbols(elf_of(b)):
+                if typ == 'func' and size >= 8 and value not in seen:
+                    seen.add(value)
+                    funcs[b].append((value, size, name))
     out = open(args.out or os.path.join(ROOT, f'build/vermap.{args.ver}.txt'), 'w')
-    out.write(f'# binary name us_addr {args.ver}_addr size how  (tools/vermap.py)\n')
+    out.write(f'# binary name {base}_addr {args.ver}_addr size how  (tools/vermap.py --base {base})\n')
     for b in bins:
-        us, vb = Binary('us', b, ovl_vram), Binary(args.ver, b, ovl_vram)
+        us, vb = Binary(base, b, ovl_vram), Binary(args.ver, b, ovl_vram)
         fl = sorted(funcs[b])
         fres, ipairs = map_functions(us, vb, fl)
-        elf = os.path.join(ROOT, 'build/us', ('slus_012.51' if b == 'main' else b) + '.elf')
+        elf = elf_of(b)
         syms = [s for s in elf_symbols(elf) if us.vram <= s[1] < us.vram + len(us.data)]
         # address pairs from aligned instructions
         u_refs, v_refs = {}, {}

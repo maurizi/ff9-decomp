@@ -29,6 +29,7 @@ FIXUPS = {
 }
 FIX = []
 VER = []
+SRC = []
 OVERLAY_AREA = 0x800A7000  # main's image from here up is the overlays' load area (zeros in the exe)
 MAIN_OVERLAY_NAMES = []
 # US symbols the version doesn't have (the shared C leaves them out under #if)
@@ -64,7 +65,8 @@ NEW_SUBSEGMENTS = {
     'es': {'main': [(0x130D0, 'textbin', None)]},
 }
 FIXED = {
-    'es': {('ovl_0b', 'g_btluiHighlightLabel'): 0x800F9108},
+    'es': {('ovl_0b', 'g_btluiHighlightLabel'): 0x800F9108,
+           ('main', 'g_usableItemTableById'): 0x8006BA38 - 0xA80},  # g_usableItemTable - its first usable item
 }
 
 
@@ -135,8 +137,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('ver')
     ap.add_argument('--provide', action='store_true', help='only write build/VER/provide.ld (after a split)')
+    ap.add_argument('--base', default='us', help='the version whose configs are the template (vermap.py --base)')
     args = ap.parse_args()
     ver = args.ver
+    SRC.append(args.base)
+    src = args.base
     if args.provide:
         return provide(ver)
     FIX.extend(FIXUPS.get(ver, []))
@@ -191,8 +196,8 @@ def main():
     def write_symbols(us_file, ver_file, b):
         out, seen, dropped, used = [], set(), [], set()
         lo, hi = vram_of(b), vram_of(b) + bin_size(b) + 0x10000000 * 0  # (ranges checked per symbol below)
-        us_size = os.path.getsize(os.path.join(ROOT, 'disks/us/SLUS_012.51')) if b == 'main' else \
-            os.path.getsize(os.path.join(ROOT, f'disks/us/ovl/{b[4:]}.bin'))
+        us_size = os.path.getsize(exe_of(src) if src != 'us' else os.path.join(ROOT, 'disks/us/SLUS_012.51')) \
+            if b == 'main' else os.path.getsize(os.path.join(ROOT, f'disks/{src}/ovl/{b[4:]}.bin'))
         for l in open(us_file):
             m = re.match(r'\s*(\w+)\s*=\s*(0x[0-9A-Fa-f]+)\s*;(.*)$', l)
             if not m:
@@ -228,7 +233,7 @@ def main():
         for (bb, name), va in sorted(by_name.items(), key=lambda kv: kv[1] or 0):
             if bb != b or va is None or name in seen or name in ('gcc2_compiled.', '__gnu_compiled_c'):
                 continue
-            if name.startswith('@') or b != 'main' and (('main', name) in by_name):
+            if name.startswith('@') or name.endswith('_' + src) or b != 'main' and (('main', name) in by_name):
                 continue
             if va in used:
                 continue
@@ -278,8 +283,8 @@ def main():
 
     report = []
     # main: game symbols, psyq symbols, plus the address-named ones (in symbols.VER.txt)
-    o1, e1, d1 = write_symbols(C('symbols.us.txt'), None, 'main')
-    o2, e2, d2 = write_symbols(C('symbols.psyq.us.txt'), None, 'main')
+    o1, e1, d1 = write_symbols(C(f'symbols.{src}.txt'), None, 'main')
+    o2, e2, d2 = write_symbols(C(f'symbols.psyq.{src}.txt'), None, 'main')
     psyq_names = {re.match(r'\s*(\w+)', l).group(1) for l in o2 if re.match(r'\s*\w+\s*=', l)}
     e1 = [l for l in e1 if l.split()[0] not in psyq_names]
     o1 += [f'{n} = 0x{a:08X}; // {attr}' for n, a, attr in NEW.get(ver, {}).get('main', [])]
@@ -289,18 +294,18 @@ def main():
     report.append(('main', d1 + d2))
     for o in ovls:
         b = 'ovl_' + o
-        o3, e3, d3 = write_symbols(C(f'symbols.{b}.us.txt'), None, b)
+        o3, e3, d3 = write_symbols(C(f'symbols.{b}.{src}.txt'), None, b)
         o3 += [f'{n} = 0x{a:08X}; // {attr}' for n, a, attr in NEW.get(ver, {}).get(b, [])]
         open(C(f'symbols.{b}.{ver}.txt'), 'w').write('\n'.join(o3 + [f'// address-named US symbols at their {ver} '
                                                                        f'address (tools/gen_version.py)'] + e3) + '\n')
         report.append((b, d3))
-        if os.path.exists(C(f'symbols.psyq.{b}.us.txt')):
-            o4, e4, d4 = write_symbols(C(f'symbols.psyq.{b}.us.txt'), None, b)
+        if os.path.exists(C(f'symbols.psyq.{b}.{src}.txt')):
+            o4, e4, d4 = write_symbols(C(f'symbols.psyq.{b}.{src}.txt'), None, b)
             open(C(f'symbols.psyq.{b}.{ver}.txt'), 'w').write('\n'.join(o4) + '\n')
             report.append((b + ' psyq', d4))
     # xrefs: overlay functions main names
     xo = []
-    for l in open(C('xrefs.us.txt')):
+    for l in open(C(f'xrefs.{src}.txt')):
         m = re.match(r'(\s*)(\w+)(\s*=\s*)(0x[0-9A-Fa-f]+)(;.*)$', l.rstrip('\n'))
         if m:
             owner = re.search(r'ovl_([0-9a-f]{2})(?:\s+(\w+))?', m.group(5))
@@ -327,12 +332,15 @@ def main():
             if m:
                 defined.add(m.group(1))
     for b in ['main'] + ['ovl_' + o for o in ovls]:
-        src = C('undefined_syms_auto.us.txt' if b == 'main' else f'undefined_syms_auto.{b}.us.txt')
-        rows, miss = [], []
-        for l in open(src):
+        srcs = [C(f'undefined_syms_auto.{src}.txt' if b == 'main' else f'undefined_syms_auto.{b}.{src}.txt')]
+        if src != 'us':  # the base version's own linker-only names, except splat's for its addresses
+            srcs.append(C(f'aliases.{src}.txt' if b == 'main' else f'aliases.{b}.{src}.txt'))
+        rows, miss, done = [], [], set()
+        for l in (x for f in srcs for x in open(f)):
             m = re.match(r'\s*(\w+)\s*=\s*(0x[0-9A-Fa-f]+)', l)
-            if not m or m.group(1) in defined:
+            if not m or m.group(1) in defined or m.group(1) in done or m.group(1).endswith('_' + src):
                 continue
+            done.add(m.group(1))
             name, ua = m.group(1), int(m.group(2), 16)
             if not 0x80010000 <= ua < 0x80200000:
                 continue  # (kernel, hardware: unchanged, splat writes them again)
@@ -352,12 +360,17 @@ def main():
     # yamls
     def yaml_for(b, us_yaml, ver_yaml, target):
         t = open(us_yaml).read()
-        t = t.replace('disks/us/SLUS_012.51', f'disks/{ver}/{exe}').replace(f'disks/us/', f'disks/{ver}/')
-        t = t.replace('asm/us/', f'asm/{ver}/').replace('build/us', f'build/{ver}').replace('.us.txt', f'.{ver}.txt')
+        sexe = 'SLUS_012.51' if src == 'us' else os.path.basename(exe_of(src))
+        t = t.replace(f'disks/{src}/{sexe}', f'disks/{ver}/{exe}').replace(f'disks/{src}/', f'disks/{ver}/')
+        t = t.replace(f'asm/{src}/', f'asm/{ver}/').replace(f'build/{src}', f'build/{ver}')
+        t = t.replace(f'.{src}.txt', f'.{ver}.txt')
         if b == 'main':
-            t = t.replace('name: SLUS_012.51', f'name: {exe}').replace('slus_012.51', base)
+            t = t.replace(f'name: {sexe}', f'name: {exe}').replace(sexe.lower(), base)
         # names splat makes up are VER addresses: keep them apart from the US address names the shared C uses
-        t = t.replace('options:\n', f'options:\n  symbol_name_format: $VRAM_{ver}\n', 1)
+        if src == 'us':
+            t = t.replace('options:\n', f'options:\n  symbol_name_format: $VRAM_{ver}\n', 1)
+        else:
+            t = t.replace(f'$VRAM_{src}', f'$VRAM_{ver}').replace(f'# {src} only', '# PAL only')
         sha = hashlib.sha1(open(target, 'rb').read()).hexdigest()
         t = re.sub(r'sha1: [0-9a-f]+', f'sha1: {sha}', t)
         t = re.sub(r'#.*byte-identical.*\n', '', t, count=1) if b == 'main' else t
@@ -396,12 +409,14 @@ def main():
         open(ver_yaml, 'w').write('\n'.join(lines))
         return bad
 
-    report.append(('main yaml', yaml_for('main', C('slus_012.51.yaml'), C(f'{base}.yaml'), exe_path)))
+    main_yaml = C('slus_012.51.yaml') if src == 'us' else C(os.path.basename(exe_of(src)).lower() + '.yaml')
+    report.append(('main yaml', yaml_for('main', main_yaml, C(f'{base}.yaml'), exe_path)))
     ov_rows = []
     for o in ovls:
         b = 'ovl_' + o
         target = os.path.join(ROOT, f'disks/{ver}/ovl/{o}.bin')
-        report.append((b + ' yaml', yaml_for(b, C(f'{b}.yaml'), C(f'{b}.{ver}.yaml'), target)))
+        report.append((b + ' yaml', yaml_for(b, C(f'{b}.yaml' if src == 'us' else f'{b}.{src}.yaml'),
+                                              C(f'{b}.{ver}.yaml'), target)))
     # overlays.VER.txt: the .text and .data starts from the new yamls
     out = []
     for l in open(C('overlays.us.txt')):

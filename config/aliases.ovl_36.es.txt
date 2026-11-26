@@ -1,4 +1,3 @@
 g_msgMognetTitle = 0x80011F98;
-g_usableItemTableById = 0x8006ADBC;
 D_801F4D83 = 0x801F4DAB;
 D_801F4DBD = 0x801F4DE5;

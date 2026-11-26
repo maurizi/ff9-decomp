@@ -519,7 +519,7 @@ extern GameState *g_gameState;
  * that was in before. */
 #define DISC_NONE 0xFF /* no disc read (file_initImg, db.c reset) */
 /* VBlanks a second: the play time, the event timer and their displays count them (PAL 50 Hz) */
-#if VERSION_ES
+#if VERSION_PAL
 #define VBLANK_HZ 50
 #else
 #define VBLANK_HZ 60
@@ -939,7 +939,7 @@ void win_updateAll(void);
 #define TEXT_X_ADD 0x43 /* + s8 */
 /* text_append / text_copy, after copying TEXT_ESC and the byte after it: where they read the escape code to see if
  * it takes an argument byte. NTSC-U reads src[-2] (the TEXT_ESC itself, so never); PAL reads the code */
-#if VERSION_ES
+#if VERSION_PAL
 #define TEXT_ESC_CODE_AT -1
 #else
 #define TEXT_ESC_CODE_AT -2
@@ -2515,7 +2515,7 @@ s32 file_copyViaVram(s32, s32, s32, RECT *); /* copy through VRAM, returns bytes
 extern u8 g_vramCopyRectIdx;      /* next slot in g_vramCopyRects */
 extern RECT g_vramCopyRects[6]; /* transfer rects (file_copyViaVram) */
 void file_initImg(void);
-#if VERSION_ES
+#if VERSION_PAL
 s32 file_checkLibCrypt(void);
 void file_crc16Table(u16 *table);
 u16 file_crc16(u8 *p, s32 len, u16 *table);
@@ -2742,7 +2742,7 @@ s32 cd_cancel(void);
 void cd_stopMotor(void);
 s32 cd_readSync(); /* TODO: (sector, size, dst); ovl_14 passes a 4th argument */
 s32 cd_isShellOpen(void);
-#if VERSION_ES
+#if VERSION_PAL
 void cd_setReadMode(s32 doubleSpeed);
 #endif
 u8 cd_checkShellOpen(void);
@@ -2764,7 +2764,7 @@ typedef struct {
 #define UI_SPRITE_AMPERSAND 0x38
 #define UI_SPRITE_PERIOD 0xC2
 #define UI_SPRITE_UNDERSCORE 0xDF
-#if VERSION_ES
+#if VERSION_PAL
 /* PAL label glyphs (ui_buildLabel, ui_measureLabel): '!' and the accented capitals, which label strings write as
  * '"' .. '%' (UI_LABEL_ACCENT_FIRST .. LAST: "P#AG" is PÁG) */
 #define UI_SPRITE_EXCLAMATION 0x105
@@ -4367,7 +4367,7 @@ typedef struct {
 #define MSGWIN_CENTER_Y     74  /* TEXT_WIN_CENTER: y = 74 - h / 2 */
 #define MSGWIN_DEFAULT_Y    110 /* WINLAYOUT_ANCHOR_NONE: y = 110 - h / 2 */
 #define MSGWIN_BOTTOM_Y     (-48) /* bottom anchors: y = -48 - h, i.e. bottom edge at 208 once the s8 WinLayout.y wraps */
-#if VERSION_ES
+#if VERSION_PAL
 #define MSGWIN_ATE_MIN_W    0xA3 /* MSG_FLAG_ATE windows are at least this wide (PAL: the longer title) */
 #else
 #define MSGWIN_ATE_MIN_W    0x72 /* MSG_FLAG_ATE windows are at least this wide */

@@ -3,8 +3,8 @@
 void menuScreen_init(void) {
     MenuScreenDef *defs;
 
-#if VERSION_ES
-    printf("path=%s\n", "f:/code/dms/loc_es/ff9db.h");
+#if VERSION_PAL
+    printf("path=%s\n", "f:/code/dms/" PAL_LOC_DIR "/ff9db.h");
 #else
     printf("path=%s\n", "f:/code/dms/loc_us/ff9db.h");
 #endif

@@ -1637,6 +1637,7 @@ snd_stopPlayedSe = 0x8002FB74; // type:func [code] soundHook(SND_SE_STOP, id, 0x
 fade_reverseNoCallback = 0x80030558; // type:func [code] fade_reverse(NULL)
 gfx_setUiMode = 0x8002C708; // type:func [code] sets g_drawBufs.uiMode (2 from btlui_initDrawBufs, 0 from the rewards screen) - in mode 2 windows close without the close animation (win_close, win_update) and lastVsync is reset
 g_mbgIsBackground = 0x80072660; // [runtime] 1 for every .MBG movie, mbg_getStatus reports bit 8 (docs/runtime-findings.md R30)
+g_usableItemTableById = 0x8006AFB8; // [runtime] g_usableItemTable minus ITEM_FIRST_USABLE entries, indexed by raw item id in btlui_selectItem (docs/runtime-findings.md R30)
 g_targetCursorSprite = 0x80068D20; // [code] g_uiSprites[1], the SPRT uv/clut btlui_drawTargetCursors draws at each target
 g_venomStatusSprite = 0x80068E08; // [code] g_uiSprites[30], drawn by menuParty_drawPortrait over a character with CHR_STATUS_VENOM
 g_koStatusSprite = 0x80069478; // [code] g_uiSprites[236], drawn by menuParty_drawPortrait over a character with 0 HP

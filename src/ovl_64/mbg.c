@@ -359,7 +359,7 @@ s32 mbg_play(u32 movie, s32 idx) {
     st->pauseReq = 0;
     st->unk5 = 0;
     st->firstFrame = 1;
-#if VERSION_ES
+#if VERSION_PAL
     st->vsyncStep = 0;
     g_mbgPalVsyncStart = -1;
 #endif
@@ -394,7 +394,7 @@ s32 mbg_update(s32 putDisp) {
     DISPENV *env;
     CdlLOC *loc;
 
-#if VERSION_ES
+#if VERSION_PAL
     if (g_mbgPalVsyncStart < 0) {
         g_mbgPalVsyncStart = VSync(-1);
     }
@@ -488,7 +488,7 @@ s32 mbg_update(s32 putDisp) {
     }
     func_8019_wait_frame(&g_mbgDecode);
     g_gameState->vsyncMode = 4;
-#if VERSION_ES
+#if VERSION_PAL
     /* PAL: 4, 3, 3 vblanks a movie frame, 15 frames a second at 50 Hz */
     if (g_mbgPlayer.vsyncStep == 0) {
         g_gameState->vsyncMode = 4;
@@ -515,7 +515,7 @@ s32 mbg_update(s32 putDisp) {
     return 1;
 }
 
-#if VERSION_ES
+#if VERSION_PAL
 s32 mbg_stop(void) {
     akao_sendCmdE2();
     mbg_streamStop();
@@ -662,7 +662,7 @@ s32 mbg_setPause(s32 paused) {
     return 1;
 }
 
-#if !VERSION_ES /* (PAL: right after mbg_update) */
+#if !VERSION_PAL /* (PAL: right after mbg_update) */
 s32 mbg_stop(void) {
     akao_sendCmdE2();
     mbg_streamStop();
@@ -786,6 +786,6 @@ s32 mbg_getGeomOffset(s32 *outX, s32 *outY) {
 
 INCLUDE_RODATA("asm/us/ovl_64/nonmatchings/mbg", g_mbgScratchpadMsg);
 
-#if VERSION_ES
+#if VERSION_PAL
 INCLUDE_RODATA("asm/us/ovl_64/nonmatchings/mbg", s_mbgPalRefreshesFmt);
 #endif

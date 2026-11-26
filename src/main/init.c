@@ -1,7 +1,7 @@
 #include "ff9.h"
 
 void game_initLibraries(void) {
-#if VERSION_ES
+#if VERSION_PAL
     SetVideoMode(MODE_PAL);
 #endif
     ResetCallback();

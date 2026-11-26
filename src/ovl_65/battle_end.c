@@ -846,7 +846,7 @@ void rewards_updateLearnWins(void) {
                         rr->h = REWARDS_LEARN_WIN_H;
                         w->win = win_openFree(rr, REWARDS_OTZ_POPUP, WIN_STYLE_BEVEL);
                         w->win->userData = i;
-#if VERSION_ES
+#if VERSION_PAL
                         win_setTitle(w->win, g_winLabelStrings.labelLearned);
 #else
                         win_setTitle(w->win, (s32)s_rewardsLearnLabel);
@@ -1404,7 +1404,7 @@ void rewards_drawItems(Window *w) {
     if (rw->card != ITEM_NONE) {
         k = off - 0x66;
         ui_drawSpriteDef(win->x + 8, win->y - k, w->otz, &s_rewardsCardIcon, 0);
-#if VERSION_ES /* (PAL: "Carta" before the name) */
+#if VERSION_PAL /* (PAL: "Carta" before the name) */
         text_copy(s_rewardsTextBuf, text_get(REWARDS_TEXT_CARD));
         text_append(s_rewardsTextBuf, (u8 *)card_getName(rw->card));
 #else

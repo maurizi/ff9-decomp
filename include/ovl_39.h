@@ -59,7 +59,7 @@ enum {
 #define SAVE_SLOT_TEXT_X 10 /* slot window: Slot 1 / Slot 2 */
 #define SAVE_SLOT_TEXT_Y 10
 #define SAVE_SLOT_ROW_H 18
-#if VERSION_ES
+#if VERSION_PAL
 #define SAVE_SLOT_CURSOR_X 0x6E /* slot cursor (screen; PAL: the longer slot names) */
 #else
 #define SAVE_SLOT_CURSOR_X 0x74 /* slot cursor (screen) */
@@ -79,7 +79,7 @@ enum {
 #define SAVE_FILE_NAME_X 6
 #define SAVE_FILE_DISC_X 0x30
 #define SAVE_FILE_DISC_NUM_X 0x56
-#if VERSION_ES
+#if VERSION_PAL
 #define SAVE_FILE_DISC_NUM_DX 0x33 /* PAL: the disc numbers, after the file name's width */
 #endif
 #define SAVE_FILE_PORTRAIT_X 6 /* party portraits */

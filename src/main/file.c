@@ -143,8 +143,9 @@ s32 file_copyViaVram(s32 dst, s32 src, s32 size, RECT *rc) {
 
 void file_initImg(void) {
     CdlFILE fp;
-#if VERSION_ES
-    char *names[4] = { "\\SLES_029.69;1", "\\SLES_129.69;1", "\\SLES_229.69;1", "\\SLES_329.69;1" };
+#if VERSION_PAL
+    char *names[4] = { "\\SLES_029." PAL_EXE_NUM ";1", "\\SLES_129." PAL_EXE_NUM ";1", "\\SLES_229." PAL_EXE_NUM ";1",
+                       "\\SLES_329." PAL_EXE_NUM ";1" };
 #else
     char *names[4] = { "\\SLUS_012.51;1", "\\SLUS_012.95;1", "\\SLUS_012.96;1", "\\SLUS_012.97;1" };
 #endif
@@ -167,7 +168,7 @@ void file_initImg(void) {
         }
         while (cd_getState()) {
         }
-#if VERSION_ES
+#if VERSION_PAL
         while (file_checkLibCrypt()) {
             while (cd_getState()) {
             }
@@ -351,7 +352,7 @@ void game_clearModelSlot(ModelSlot *slot) {
     slot->unit = NULL;
 }
 
-#if VERSION_ES
+#if VERSION_PAL
 /* PAL copy protection (LibCrypt): reads FF9.IMG's sector 0x13 into the buffer above the header, XORs its 0x200
  * words with the key LibCrypt left in COP0 (from the disc's subchannel), and checks its CRC-16: 0 when it's 0xF624,
  * -1 otherwise (file_initImg retries until 0). Hand-written (mfc0). */

@@ -1446,7 +1446,7 @@ typedef struct {
 
 /* BtlEnemy.flags (set from the group record, Unk800C9EE0 / Unk800C9D1C, by btl_initEnemyUnit). Evidence: [code] */
 #define BTL_ENEMYF_FADE              0x3F /* bits 0-5: fade level for btl_setUnitFade, 0 gone */
-#define BTL_ENEMYF_FADE_OPAQUE       0x20 /* start level (btl_initEnemies); the KO fade steps it down by 2 */
+#define BTL_ENEMYF_FADE_OPAQUE       BTL_BRIGHTNESS_STEPS /* start level (btl_initEnemies); the KO fade steps it down by 2 */
 #define BTL_ENEMYF_SCRIPT_DEATH_BIT  6
 #define BTL_ENEMYF_SCRIPT_DEATH      (1 << BTL_ENEMYF_SCRIPT_DEATH_BIT) /* its death is an event-script trigger (0x36) instead of the normal KO (btl_endEnemyHitMotion) */
 #define BTL_ENEMYF_DEATH_MOTION_BIT  7
@@ -3066,7 +3066,26 @@ typedef struct {
 extern Unk80105078 *g_btluiPanel;
 /* battle party panel layout (btlui_drawPanel*, the HP/MP/status list windows): one row per party member, name | HP |
  * MP | ATB gauge (Trance gauge under it), the header labels above (g_btluiPanelLabels). Evidence: [code] */
+/* the battle pause's message while the disc cover is open (the C's literal, translated per language) */
+#if VERSION_ES
+#define BTL_DISC_COVER_X 0x3C
+#define BTL_DISC_COVER_TEXT s_btlDiscCoverText /* (btl_main.c: its padding holds two stray bytes) */
+#elif VERSION_IT
+#define BTL_DISC_COVER_TEXT "CHIUDI IL COPERCHIO DELLA CONSOLE!"
+#elif VERSION_DE
+#define BTL_DISC_COVER_TEXT "DAS CD-FACH IST OFFEN."
+#else
+#define BTL_DISC_COVER_TEXT "Disc Cover Open"
+#endif
+#ifndef BTL_DISC_COVER_X
+#define BTL_DISC_COVER_X 0x66 /* (centred) */
+#endif
 #define BTLUI_PANEL_ROW_H    12   /* row pitch: panel rows, the list windows' rows (h = rows * 12 + 8) */
+#if VERSION_PAL
+#define BTLUI_PANEL_NAME_DY 4 /* the name sprite in its panel row (PAL: the taller translated names' pictures) */
+#else
+#define BTLUI_PANEL_NAME_DY 3 /* the name sprite in its panel row */
+#endif
 #define BTLUI_PANEL_X        0x8E /* left edge of the header rule and its clip */
 #define BTLUI_PANEL_HP_X     0xD0 /* HP digits (btlui_drawPanelHp) */
 #define BTLUI_PANEL_MP_X     0xEF /* MP digits (btlui_drawPanelMp) */
@@ -4430,9 +4449,29 @@ void btl_enqueueCmd(struct BtlCmd *);
 void btl_makePartyGreyCluts(void);
 void btl_saveEnemyCluts(u32 *);
 void btl_savePartyCluts(u32 *);
+/* btl_resetAtbSpeed: the ATB gauge's step a frame at the Battle Speed settings (PAL: faster, for 50 frames a second) */
+#if VERSION_PAL
+#define BTL_ATB_SPEED_SLOW 10
+#define BTL_ATB_SPEED_NORMAL 12
+#define BTL_ATB_SPEED_FAST 16
+#else
+#define BTL_ATB_SPEED_SLOW 8
+#define BTL_ATB_SPEED_NORMAL 10
+#define BTL_ATB_SPEED_FAST 14
+#endif
+/* btl_initBanner: the battle message banner (PAL: wider) */
+#if VERSION_PAL
+#define BTL_BANNER_X 0x50
+#define BTL_BANNER_W 0xA0
+#define BTL_BANNER_TEXT_Y 4
+#else
+#define BTL_BANNER_TEXT_Y 3
+#define BTL_BANNER_X 0x60
+#define BTL_BANNER_W 0x80
+#endif
 /* btl_setUnitBrightness: brightness 0 (black) .. STEPS - 1 (full), the light colour scaled to it. PAL fades over
  * 26 steps (about the time of NTSC's 32 at 50 Hz) */
-#if VERSION_ES
+#if VERSION_PAL
 #define BTL_BRIGHTNESS_STEPS 26
 #define BTL_BRIGHTNESS_SCALE(c, b) ((s32)((c) * (b)) / BTL_BRIGHTNESS_STEPS)
 #define BTL_BRIGHTNESS_SHADE(c, b) ((s32)((c) * (b)) / BTL_BRIGHTNESS_STEPS)

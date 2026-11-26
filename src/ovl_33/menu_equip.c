@@ -173,7 +173,7 @@ void menuEquip_drawEquipment(void) {
     if (s_menuEquip.state == EQUIP_STATE_LIST) {
         return;
     }
-#if VERSION_ES /* (PAL: the title one layer nearer) */
+#if VERSION_PAL /* (PAL: the title one layer nearer) */
     ui_drawLabel(rect->x + WIN_TITLE_X, rect->y + WIN_TITLE_Y, EQUIP_OTZ_WIN - 1, g_labelEquipment, UI_LABEL_NORMAL);
 #else
     ui_drawLabel(rect->x + WIN_TITLE_X, rect->y + WIN_TITLE_Y, EQUIP_OTZ_WIN, g_labelEquipment, UI_LABEL_NORMAL);
