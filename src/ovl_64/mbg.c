@@ -271,9 +271,6 @@ static inline s32 func_8019_decode_first(void) {
     return 1;
 }
 
-#if VERSION_PAL && !defined(NON_MATCHING) /* (two lui in another order; the C below has the same effect) */
-INCLUDE_ASM("asm/us/ovl_64/nonmatchings/mbg", mbg_play);
-#else
 s32 mbg_play(u32 movie, s32 idx) {
     Ovl64Size sz;
     s32 w;
@@ -362,6 +359,7 @@ s32 mbg_play(u32 movie, s32 idx) {
     st->pauseReq = 0;
     st->unk5 = 0;
     st->firstFrame = 1;
+    g_mbgState++;
 #if PAL_TV
     st->vsyncStep = 0;
     g_mbgPalVsyncStart = -1;
@@ -370,10 +368,8 @@ s32 mbg_play(u32 movie, s32 idx) {
     st->shortFrame = 0;
 #endif
     st->audioFrames = 0;
-    g_mbgState++;
     return func_8019_decode_first();
 }
-#endif
 
 static inline void func_8019_wait_frame(Ovl64Dec *dec) {
     volatile s32 timeout;
