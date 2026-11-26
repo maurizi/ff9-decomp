@@ -42,6 +42,14 @@ enum { KEY_VIEW_NONE, KEY_VIEW_OPENING, KEY_VIEW_SHOWN, KEY_VIEW_CLOSING }; /* I
 #define ITEM_COL_W 0x96
 #define ITEM_LIST_LABEL_X 0xE /* "Item" label over each column, relative to the window */
 #define ITEM_COUNT_LABEL_R 0x8A /* right edge of the count label over each column, relative to the window */
+#if VERSION_JP
+#define ITEM_COUNT_LABEL_X 0x77 /* JP: "NUM" over each column, relative to the window */
+#define ITEM_TAB_X0 0x16 /* JP: the first tab's text, relative to the window, and the step to the next */
+#define ITEM_TAB_STEP 0x3E
+#define ITEM_KWEH_TEXT_X 0x1C /* JP: "Kweeeh!" in its window */
+extern u8 D_801F3084_jp[]; /* "ARRANGE" */
+#define s_menuItemArrangeTitle D_801F3084_jp
+#endif
 #define ITEM_ICON_X 0x18 /* row: item icon (key items: the name), relative to the column */
 #define ITEM_NAME_X 0x28 /* row: item name */
 #define ITEM_COUNT_DX 0x6C /* row: count digits, relative to the icon */
@@ -76,7 +84,15 @@ enum { KEY_VIEW_NONE, KEY_VIEW_OPENING, KEY_VIEW_SHOWN, KEY_VIEW_CLOSING }; /* I
 #define KEY_VIEW_Y 0x41
 #define KEY_VIEW_W 0xB0
 #define KEY_VIEW_H 0x80
+#if VERSION_JP /* (JP: the picture at (0,256), s_menuItemKeyImageRect) */
+#define KEY_VIEW_V 0
+#define KEY_VIEW_TPAGE_X 0
+#define KEY_VIEW_TPAGE_Y 0x100
+#else
 #define KEY_VIEW_V 0x80 /* card texture v (its tpage is the font page) */
+#define KEY_VIEW_TPAGE_X VRAM_FONT_X
+#define KEY_VIEW_TPAGE_Y VRAM_FONT_Y
+#endif
 #define KEY_VIEW_CLUT_X 0x3C0 /* card CLUT; the shadow's CLUT is the next row */
 #define KEY_VIEW_CLUT_Y 0x1B0
 #define KEY_VIEW_SHADOW_D 3 /* drop shadow strips along the bottom and right edges, offset by this */
@@ -134,6 +150,11 @@ extern void (*s_menuItemInput[])(void);
 extern u8 s_menuItemTargetClose[2][0x10];
 extern RECT s_menuItemKeyClutRect;
 extern RECT s_menuItemKeyImageRect;
+#if VERSION_JP /* (JP: s_menuItemKeyImageRect is (0,256) 44x128; that VRAM block is saved here and restored on exit) */
+extern RECT D_801F313C_jp; /* the same rect, menuItem_restoreVram's */
+#define s_menuItemSavedRect D_801F313C_jp
+#define MENU_ITEM_VRAM_SAVE PSX_RAM(u32 *, 0x801FB2C0)
+#endif
 extern u8 s_menuItemKeyImage[];
 
 extern s32 s_menuItemTabX[3];

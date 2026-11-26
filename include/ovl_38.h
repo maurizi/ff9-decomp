@@ -150,8 +150,13 @@ extern u8 s_menuStatusPageLabel[];
 /* status page tables in .data */
 extern u8 s_menuStatusCmds[4];       /* [1], [2] patched per character */
 extern u8 s_menuStatusCharCmds[][2];     /* by ability table row */
+#if VERSION_JP /* (JP: the labels' strings, drawn with text_buildSmall) */
+extern u8 *s_menuStatusBaseStatText[4];
+extern u8 *s_menuStatusBattleStatText[5];
+#else
 extern s32 s_menuStatusBaseStatText[4];      /* text ids */
 extern s32 s_menuStatusBattleStatText[5];      /* text ids */
+#endif
 
 /* local copy of the battle command table (built on the stack from .rodata). s_menuStatusCmdTable is byte-identical
  * to ovl_0b's g_btlCmdTable (0x240 bytes, 48 entries; Unk800FD56C there), so the members follow that struct; ovl_38
@@ -176,6 +181,8 @@ typedef struct {
     u8 s[0x158];
 #elif VERSION_FR
     u8 s[0x14F];
+#elif VERSION_JP
+    u8 s[0xF4];
 #else
     u8 s[0x11E];
 #endif
@@ -207,7 +214,25 @@ void menuStatus_closeAbilityPages(void);
 void menuStatus_onMemberSwitched(void);
 void menuStatus_updateHelp(void);
 
+#if VERSION_JP
+/* JP: halfwidth-katakana / ASCII labels in .data (the US build takes them from g_statusMenuText or the label table) */
+extern u8 D_801EFB1C_jp[]; /* "ﾄﾗﾝｽｹﾞｰｼﾞ" (Trance gauge) */
+extern u8 D_801EFB28_jp[]; /* "EXP" */
+extern u8 D_801EFB2C_jp[]; /* "@ﾂｷﾞﾉ" (next) */
+extern u8 D_801EFB34_jp[]; /* "@ﾏﾃﾞ" (until) */
+extern u8 *D_801EFB3C_jp[]; /* the equipment slots' labels ("@ﾌﾞｷ   :" ...) */
+extern u8 D_801EFB50_jp[]; /* "ABILITY" */
+#define s_menuStatusTranceLabel D_801EFB1C_jp
+#define s_menuStatusExpLabel D_801EFB28_jp
+#define s_menuStatusNextLabel D_801EFB2C_jp
+#define s_menuStatusUntilLabel D_801EFB34_jp
+#define s_menuStatusEquipLabels D_801EFB3C_jp
+#define s_menuStatusAbilityLabel D_801EFB50_jp
+#define STATUS_NEXT_LV_X 0x8A /* JP: "next" + the level sprite + "until" */
+#define STATUS_NEXT_UNTIL_X 0x98
+#else
 extern const u8 s_menuStatusColon[]; /* name strings */
+#endif
 
 /* German and French layout over the defaults above */
 #if VERSION_DE || VERSION_FR
@@ -223,6 +248,20 @@ extern const u8 s_menuStatusColon[]; /* name strings */
 #define STATUS_EXP_X 0xAA
 #undef STATUS_NEXT_X
 #define STATUS_NEXT_X 0xB1
+#endif
+
+/* Japanese layout over the defaults above (no slot sprites before the equipment) */
+#if VERSION_JP
+#undef STATUS_TRANCE_LABEL_Y
+#define STATUS_TRANCE_LABEL_Y 0x3D
+#undef STATUS_EQUIP_ICON_X
+#define STATUS_EQUIP_ICON_X 0xA6
+#undef STATUS_EQUIP_NAME_X
+#define STATUS_EQUIP_NAME_X 0xB6
+#undef STATUS_HELP_X
+#define STATUS_HELP_X 0xEA
+#undef STATUS_HELP_Y
+#define STATUS_HELP_Y 0x72
 #endif
 
 #endif

@@ -1,0 +1,11 @@
+# ovl_33 objects built from C for JP (tools/gen_version.py forced_objects; docs/jp-build.md, Phase B)
+rodata 0x4 menu_ability
+rodata 0x6C4 menu_equip
+text 0x844 menu_ability
+text 0x31D4 menu_equip
+sym s_menuEquipSlotLabel 0x801F7940  # (JP: string pointers)
+sym s_menuEquipBaseStatText 0x801F7954
+sym s_menuEquipBattleStatText 0x801F7964
+sym s_menuEquipColon none
+sym menuEquip_drawStatLabel none
+sym s_menuAbilityInput 0x801F3270

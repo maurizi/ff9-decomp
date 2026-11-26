@@ -1,0 +1,6 @@
+# ovl_38 objects built from C for JP (tools/gen_version.py forced_objects; docs/jp-build.md, Phase B)
+rodata 0x4 ovl_38
+text 0x4C4 ovl_38
+sym s_menuStatusBaseStatText 0x801EFAF8  # (JP: string pointers)
+sym s_menuStatusBattleStatText 0x801EFB08
+sym s_menuStatusColon none     # (JP: the slot labels end with their colon)

@@ -1,0 +1,7 @@
+# ovl_34 objects built from C for JP (tools/gen_version.py forced_objects; docs/jp-build.md, Phase B)
+rodata 0x4 ovl_34
+text 0x8BC ovl_34
+sym menuConfig_drawWindowColorRow 0x801F0800
+sym menuConfig_drawTargetWindowRow 0x801F0874
+sym menuConfig_drawVibrationRow 0x801F08E8
+sym menuConfig_drawText none  # (JP: every label is a string)

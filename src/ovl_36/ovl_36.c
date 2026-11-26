@@ -1,5 +1,6 @@
 #include "ovl_36.h"
 
+#if !VERSION_JP /* (JP: "P" is a literal of menuCard_drawInfo, the RECTs and the text bank come after its labels) */
 INCLUDE_RODATA("asm/us/ovl_36/nonmatchings/ovl_36", s_menuCardPointsUnit);
 
 INCLUDE_RODATA("asm/us/ovl_36/nonmatchings/ovl_36", s_menuCardSlotClutRect);
@@ -8,6 +9,7 @@ INCLUDE_RODATA("asm/us/ovl_36/nonmatchings/ovl_36", s_menuCardSlotRect);
 
 /* text bank for this menu (count + {offset, info} table, then strings) */
 INCLUDE_RODATA("asm/us/ovl_36/nonmatchings/ovl_36", g_cardMenuText);
+#endif
 
 void menuCard_init(void) {
     s32 i;
@@ -53,12 +55,12 @@ void menuCard_inputGrid(void) {
     s32 dir;
 
     cur = s_menuCard.col * CARD_GRID_ROWS + s_menuCard.row;
-    if (g_padRepeat & BTN_CIRCLE) {
+    if (g_padRepeat & BTN_CANCEL) {
         snd_playSe(SE_CANCEL);
         menuScreen_open(0);
         return;
     }
-    if (g_padRepeat & BTN_CROSS) {
+    if (g_padRepeat & BTN_CONFIRM) {
         menuCard_openDiscard();
         return;
     }
@@ -104,7 +106,11 @@ void menuCard_openDiscard(void) {
         win_setDrawContent(s_menuCard.discardWin, menuCard_drawDiscardWindow);
         win_setOnOpened(s_menuCard.discardWin, menuCard_onDiscardOpened);
         win_setOnClosed(s_menuCard.discardWin, menuCard_onDiscardClosed);
+#if VERSION_JP
+        win_setTitle(s_menuCard.discardWin, (s32)s_menuCardDiscardTitle);
+#else
         win_setTitle(s_menuCard.discardWin, g_labelTrash);
+#endif
         win_setShadow(s_menuCard.discardWin, 1);
         return;
     }
@@ -129,6 +135,17 @@ void menuCard_drawGrid(void) {
     rect = &s_menuCard.gridRect;
     total = card_countAll();
     kinds = card_countKinds();
+#if VERSION_JP /* (JP: "Stock" and "Type" as halfwidth-katakana labels at fixed places) */
+    ui_drawLabel(rect->x + CARD_LABEL_X, rect->y + WIN_TITLE_Y, CARD_OTZ_WIN, (s32)"CARD", UI_LABEL_NORMAL);
+    win_drawBox(rect, CARD_OTZ_WIN, WIN_STYLE_LINE_RULE);
+    win_drawShadow(rect, CARD_OTZ_WIN, WIN_STYLE_LINE_RULE);
+    ui_drawSmallDigits(rect->x + CARD_STOCK_X, rect->y + CARD_COUNT_LABEL_Y, CARD_OTZ_TEXT, "@\xBC\xAE\xBC\xDE\xBD\xB3:", TEXT_PAL_WHITE); /* "ｼｮｼﾞｽｳ:" (owned) */
+    ui_drawSmallDigits(rect->x + CARD_TYPE_LABEL_X, rect->y + CARD_COUNT_LABEL_Y, CARD_OTZ_TEXT, "@\xBC\xAD\xD9\xB2:", TEXT_PAL_WHITE); /* "ｼｭﾙｲ:" (kinds) */
+    text_formatNumber(total, numText, 3, TEXT_NUM_ASCII);
+    ui_drawDigits(rect->x + CARD_STOCK_DIGITS_X, rect->y + CARD_COUNT_DIGITS_Y, CARD_OTZ_TEXT, numText, DIGITS_WHITE);
+    text_formatNumber(kinds, numText, 3, TEXT_NUM_ASCII);
+    ui_drawDigits(rect->x + CARD_TYPE_X, rect->y + CARD_COUNT_DIGITS_Y, CARD_OTZ_TEXT, numText, DIGITS_WHITE);
+#else
     ui_drawLabel(rect->x + CARD_LABEL_X, rect->y + WIN_TITLE_Y, CARD_OTZ_WIN, g_labelCard, UI_LABEL_NORMAL);
     win_drawBox(rect, CARD_OTZ_WIN, WIN_STYLE_LINE_RULE);
     win_drawShadow(rect, CARD_OTZ_WIN, WIN_STYLE_LINE_RULE);
@@ -142,6 +159,7 @@ void menuCard_drawGrid(void) {
     text_formatNumber(kinds, numText, 3, TEXT_NUM_ASCII);
     ui_drawDigits(rect->x + CARD_TYPE_X, rect->y + CARD_COUNT_DIGITS_Y, CARD_OTZ_TEXT, numText, DIGITS_WHITE);
     text_drawBlock(rect->x - (w - k2), rect->y + CARD_COUNT_TEXT_Y, CARD_OTZ_TEXT, label, TEXT_PAL_WHITE);
+#endif
     for (cardId = 0, i = 0, x = CARD_CELL_X; i < CARD_GRID_COLS; i++, x += CARD_CELL_PITCH) {
         for (j = 0, y = CARD_CELL_Y; j < CARD_GRID_ROWS; j++, y += CARD_CELL_PITCH) {
             menuCard_drawCell(rect->x + x, rect->y + y, CARD_OTZ_TEXT, cardId);
@@ -176,6 +194,26 @@ void menuCard_drawInfo(void) {
         drawCount = CARD_RECORD_MAX;
     }
     rank = s_menuCard.rank;
+#if VERSION_JP /* (JP: the labels halfwidth katakana / ASCII, the counts at a fixed place) */
+    ui_drawLabel(rect->x + CARD_LABEL_X, rect->y + WIN_TITLE_Y, CARD_OTZ_WIN, (s32)"INFO", UI_LABEL_NORMAL);
+    win_drawBox(rect, CARD_OTZ_WIN, WIN_STYLE_BEVEL);
+    win_drawShadow(rect, CARD_OTZ_SHADOW, WIN_STYLE_BEVEL);
+    ui_drawEtchedLine(rect->x + 4, rect->y + CARD_INFO_DIV_Y, CARD_OTZ_TEXT, rect->w - 9);
+    text_formatNumber(s_menuCard.points[CARD_PTS_TOTAL], numText, 4, TEXT_NUM_ASCII);
+    ui_drawSmallDigits(rect->x + CARD_INFO_LABEL_X, rect->y + CARD_INFO_POINTS_Y, CARD_OTZ_TEXT, "\xBA\xDA\xB8\xC0\xB0\xBD\xDE\xDA\xCD\xDE\xD9:", TEXT_PAL_WHITE); /* "ｺﾚｸﾀｰｽﾞﾚﾍﾞﾙ:" (collector's level) */
+    ui_drawSmallDigits(rect->x + CARD_INFO_POINTS_X, rect->y + CARD_INFO_POINTS_Y, CARD_OTZ_TEXT, numText, TEXT_PAL_WHITE);
+    ui_drawSmallDigits(rect->x + CARD_INFO_UNIT_X, rect->y + CARD_INFO_UNIT_Y, CARD_OTZ_TEXT, "P", TEXT_PAL_WHITE);
+    text_drawBlock(rect->x + CARD_INFO_LABEL_X, rect->y + CARD_INFO_RANK_Y, CARD_OTZ_TEXT, text_get(rank), TEXT_PAL_WHITE);
+    ui_drawSmallDigits(rect->x + CARD_INFO_RECORD_X, rect->y + (CARD_INFO_RECORD_Y + 4), CARD_OTZ_TEXT, "WIN :", TEXT_PAL_WHITE);
+    ui_drawSmallDigits(rect->x + CARD_INFO_RECORD_X, rect->y + (CARD_INFO_RECORD_Y + CARD_INFO_RECORD_H + 4), CARD_OTZ_TEXT, "LOSE:", TEXT_PAL_WHITE);
+    ui_drawSmallDigits(rect->x + CARD_INFO_RECORD_X, rect->y + (CARD_INFO_RECORD_Y + 2 * CARD_INFO_RECORD_H + 4), CARD_OTZ_TEXT, "DRAW:", TEXT_PAL_WHITE);
+    text_formatNumber(winCount, numText, 5, TEXT_NUM_ASCII);
+    ui_drawSmallDigits(rect->x + CARD_INFO_COUNT_X, rect->y + (CARD_INFO_RECORD_Y + 4), CARD_OTZ_TEXT, numText, TEXT_PAL_WHITE);
+    text_formatNumber(lossCount, numText, 5, TEXT_NUM_ASCII);
+    ui_drawSmallDigits(rect->x + CARD_INFO_COUNT_X, rect->y + (CARD_INFO_RECORD_Y + CARD_INFO_RECORD_H + 4), CARD_OTZ_TEXT, numText, TEXT_PAL_WHITE);
+    text_formatNumber(drawCount, numText, 5, TEXT_NUM_ASCII);
+    ui_drawSmallDigits(rect->x + CARD_INFO_COUNT_X, rect->y + (CARD_INFO_RECORD_Y + 2 * CARD_INFO_RECORD_H + 4), CARD_OTZ_TEXT, numText, TEXT_PAL_WHITE);
+#else
     ui_drawLabel(rect->x + CARD_LABEL_X, rect->y + WIN_TITLE_Y, CARD_OTZ_WIN, g_labelInfo, UI_LABEL_NORMAL);
     win_drawBox(rect, CARD_OTZ_WIN, WIN_STYLE_BEVEL);
     win_drawShadow(rect, CARD_OTZ_SHADOW, WIN_STYLE_BEVEL);
@@ -196,6 +234,7 @@ void menuCard_drawInfo(void) {
     ui_drawSmallDigits(rect->x + w, rect->y + (CARD_INFO_RECORD_Y + CARD_INFO_RECORD_H + 4), CARD_OTZ_TEXT, numText, TEXT_PAL_WHITE);
     text_formatNumber(drawCount, numText, 5, TEXT_NUM_ASCII);
     ui_drawSmallDigits(rect->x + w, rect->y + (CARD_INFO_RECORD_Y + 2 * CARD_INFO_RECORD_H + 4), CARD_OTZ_TEXT, numText, TEXT_PAL_WHITE);
+#endif
 }
 
 void menuCard_drawCardStack(s32 id) {
@@ -592,8 +631,8 @@ void menuCard_inputDiscard(void) {
     s32 cur;
 
     cur = s_menuCard.col * CARD_GRID_ROWS + s_menuCard.row;
-    if (g_padRepeat & (BTN_CIRCLE | BTN_CROSS)) {
-        if ((g_padRepeat & BTN_CROSS) && s_menuCard.discardCursor == CARD_DISCARD_YES) {
+    if (g_padRepeat & (BTN_CANCEL | BTN_CONFIRM)) {
+        if ((g_padRepeat & BTN_CONFIRM) && s_menuCard.discardCursor == CARD_DISCARD_YES) {
             snd_playSe(SE_CURSOR);
             card_remove(cur, s_menuCard.shown[cur]);
             menuCard_refresh();
@@ -616,7 +655,11 @@ void menuCard_drawCardInfo(void) {
     s32 cur;
 
     cur = s_menuCard.col * CARD_GRID_ROWS + s_menuCard.row;
+#if VERSION_JP
+    ui_drawLabel(rect->x + CARD_LABEL_X, rect->y + WIN_TITLE_Y, CARD_OTZ_WIN, (s32)"CARD INFO", UI_LABEL_NORMAL);
+#else
     ui_drawLabel(rect->x + CARD_LABEL_X, rect->y + WIN_TITLE_Y, CARD_OTZ_WIN, g_labelCardInfo, UI_LABEL_NORMAL);
+#endif
     if (imgCache->shown != CARD_NONE) {
         if (imgCache->shown != cur && imgCache->fading != 0) {
             menuCard_drawCardStack(imgCache->prev);
@@ -629,6 +672,14 @@ void menuCard_drawCardInfo(void) {
     win_drawBox(rect, CARD_OTZ_WIN, WIN_STYLE_BEVEL);
     win_drawShadow(rect, CARD_OTZ_SHADOW, WIN_STYLE_BEVEL);
 }
+
+#if VERSION_JP
+INCLUDE_RODATA("asm/us/ovl_36/nonmatchings/ovl_36", s_menuCardSlotClutRect);
+
+INCLUDE_RODATA("asm/us/ovl_36/nonmatchings/ovl_36", s_menuCardSlotRect);
+
+INCLUDE_RODATA("asm/us/ovl_36/nonmatchings/ovl_36", g_cardMenuText);
+#endif
 
 void menuCard_drawCard(s32 x, s32 y, s32 z, s32 id, s32 dim, u8 flag) {
     CardEntry *card;

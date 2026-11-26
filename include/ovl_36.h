@@ -46,6 +46,20 @@
 #define CARD_INFO_RECORD_Y 0x26 /* Win, Lose, Draw rows (counts 4 lower) */
 #define CARD_INFO_RECORD_H 0xA
 #define CARD_INFO_RECORD_GAP 0xB /* counts start this far after the widest label */
+#if VERSION_JP /* (JP layout: fixed places for the labels and counts) */
+extern u8 D_801F3008_jp[]; /* "TRASH", the discard window's title */
+#define s_menuCardDiscardTitle D_801F3008_jp
+#define CARD_COUNT_LABEL_Y 0xA6 /* "ｼｮｼﾞｽｳ:" / "ｼｭﾙｲ:" under the grid */
+#define CARD_TYPE_LABEL_X 0x5C
+#define CARD_STOCK_DIGITS_X 0x33
+#define CARD_INFO_LABEL_X 0xE /* "ｺﾚｸﾀｰｽﾞﾚﾍﾞﾙ:" and the rank name */
+#define CARD_INFO_RECORD_X 0x20 /* "WIN :" "LOSE:" "DRAW:" */
+#define CARD_INFO_COUNT_X 0x47 /* their counts */
+#undef CARD_INFO_POINTS_X
+#define CARD_INFO_POINTS_X 0x58
+#undef CARD_INFO_UNIT_X
+#define CARD_INFO_UNIT_X 0x76
+#endif
 #define CARD_CARDINFO_WIN_X 0xAA /* CARD INFO window: the card stack */
 #define CARD_CARDINFO_WIN_Y 0x76
 #define CARD_CARDINFO_WIN_W 0x8A

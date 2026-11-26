@@ -146,12 +146,23 @@ extern TweenDef s_menuConfigSubOpen; /* custom windows slide in */
 extern TweenDef s_menuConfigPadMapClose; /* button mapping window slides out, then menuConfig_closeSubWindow */
 extern TweenDef s_menuConfigBattleControlClose; /* port window slides out, then menuConfig_closeSubWindow */
 extern s32 s_menuConfigPadBits[PAD_SLOT_COUNT]; /* pad bit per button mapping slot: Cross, Circle, Triangle, Square, L1, R1, L2, R2 */
+#if VERSION_JP /* (JP: the strings) */
+extern u8 *s_menuConfigSlowText;
+extern u8 *s_menuConfigFastText;
+#else
 extern s32 s_menuConfigSlowText; /* text id "Slow" (slider left label) */
 extern s32 s_menuConfigFastText; /* text id "Fast" (slider right label) */
+#endif
 extern u8 s_menuConfigPadArrow[];
 typedef struct {
+#if VERSION_JP /* (JP: the action's name) */
+    u8 *text;
+    u8 icon;
+    u8 pad5[3];
+#else
     u8 text; /* action name text id */
     u8 icon; /* button sprite */
+#endif
 } ConfigPadEntry;
 extern ConfigPadEntry s_menuConfigPadActions[PAD_SLOT_COUNT];
 
@@ -160,8 +171,13 @@ void help_nullHandler(void); /* empty function, passed to help_setCallback as a 
 extern s32 g_menuScreenFrame; /* = g_menuScreen.unk4, referenced by its own name */
 
 typedef struct {
+#if VERSION_JP /* (JP: the strings) */
+    u8 *title;
+    u8 *options[2];
+#else
     u8 title;      /* title text id */
     u8 options[3]; /* option text ids */
+#endif
 } ConfigText;
 extern ConfigText s_menuConfigRowText[CONFIG_ROW_COUNT];
 extern void (*s_menuConfigSubInput[])(void);
@@ -226,6 +242,32 @@ typedef struct {
 } LineWords;
 extern u32 s_menuConfigSliderColors[3]; /* gauge line colours */
 extern RECT s_menuConfigSliderTexWindow; /* gauge texture window */
+
+/* row title */
+#if VERSION_JP
+#define CONFIG_DRAW_TITLE(rect, otz, row, pal) \
+    menuConfig_drawSmallText((rect)->x + CONFIG_ROW_TITLE_X, (rect)->y + CONFIG_ROW_TEXT_Y, otz, s_menuConfigRowText[row].title, pal)
+#else
+#define CONFIG_DRAW_TITLE(rect, otz, row, pal) \
+    menuConfig_drawText((rect)->x + CONFIG_ROW_TITLE_X, (rect)->y + CONFIG_ROW_TEXT_Y, otz, s_menuConfigRowText[row].title, pal)
+#endif
+
+/* Japanese layout over the defaults above */
+#if VERSION_JP
+extern const u8 s_menuConfigTitle[], s_menuConfigNewLabel[], s_menuConfigNormalLabel[];
+#undef CONFIG_CHOICE_W
+#define CONFIG_CHOICE_W 0x60
+#undef CONFIG_SLIDER_W
+#define CONFIG_SLIDER_W 0x78
+#undef CONFIG_SLOW_R
+#define CONFIG_SLOW_R 0x8C
+#undef CONFIG_SLIDER_X
+#define CONFIG_SLIDER_X 0x8E
+#undef CONFIG_FAST_X
+#define CONFIG_FAST_X 0x111
+#undef CONFIG_SPRITE_PORT2
+#define CONFIG_SPRITE_PORT2 0xF9 /* (JP: the controller icon next to CONFIG_SPRITE_PORT1) */
+#endif
 
 /* Functions called before (or without) a declaration in scope (tools/decl_check.py --protos) */
 void config_apply(void); /* main */

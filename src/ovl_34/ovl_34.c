@@ -1,5 +1,51 @@
 #include "ovl_34.h"
 
+#if VERSION_JP
+/* JP: the labels, halfwidth katakana / ASCII ('@' a narrow space). The option tables in .data (s_menuConfigRowText,
+ * s_menuConfigPadActions, s_menuConfigSlowText, ...) point to them, so they stay in this order */
+const u8 s_menuConfigJpStr0[] = "\xCA\xDE\xB2\xCC\xDE\xDA\xB0\xBC\xAE\xDD"; /* ﾊﾞｲﾌﾞﾚｰｼｮﾝ */
+const u8 s_menuConfigJpStr1[] = "@\xC2\xC8\xC6\xCB\xAE\xB3\xBC\xDE"; /* @ﾂﾈﾆﾋｮｳｼﾞ */
+const u8 s_menuConfigJpStr2[] = "\xC0\xB0\xB9\xDE\xAF\xC4\xB3\xB2\xDD\xC4\xDE\xB3"; /* ﾀｰｹﾞｯﾄｳｲﾝﾄﾞｳ */
+const u8 s_menuConfigJpStr3[] = "\xB8\xD7\xBC\xAF\xB8"; /* ｸﾗｼｯｸ */
+const u8 s_menuConfigJpStr4[] = "\xB3\xB2\xDD\xC4\xDE\xB3\xB6\xD7\xB0"; /* ｳｲﾝﾄﾞｳｶﾗｰ */
+const u8 s_menuConfigJpStr5[] = "OFF"; /* OFF */
+const u8 s_menuConfigJpStr6[] = "ON"; /* ON */
+const u8 s_menuConfigJpStr7[] = "HERE\xB1\xB2\xBA\xDD"; /* HEREｱｲｺﾝ */
+const u8 s_menuConfigJpStr8[] = "\xCC\xA8\xB0\xD9\xC4\xDE\xD2\xAF\xBE\xB0\xBC\xDE"; /* ﾌｨｰﾙﾄﾞﾒｯｾｰｼﾞ */
+const u8 s_menuConfigJpStr9[] = "\xCA\xDE\xC4\xD9\xBD\xCB\xDF\xB0\xC4\xDE"; /* ﾊﾞﾄﾙｽﾋﾟｰﾄﾞ */
+const u8 s_menuConfigJpStr10[] = "\xC0\xDE\xAF\xBC\xAD"; /* ﾀﾞｯｼｭ */
+const u8 s_menuConfigJpStr11[] = "@\xB1\xD9\xB8"; /* @ｱﾙｸ */
+const u8 s_menuConfigJpStr12[] = "@\xC2\xB3\xBC\xDE\xAE\xB3\xB2\xC4\xDE\xB3"; /* @ﾂｳｼﾞｮｳｲﾄﾞｳ */
+const u8 s_menuConfigJpStr13[] = "\xB7\xAC\xD7\xB8\xC0@\xBF\xB3\xBB"; /* ｷｬﾗｸﾀ@ｿｳｻ */
+const u8 s_menuConfigJpStr14[] = "@\xBA\xC3\xB2"; /* @ｺﾃｲ */
+const u8 s_menuConfigJpStr15[] = "\xB5\xB0\xC4"; /* ｵｰﾄ */
+const u8 s_menuConfigJpStr16[] = "\xCA\xDE\xC4\xD9\xB6\xD2\xD7"; /* ﾊﾞﾄﾙｶﾒﾗ */
+const u8 s_menuConfigJpStr17[] = "\xB3\xB4\xB2\xC4"; /* ｳｴｲﾄ */
+const u8 s_menuConfigJpStr18[] = "\xB1\xB8\xC3\xA8\xCC\xDE"; /* ｱｸﾃｨﾌﾞ */
+const u8 s_menuConfigJpStr19[] = "ATB"; /* ATB */
+const u8 s_menuConfigJpStr20[] = "@\xB7\xB5\xB8"; /* @ｷｵｸ */
+const u8 s_menuConfigJpStr21[] = "@\xBC\xAE\xB7"; /* @ｼｮｷ */
+const u8 s_menuConfigJpStr22[] = "\xB6\xB0\xBF\xD9@\xB7\xB5\xB8"; /* ｶｰｿﾙ@ｷｵｸ */
+const u8 s_menuConfigJpStr23[] = "\xB6\xBD\xC0\xD1"; /* ｶｽﾀﾑ */
+const u8 s_menuConfigJpStr24[] = "\xC9\xB0\xCF\xD9"; /* ﾉｰﾏﾙ */
+const u8 s_menuConfigJpStr25[] = "\xBA\xDD\xC4\xDB\xB0\xD7"; /* ｺﾝﾄﾛｰﾗ */
+const u8 s_menuConfigJpStr26[] = "\xD3\xC9\xD7\xD9"; /* ﾓﾉﾗﾙ */
+const u8 s_menuConfigJpStr27[] = "\xBD\xC3\xDA\xB5"; /* ｽﾃﾚｵ */
+const u8 s_menuConfigJpStr28[] = "\xBB\xB3\xDD\xC4\xDE"; /* ｻｳﾝﾄﾞ */
+const u8 s_menuConfigTitle[] = "CONFIG"; /* CONFIG */
+const u8 s_menuConfigJpStr29[] = "@\xB5\xBF\xB2"; /* @ｵｿｲ */
+const u8 s_menuConfigJpStr30[] = "@\xCA\xD4\xB2"; /* @ﾊﾔｲ */
+const u8 s_menuConfigJpStr31[] = "@\xBC\xC3\xDD\xB7\xD8\xB6\xB4"; /* @ｼﾃﾝｷﾘｶｴ */
+const u8 s_menuConfigJpStr32[] = "\xB6\xD2\xD7@\xBA\xC3\xB2"; /* ｶﾒﾗ@ｺﾃｲ */
+const u8 s_menuConfigJpStr33[] = "\xB6\xD2\xD7@\xB6\xB2\xC3\xDD"; /* ｶﾒﾗ@ｶｲﾃﾝ */
+const u8 s_menuConfigJpStr34[] = "\xB6\xB0\xC4\xDE/\xD3\xB0\xB8\xDE\xD8@\xD6\xCB\xDE\xC0\xDE\xBC"; /* ｶｰﾄﾞ/ﾓｰｸﾞﾘ@ﾖﾋﾞﾀﾞｼ */
+const u8 s_menuConfigJpStr35[] = "\xD2\xC6\xAD\xB0"; /* ﾒﾆｭｰ */
+const u8 s_menuConfigJpStr36[] = "\xB7\xAC\xDD\xBE\xD9/\xC0\xDE\xAF\xBC\xAD"; /* ｷｬﾝｾﾙ/ﾀﾞｯｼｭ */
+const u8 s_menuConfigJpStr37[] = "@\xB9\xAF\xC3\xB2/\xCA\xC5\xBD/\xBC\xD7\xCD\xDE\xD9"; /* @ｹｯﾃｲ/ﾊﾅｽ/ｼﾗﾍﾞﾙ */
+const u8 s_menuConfigNewLabel[] = "NEW"; /* NEW */
+const u8 s_menuConfigNormalLabel[] = "NORMAL"; /* NORMAL */
+#endif
+
 void menuConfig_init(void) {
     ConfigMenu *menu;
     s32 i;
@@ -65,12 +111,12 @@ void menuConfig_inputList(void) {
     s32 dir;
 
     if (menu->sliderDir == 0 && menu->list.scroll == 0) {
-        if (g_padRepeat & BTN_CIRCLE) {
+        if (g_padRepeat & BTN_CANCEL) {
             snd_playSe(SE_CANCEL);
             menuScreen_open(0);
             return;
         }
-        if (g_padRepeat & BTN_CROSS) {
+        if (g_padRepeat & BTN_CONFIRM) {
             menuConfig_openSubWindow();
             return;
         }
@@ -121,7 +167,7 @@ void menuConfig_inputBattleControl(void) {
     s32 i;
 
     if (!menuConfig_isWindowMoving()) {
-        if (g_padRepeat & BTN_CIRCLE) {
+        if (g_padRepeat & BTN_CANCEL) {
             snd_playSe(SE_CANCEL);
             for (i = 0; i < 2; i++) {
                 tween_start(&s_menuConfig.wins[i], &s_menuConfigBattleControlClose, 0);
@@ -153,15 +199,24 @@ void menuConfig_drawPadMap(void) {
     RECT *r2;
     s32 i = 0;
 
+#if VERSION_JP
+    ui_drawLabel(rect->x + CONFIG_PAD_NEW_LABEL_X, rect->y + WIN_TITLE_Y, CONFIG_OTZ_SUB_TEXT, (s32)s_menuConfigNewLabel, UI_LABEL_NORMAL);
+    ui_drawLabel(rect->x + CONFIG_PAD_NORMAL_LABEL_X, rect->y + WIN_TITLE_Y, CONFIG_OTZ_SUB_TEXT, (s32)s_menuConfigNormalLabel, UI_LABEL_NORMAL);
+#else
     ui_drawLabel(rect->x + CONFIG_PAD_NEW_LABEL_X, rect->y + WIN_TITLE_Y, CONFIG_OTZ_SUB_TEXT, g_winLabelStrings.labelNew, UI_LABEL_NORMAL);
     ui_drawLabel(rect->x + CONFIG_PAD_NORMAL_LABEL_X, rect->y + WIN_TITLE_Y, CONFIG_OTZ_SUB_TEXT, g_winLabelStrings.labelNormal, UI_LABEL_NORMAL);
+#endif
     r2 = &s_menuConfig.wins[1].rect;
     text_drawBlock(r2->x + CONFIG_EXIT_TEXT_X, r2->y + CONFIG_EXIT_TEXT_Y, CONFIG_OTZ_SUB_TEXT, text_get(CONFIG_TEXT_PAD_EXIT), TEXT_PAL_WHITE);
     for (; i < PAD_SLOT_COUNT; i++) {
         ui_drawSprite(rect->x + CONFIG_PAD_NEW_X, rect->y + CONFIG_PAD_ROW_Y + i * CONFIG_SUB_ROW_H, CONFIG_OTZ_SUB_TEXT, s_menuConfigPadActions[(g_gameState->padMap >> CFG_PADMAP_SHIFT(i)) & CFG_PADMAP_ACTION_MASK].icon, 0);
         menuConfig_drawSmallText(rect->x + CONFIG_PAD_ARROW_X, rect->y + (CONFIG_PAD_ROW_Y + 3) + i * CONFIG_SUB_ROW_H, CONFIG_OTZ_SUB_TEXT, s_menuConfigPadArrow, TEXT_PAL_WHITE);
         ui_drawSprite(rect->x + CONFIG_PAD_NORMAL_X, rect->y + CONFIG_PAD_ROW_Y + i * CONFIG_SUB_ROW_H, CONFIG_OTZ_SUB_TEXT, s_menuConfigPadActions[i].icon, 0);
+#if VERSION_JP
+        menuConfig_drawSmallText(rect->x + CONFIG_PAD_TEXT_X, rect->y + (CONFIG_PAD_ROW_Y + 1) + i * CONFIG_SUB_ROW_H, CONFIG_OTZ_SUB_TEXT, s_menuConfigPadActions[i].text, TEXT_PAL_WHITE);
+#else
         menuConfig_drawText(rect->x + CONFIG_PAD_TEXT_X, rect->y + (CONFIG_PAD_ROW_Y + 1) + i * CONFIG_SUB_ROW_H, CONFIG_OTZ_SUB_TEXT, s_menuConfigPadActions[i].text, TEXT_PAL_WHITE);
+#endif
     }
 }
 
@@ -355,7 +410,11 @@ void menuConfig_updateHelp(void) {
     if (s_menuConfig.editing == 0) {
         g_menuHelp.text = text_get(i + CONFIG_TEXT_ROW_HELP);
         for (j = 0; j < 2; j++) {
+#if VERSION_JP
+            text_setStringArg(j, s_menuConfigRowText[i].options[j]);
+#else
             text_setStringArg(j, text_get(s_menuConfigRowText[i].options[j]));
+#endif
         }
         return;
     }
@@ -487,7 +546,11 @@ void menuConfig_draw(void) {
 
     s_menuConfig.primFree = s_menuConfig.primBufs[g_gameState->gameData->drawBuf ^ 1] - (s_menuConfig.prim - k);
     s_menuConfig.prim = s_menuConfig.primBufs[g_gameState->gameData->drawBuf];
+#if VERSION_JP
+    ui_drawLabel(CONFIG_TITLE_LABEL_X, CONFIG_TITLE_LABEL_Y, CONFIG_OTZ_RULE, (s32)s_menuConfigTitle, UI_LABEL_NORMAL);
+#else
     ui_drawLabel(CONFIG_TITLE_LABEL_X, CONFIG_TITLE_LABEL_Y, CONFIG_OTZ_RULE, g_labelConfig, UI_LABEL_NORMAL);
+#endif
     ui_drawRule(CONFIG_LIST_X, CONFIG_RULE_Y, CONFIG_OTZ_RULE, 0, CONFIG_LIST_W, (g_gameState->config >> CFG_BIT_WINDOW_COLOR) & 1);
     menuConfig_drawRows();
     menuConfig_drawSubWindows();
@@ -584,62 +647,62 @@ void menuConfig_drawRow(RECT *rect, s32 otz, s32 i) {
 }
 
 void menuConfig_drawSoundRow(RECT *rect, s32 otz) {
-    menuConfig_drawText(rect->x + CONFIG_ROW_TITLE_X, rect->y + CONFIG_ROW_TEXT_Y, otz, s_menuConfigRowText[CONFIG_ROW_SOUND].title, TEXT_PAL_WHITE);
+    CONFIG_DRAW_TITLE(rect, otz, CONFIG_ROW_SOUND, TEXT_PAL_WHITE);
     menuConfig_drawChoice(rect, otz, (g_gameState->config >> CFG_BIT_SOUND) & 1, CONFIG_ROW_SOUND);
 }
 
 void menuConfig_drawControllerRow(RECT *rect, s32 otz) {
-    menuConfig_drawText(rect->x + CONFIG_ROW_TITLE_X, rect->y + CONFIG_ROW_TEXT_Y, otz, s_menuConfigRowText[CONFIG_ROW_CONTROLLER].title, TEXT_PAL_WHITE);
+    CONFIG_DRAW_TITLE(rect, otz, CONFIG_ROW_CONTROLLER, TEXT_PAL_WHITE);
     menuConfig_drawChoice(rect, otz, (g_gameState->config >> CFG_BIT_CONTROLLER) & 1, CONFIG_ROW_CONTROLLER);
 }
 
 void menuConfig_drawCursorRow(RECT *rect, s32 otz) {
-    menuConfig_drawText(rect->x + CONFIG_ROW_TITLE_X, rect->y + CONFIG_ROW_TEXT_Y, otz, s_menuConfigRowText[CONFIG_ROW_CURSOR].title, TEXT_PAL_WHITE);
+    CONFIG_DRAW_TITLE(rect, otz, CONFIG_ROW_CURSOR, TEXT_PAL_WHITE);
     menuConfig_drawChoice(rect, otz, (g_gameState->config >> CFG_BIT_CURSOR) & 1, CONFIG_ROW_CURSOR);
 }
 
 void menuConfig_drawAtbRow(RECT *rect, s32 otz) {
-    menuConfig_drawText(rect->x + CONFIG_ROW_TITLE_X, rect->y + CONFIG_ROW_TEXT_Y, otz, s_menuConfigRowText[CONFIG_ROW_ATB].title, TEXT_PAL_WHITE);
+    CONFIG_DRAW_TITLE(rect, otz, CONFIG_ROW_ATB, TEXT_PAL_WHITE);
     menuConfig_drawChoice(rect, otz, (g_gameState->config >> CFG_BIT_ATB) & 1, CONFIG_ROW_ATB);
 }
 
 void menuConfig_drawCameraRow(RECT *rect, s32 otz) {
-    menuConfig_drawText(rect->x + CONFIG_ROW_TITLE_X, rect->y + CONFIG_ROW_TEXT_Y, otz, s_menuConfigRowText[CONFIG_ROW_CAMERA].title, TEXT_PAL_WHITE);
+    CONFIG_DRAW_TITLE(rect, otz, CONFIG_ROW_CAMERA, TEXT_PAL_WHITE);
     menuConfig_drawChoice(rect, otz, (g_gameState->config >> CFG_BIT_CAMERA) & 1, CONFIG_ROW_CAMERA);
 }
 
 void menuConfig_drawBattleControlRow(RECT *rect, s32 otz) {
-    menuConfig_drawText(rect->x + CONFIG_ROW_TITLE_X, rect->y + CONFIG_ROW_TEXT_Y, otz, s_menuConfigRowText[CONFIG_ROW_BTL_CONTROL].title, TEXT_PAL_WHITE);
+    CONFIG_DRAW_TITLE(rect, otz, CONFIG_ROW_BTL_CONTROL, TEXT_PAL_WHITE);
     menuConfig_drawChoice(rect, otz, (g_gameState->config >> CFG_BIT_BTL_CONTROL) & 1, CONFIG_ROW_BTL_CONTROL);
 }
 
 void menuConfig_drawMovementRow(RECT *rect, s32 otz) {
-    menuConfig_drawText(rect->x + CONFIG_ROW_TITLE_X, rect->y + CONFIG_ROW_TEXT_Y, otz, s_menuConfigRowText[CONFIG_ROW_MOVEMENT].title, TEXT_PAL_WHITE);
+    CONFIG_DRAW_TITLE(rect, otz, CONFIG_ROW_MOVEMENT, TEXT_PAL_WHITE);
     menuConfig_drawChoice(rect, otz, (g_gameState->config >> CFG_BIT_MOVEMENT) & 1, CONFIG_ROW_MOVEMENT);
 }
 
 void menuConfig_drawBattleSpeedRow(RECT *rect, s32 otz) {
-    menuConfig_drawText(rect->x + CONFIG_ROW_TITLE_X, rect->y + CONFIG_ROW_TEXT_Y, otz, s_menuConfigRowText[CONFIG_ROW_BTL_SPEED].title, TEXT_PAL_WHITE);
+    CONFIG_DRAW_TITLE(rect, otz, CONFIG_ROW_BTL_SPEED, TEXT_PAL_WHITE);
     menuConfig_drawSliderRow(rect, otz, (g_gameState->config >> CFG_SHIFT_BTL_SPEED) & CFG_SPEED_MASK, CFG_BTL_SPEED_MAX, CONFIG_ROW_BTL_SPEED);
 }
 
 void menuConfig_drawMessageSpeedRow(RECT *rect, s32 otz) {
-    menuConfig_drawText(rect->x + CONFIG_ROW_TITLE_X, rect->y + CONFIG_ROW_TEXT_Y, otz, s_menuConfigRowText[CONFIG_ROW_MSG_SPEED].title, TEXT_PAL_WHITE);
+    CONFIG_DRAW_TITLE(rect, otz, CONFIG_ROW_MSG_SPEED, TEXT_PAL_WHITE);
     menuConfig_drawSliderRow(rect, otz, (g_gameState->config >> CFG_SHIFT_MSG_SPEED) & CFG_SPEED_MASK, CFG_MSG_SPEED_MAX, CONFIG_ROW_MSG_SPEED);
 }
 
 void menuConfig_drawHereIconRow(RECT *rect, s32 otz) {
-    menuConfig_drawText(rect->x + CONFIG_ROW_TITLE_X, rect->y + CONFIG_ROW_TEXT_Y, otz, s_menuConfigRowText[CONFIG_ROW_HERE_ICON].title, TEXT_PAL_WHITE);
+    CONFIG_DRAW_TITLE(rect, otz, CONFIG_ROW_HERE_ICON, TEXT_PAL_WHITE);
     menuConfig_drawChoice(rect, otz, (g_gameState->config >> CFG_BIT_HERE_ICON) & 1, CONFIG_ROW_HERE_ICON);
 }
 
 void menuConfig_drawWindowColorRow(RECT *rect, s32 otz) {
-    menuConfig_drawText(rect->x + CONFIG_ROW_TITLE_X, rect->y + CONFIG_ROW_TEXT_Y, otz, s_menuConfigRowText[CONFIG_ROW_WINDOW_COLOR].title, TEXT_PAL_WHITE);
+    CONFIG_DRAW_TITLE(rect, otz, CONFIG_ROW_WINDOW_COLOR, TEXT_PAL_WHITE);
     menuConfig_drawChoice(rect, otz, (g_gameState->config >> CFG_BIT_WINDOW_COLOR) & 1, CONFIG_ROW_WINDOW_COLOR);
 }
 
 void menuConfig_drawTargetWindowRow(RECT *rect, s32 otz) {
-    menuConfig_drawText(rect->x + CONFIG_ROW_TITLE_X, rect->y + CONFIG_ROW_TEXT_Y, otz, s_menuConfigRowText[CONFIG_ROW_TARGET_WINDOW].title, TEXT_PAL_WHITE);
+    CONFIG_DRAW_TITLE(rect, otz, CONFIG_ROW_TARGET_WINDOW, TEXT_PAL_WHITE);
     menuConfig_drawChoice(rect, otz, (g_gameState->config >> CFG_BIT_TARGET_WINDOW) & 1, CONFIG_ROW_TARGET_WINDOW);
 }
 
@@ -654,7 +717,7 @@ void menuConfig_drawVibrationRow(RECT *rect, s32 otz) {
     } else {
         sel = pal = 2;
     }
-    menuConfig_drawText(rect->x + CONFIG_ROW_TITLE_X, rect->y + CONFIG_ROW_TEXT_Y, otz, s_menuConfigRowText[CONFIG_ROW_VIBRATION].title, pal);
+    CONFIG_DRAW_TITLE(rect, otz, CONFIG_ROW_VIBRATION, pal);
     menuConfig_drawChoice(rect, otz, sel, CONFIG_ROW_VIBRATION);
 }
 
@@ -689,7 +752,11 @@ void menuConfig_drawChoice(RECT *rect, s32 otz, s32 sel, s32 item) {
     s32 i;
 
     for (i = 0; i < 2; i++) {
+#if VERSION_JP
+        menuConfig_drawSmallText(rect->x + CONFIG_CHOICE_X + i * CONFIG_CHOICE_W, rect->y + CONFIG_ROW_TEXT_Y, otz, s_menuConfigRowText[item].options[i], sel != i ? TEXT_PAL_GREY : TEXT_PAL_WHITE);
+#else
         menuConfig_drawText(rect->x + CONFIG_CHOICE_X + i * CONFIG_CHOICE_W, rect->y + CONFIG_ROW_TEXT_Y, otz, s_menuConfigRowText[item].options[i], sel != i ? TEXT_PAL_GREY : TEXT_PAL_WHITE);
+#endif
     }
 }
 
@@ -705,7 +772,9 @@ void menuConfig_drawSliderRow(RECT *rect, s32 otz, s32 value, s32 maxValue, s32 
     x = rect->x;
     y = rect->y + CONFIG_ROW_TEXT_Y;
     cur = s_menuConfig.list.top + s_menuConfig.list.cursor;
+#if !VERSION_JP
     w = text_measureWidth(text_get(s_menuConfigSlowText));
+#endif
     if (item == cur && s_menuConfig.sliderDir != 0) {
         if (s_menuConfig.sliderDir == CONFIG_SLIDE_RIGHT) {
             pos += s_menuConfig.sliderTicks * step;
@@ -713,8 +782,14 @@ void menuConfig_drawSliderRow(RECT *rect, s32 otz, s32 value, s32 maxValue, s32 
             pos += -s_menuConfig.sliderTicks * step;
         }
     }
+#if VERSION_JP /* (JP: measured here) */
+    w = text_measureSmall(s_menuConfigSlowText);
+    menuConfig_drawSmallText(x - w + CONFIG_SLOW_R, y, otz, s_menuConfigSlowText, TEXT_PAL_WHITE);
+    menuConfig_drawSmallText(x + CONFIG_FAST_X, y, otz, s_menuConfigFastText, TEXT_PAL_WHITE);
+#else
     menuConfig_drawText(x - w + CONFIG_SLOW_R, y, otz, (u8)s_menuConfigSlowText, TEXT_PAL_WHITE);
     menuConfig_drawText(x + CONFIG_FAST_X, y, otz, (u8)s_menuConfigFastText, TEXT_PAL_WHITE);
+#endif
     menuConfig_drawSlider(x + CONFIG_SLIDER_X, y, otz, pos, CONFIG_SLIDER_W);
 }
 
@@ -728,9 +803,11 @@ void menuConfig_drawIcon(s32 x, s32 y, s32 otz, s32 spriteId, u8 dim) {
     s_menuConfig.prim = ui_buildSprite(x, y, &g_ot[otz], spriteId, dim, spriteW, s_menuConfig.prim);
 }
 
+#if !VERSION_JP /* (JP: every label is a string, drawn with menuConfig_drawSmallText) */
 void menuConfig_drawText(s32 x, s32 y, s32 otz, s32 text, s32 color) {
     s_menuConfig.prim = text_buildBlock(x, y - 4, &g_ot[otz], text_get(text & 0xFF), color, s_menuConfig.prim);
 }
+#endif
 
 void menuConfig_stepWindows(void) {
     if (s_menuConfig.wins[0].anim != 0) {
