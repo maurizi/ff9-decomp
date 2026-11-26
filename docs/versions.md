@@ -6,7 +6,9 @@ version's code differs, the source says so with `#if VERSION_ES` (the Makefile d
 | VERSION | release | exe | status |
 |---|---|---|---|
 | `us` | NTSC-U 1.0 (SLUS-01251/01295/01296/01297) and 1.1 (Greatest Hits) | `SLUS_012.51` | all 20 binaries match |
-| `es` | PAL Spanish (SLES-02969/12969/22969/32969) | `SLES_029.69` | in progress (overlays: `make verify VERSION=es`) |
+| `es` | PAL Spanish (SLES-02969/12969/22969/32969) | `SLES_029.69` | all 20 binaries match (2 functions kept in asm) |
+| `it` | PAL Italian (SLES-02968...) | `SLES_029.68` | in progress |
+| `de` | PAL German (SLES-02967...) | `SLES_029.67` | in progress |
 
 US 1.1's executable and code overlays are 1.0's byte for byte; its FF9.IMG differs in one picture (dir 1,
 file 0x2718), so it needs nothing here. The PAL Italian release (SLES-02968) is a separate link of the same code as
@@ -50,3 +52,13 @@ The C names US asm paths (`INCLUDE_ASM("asm/us/...")`); for another version the 
 - The rewards' learn window takes its title from the main label table (`g_winLabelStrings.labelLearned`).
 - Layout: the equipment window's title one layer nearer, the button-map "New" label at the title x.
 - The label table `g_winLabelStrings` holds the same 54 entries, translated, at another address.
+
+## Conventions for versions
+
+- `#if VERSION_PAL` for what every PAL build shares (LibCrypt, 50 Hz timing, the 288-line picture, the PAL label
+  font, layout for longer words); `#if VERSION_ES` / `_IT` / `_DE` for one language (its strings, a position).
+- A function whose C has the version's effect but not its instruction order stays asm for that version:
+  `#if VERSION_ES && !defined(NON_MATCHING)` + `INCLUDE_ASM(...)` / `#else` + the C / `#endif`. Ports define
+  `NON_MATCHING`. `tools/progress.py` counts only what the us build sees.
+- `tools/maspsx_ff9.py` replaces maspsx in the Makefile: one ASPSX hazard rule maspsx lacks (Spanish
+  btl_setUnitFade).

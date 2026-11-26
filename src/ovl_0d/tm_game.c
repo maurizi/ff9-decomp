@@ -669,6 +669,9 @@ void tm_updatePad(TmState *tm) {
     pad_updateRepeat(0);
 }
 
+#if VERSION_ES && !defined(NON_MATCHING) /* (the R1 label's stores in another order; the C below has the same effect) */
+INCLUDE_ASM("asm/us/ovl_0d/nonmatchings/tm_game", tm_taskPlayerSelect);
+#else
 void *tm_taskPlayerSelect(u32 *ot, void *prim, TmState *tm) {
     RECT nameRect;
     TmCard *card;
@@ -714,7 +717,7 @@ void *tm_taskPlayerSelect(u32 *ot, void *prim, TmState *tm) {
             sp->x0 = TM_R1_NAME_LABEL_X;
             sp->y0 = TM_R1_NAME_LABEL_Y;
             sp->v0 = 0xD0;
-#if VERSION_PAL /* (PAL: the wider translated label, set over the NTSC width) */
+#if VERSION_ES /* (Spanish: the wider translated label, set over the NTSC width) */
             sp->u0 = 0x64;
             sp->w = 0x1C;
             sp->w = 0x24;
@@ -777,6 +780,7 @@ void *tm_taskPlayerSelect(u32 *ot, void *prim, TmState *tm) {
     }
     return prim;
 }
+#endif
 
 void *tm_taskPlayerSet(u32 *ot, void *prim, TmState *tm) {
     TmCell *cell;
@@ -4645,10 +4649,10 @@ void *tm_drawStock(u32 *ot, SPRT *prim, TmState *tm) {
     AddPrim(ot + TM_OT_PANEL, prim);
     prim = (SPRT *)((DR_TPAGE *)prim + 1);
 
-    ui_drawSmallDigits(TM_STOCK_COUNT_LABEL_X, TM_STOCK_LABEL_Y, TM_OT_TEXT, "Stock:", TEXT_PAL_GREEN);
+    ui_drawSmallDigits(TM_STOCK_COUNT_LABEL_X, TM_STOCK_LABEL_Y, TM_OT_TEXT, TM_STOCK_COUNT_LABEL, TEXT_PAL_GREEN);
     text_formatNumber(g_tmStockCount, numText, 3, 3);
     ui_drawDigits(TM_STOCK_COUNT_X, TM_STOCK_VALUE_Y, TM_OT_TEXT, numText, DIGITS_WHITE);
-    ui_drawSmallDigits(TM_STOCK_TYPES_LABEL_X, TM_STOCK_LABEL_Y, TM_OT_TEXT, "Type:", TEXT_PAL_GREEN);
+    ui_drawSmallDigits(TM_STOCK_TYPES_LABEL_X, TM_STOCK_LABEL_Y, TM_OT_TEXT, TM_STOCK_TYPES_LABEL, TEXT_PAL_GREEN);
     text_formatNumber(g_tmStockTypes, numText, 3, 3);
     ui_drawDigits(TM_STOCK_TYPES_X, TM_STOCK_VALUE_Y, TM_OT_TEXT, numText, DIGITS_WHITE);
 
@@ -4721,7 +4725,7 @@ void *tm_drawStock(u32 *ot, SPRT *prim, TmState *tm) {
         ((SPRT_8 *)prim)->clut = getClut(0, TM_CLUT_BG_RIGHT);
         AddPrim(ot + TM_OT_BOARD, prim);
         prim = (SPRT *)((SPRT_8 *)prim + 1);
-        for (i = 0; i < 8; i++) {
+        for (i = 0; i < TM_RECORD_EDGES; i++) {
             setSprt8(prim);
             ((SPRT_8 *)prim)->y0 = TM_RECORD_TOP_Y;
             ((SPRT_8 *)prim)->x0 = i * 8 + TM_RECORD_EDGE_X;
@@ -4745,7 +4749,7 @@ void *tm_drawStock(u32 *ot, SPRT *prim, TmState *tm) {
             AddPrim(ot + TM_OT_BOARD, prim);
             prim = (SPRT *)((SPRT_8 *)prim + 1);
         }
-        for (i = 0; i < 3; i++) {
+        for (i = 0; i < TM_RECORD_SIDES; i++) {
             setSprt8(prim);
             ((SPRT_8 *)prim)->x0 = TM_RECORD_LEFT_X;
             ((SPRT_8 *)prim)->y0 = i * 8 + TM_RECORD_SIDE_Y;

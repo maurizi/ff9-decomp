@@ -81,9 +81,29 @@ def remaining():
     """{(binary, name)} still INCLUDE_ASM'd. The asm path in the macro names the binary."""
     names = set()
     for path in glob.glob(SRC_GLOB, recursive=True):
-        for d, n in re.findall(r'^INCLUDE_ASM\("asm/us/(\w+)/[^"]*",\s*(\w+)\);', open(path).read(), re.M):
+        for d, n in re.findall(r'^INCLUDE_ASM\("asm/us/(\w+)/[^"]*",\s*(\w+)\);', us_only(open(path).read()), re.M):
             names.add((d, n))
     return names
+
+
+def us_only(text):
+    """the source as the us build sees it, for the INCLUDE_ASM count: without `#if VERSION_ES/IT/DE/PAL` blocks
+    (another version's functions kept in asm, docs/versions.md)"""
+    out, stack = [], []
+    for line in text.split('\n'):
+        m = re.match(r'#\s*(if|ifdef|ifndef|elif|else|endif)\b(.*)', line)
+        if m:
+            kw, cond = m.groups()
+            if kw in ('if', 'ifdef', 'ifndef'):
+                stack.append(bool(re.match(r'\s*VERSION_(ES|IT|DE|PAL)\b', cond)))
+            elif kw == 'endif' and stack:
+                stack.pop()
+            elif kw in ('else', 'elif') and stack:
+                stack[-1] = False
+            continue
+        if not any(stack):
+            out.append(line)
+    return '\n'.join(out)
 
 
 LIB_LIST = "config/library_funcs.us.txt"

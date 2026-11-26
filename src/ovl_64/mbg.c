@@ -271,6 +271,9 @@ static inline s32 func_8019_decode_first(void) {
     return 1;
 }
 
+#if VERSION_ES && !defined(NON_MATCHING) /* (two lui in another order; the C below has the same effect) */
+INCLUDE_ASM("asm/us/ovl_64/nonmatchings/mbg", mbg_play);
+#else
 s32 mbg_play(u32 movie, s32 idx) {
     Ovl64Size sz;
     s32 w;
@@ -368,6 +371,7 @@ s32 mbg_play(u32 movie, s32 idx) {
     g_mbgState++;
     return func_8019_decode_first();
 }
+#endif
 
 static inline void func_8019_wait_frame(Ovl64Dec *dec) {
     volatile s32 timeout;

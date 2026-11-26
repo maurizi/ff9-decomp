@@ -857,8 +857,13 @@ enum {
 #define TM_WIN_DRAW_H 0x2B
 #define TM_WIN_LESS5_Y 0x5B   /* "You don't have 5 cards..." */
 #define TM_WIN_LESS5_H 0x2B
+#if VERSION_PAL
+#define TM_WIN_OVER100_Y 0x52
+#define TM_WIN_OVER100_H 0x3C
+#else
 #define TM_WIN_OVER100_Y 0x5B /* "You have over 100 cards..." */
 #define TM_WIN_OVER100_H 0x2A
+#endif
 #define TM_WIN_QUIT_Y 0x54    /* "End card game? Yes/No" */
 #define TM_WIN_QUIT_H 0x38
 #define TM_WIN_CONFIRM_Y 0x53 /* "Confirm selection? Yes/No" */
@@ -866,8 +871,13 @@ enum {
 #define TM_WIN_REMATCH_Y 0x54 /* "Play a rematch? Yes/No" */
 #define TM_WIN_REMATCH_H 0x39
 #define TM_WIN_DISCARD_X 0xB9 /* "Discard? Yes/No", right of the stock grid */
+#if VERSION_PAL /* (PAL: taller, for the translated text) */
+#define TM_WIN_DISCARD_Y 0x25
+#define TM_WIN_DISCARD_H 0x48
+#else
 #define TM_WIN_DISCARD_Y 0x35
 #define TM_WIN_DISCARD_H 0x38
+#endif
 #define TM_WIN_TRADE_Y 0x96   /* " Received " / " Lost " + card name */
 #define TM_WIN_TRADE_H 0x1A
 #define TM_TRADE_TEXT_CX 0x9F
@@ -913,10 +923,21 @@ enum {
 #define TM_STOCK_HELP_H 0xDE
 #define TM_STOCK_LABEL_Y 0xCB /* "Stock:" n  "Type:" n under the grid */
 #define TM_STOCK_VALUE_Y 0xC9
+#if VERSION_ES
+#define TM_STOCK_COUNT_LABEL_X 0x17
+#define TM_STOCK_COUNT_X 0x47
+#define TM_STOCK_TYPES_LABEL_X 0x63
+#define TM_STOCK_TYPES_X 0x8C
+#define TM_STOCK_COUNT_LABEL "Tienes:"
+#define TM_STOCK_TYPES_LABEL "Tipos:"
+#else
 #define TM_STOCK_COUNT_LABEL_X 0x19
 #define TM_STOCK_COUNT_X 0x43
 #define TM_STOCK_TYPES_LABEL_X 0x65
 #define TM_STOCK_TYPES_X 0x89
+#define TM_STOCK_COUNT_LABEL "Stock:"
+#define TM_STOCK_TYPES_LABEL "Type:"
+#endif
 #if VERSION_PAL /* (PAL: translated words from the text bank, each value under its word) */
 #define TM_TEXT_RECORD_WIN 8
 #define TM_TEXT_RECORD_LOSE 9
@@ -934,16 +955,33 @@ enum {
 #define TM_RECORD_LOSE_Y 0x4C
 #define TM_RECORD_DRAW_Y 0x56
 #endif
+#if VERSION_PAL /* (PAL: narrower and taller, for the values under the words) */
+#define TM_RECORD_LEFT_X 0xB9
+#define TM_RECORD_RIGHT_X 0xF1
+#define TM_RECORD_TOP_Y 0x32
+#define TM_RECORD_BOTTOM_Y 0x66
+#define TM_RECORD_EDGE_X 0xBD
+#define TM_RECORD_EDGES 7
+#define TM_RECORD_SIDE_Y 0x39
+#define TM_RECORD_SIDES 6
+#define TM_RECORD_FILL_X 0xBA
+#define TM_RECORD_FILL_Y 0x37
+#define TM_RECORD_FILL_W 0x3E
+#define TM_RECORD_FILL_H 0x32
+#else
 #define TM_RECORD_LEFT_X 0xB5  /* its frame: 8 x 8 corners and edges */
 #define TM_RECORD_RIGHT_X 0xF6
 #define TM_RECORD_TOP_Y 0x3D
 #define TM_RECORD_BOTTOM_Y 0x5A
-#define TM_RECORD_EDGE_X 0xB9  /* first top / bottom edge piece (8 of them) */
-#define TM_RECORD_SIDE_Y 0x43  /* first side piece (3 of them) */
+#define TM_RECORD_EDGE_X 0xB9  /* first top / bottom edge piece */
+#define TM_RECORD_EDGES 8
+#define TM_RECORD_SIDE_Y 0x43  /* first side piece */
+#define TM_RECORD_SIDES 3
 #define TM_RECORD_FILL_X 0xB8
 #define TM_RECORD_FILL_Y 0x41
 #define TM_RECORD_FILL_W 0x46
 #define TM_RECORD_FILL_H 0x1E
+#endif
 /* the dark fill behind the stock grid and inside the record frame (tm_drawStock, both TILEs) */
 #define TM_PANEL_FILL_R 0x20
 #define TM_PANEL_FILL_G 0x18
