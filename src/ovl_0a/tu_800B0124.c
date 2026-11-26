@@ -625,7 +625,9 @@ void fld_stopSceneSfx(FieldScene *scene, s16 unused) {
     for (i = db_lookup(fieldDb, DB_GET_COUNT, DB_SE, 0) - 1; i >= 0; i--) {
         akao_stopSe(db_lookup(fieldDb, DB_GET_AT, (i & 0xFFFF) | DB_SE, 0), 0);
     }
+#if !VERSION_JP
     akao_sendCmdE2();
+#endif
 }
 
 void fld_playAnimSfx(FieldObjSlot **slots, s32 count) {

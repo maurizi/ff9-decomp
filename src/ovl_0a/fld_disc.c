@@ -135,12 +135,12 @@ void fld_discPromptInput(void) {
         if (g_padRepeat & (PAD_UP | PAD_DOWN)) {
             snd_playSe(SE_CURSOR);
             g_fieldDiscChange.cursor ^= 1;
-        } else if (g_padRepeat & BTN_CIRCLE) {
+        } else if (g_padRepeat & BTN_CANCEL) {
             if (g_fieldDiscChange.cursor == 0) {
                 snd_playSe(SE_CURSOR);
                 g_fieldDiscChange.cursor = 1;
             }
-        } else if (g_padRepeat & BTN_CROSS) {
+        } else if (g_padRepeat & BTN_CONFIRM) {
             snd_playSe(SE_CURSOR);
             fade_outDefault();
             fade_setOnDone(fld_discPromptSelect);
@@ -241,3 +241,8 @@ void fld_discChangeFinish(void) {
 }
 
 INCLUDE_RODATA("asm/us/ovl_0a/nonmatchings/fld_disc", g_fieldDiscChangeText);
+
+#if VERSION_JP /* (JP: the movie functions are linked here, after the disc change) */
+#define FLD_MOVIE_PLAY_ONLY
+#include "fld_movie.c"
+#endif

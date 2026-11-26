@@ -3,7 +3,7 @@
 # Menus at 0x801EDF00: menu_open(type, arg) loads main's D_8006CA40[type] and runs D_8006C9D4[type]
 # {init, update, exit}; type 0 is the main menu, whose screens load D_8006E510[screen] (docs/runtime-findings.md,
 # field/menu campaign). Type 6 loads 3d, which holds no code; type 7 (rewards) loads nothing.
-0a 800A9800 E960  22CC8   # field (confirmed at runtime: resident in the field)
+0a 800A9800 9D4   22CC8   # field (confirmed at runtime: resident in the field)
 0b 800A9800 15190 4E234   # battle (confirmed at runtime: resident in battle)
 0c 800A9800 C780  258A4   # world map ("w_movementChange", "MAP JUMP")
 0d 800A9800 A24   C99C    # Tetra Master ("ENEMY CARD SELECT")

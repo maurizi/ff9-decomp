@@ -38,6 +38,7 @@ fld_loadArea = 0x800AAD70; // type:func [code] allocates and resets the FieldMap
 fld_unloadArea = 0x800AAE14; // type:func [code] fld_freeAreaFile, then GameData.unk3A = FieldMapObj.unk10, the area to load next (fld_runArea)
 fld_allocArea = 0x800AAE78; // type:func [code] takes a FieldMapObj from the allocation pointer g_modeHeap and stores it in FieldMap.unkC
 fld_initArea = 0x800AAEA0; // type:func [code] resets the FieldMapObj, unk10 = GameData.unk3A
+fld_findAreaItem = 0x800AAF18; // type:func [code] FieldMapObj.unk8 = db item 0x60000|area (fld_loadArea)
 fld_readAreaFile = 0x800AAFC4; // type:func [code] reads the area bundle at GameData.sceneSector[0] (or its preload copy) to g_modeHeap and registers it (FieldMapObj.unkC)
 fld_freeAreaFile = 0x800AB178; // type:func [code] db_unregister of FieldMapObj.unkC (fld_unloadArea)
 fld_allocScene = 0x800ABB38; // type:func [code] allocates the FieldScene at g_modeHeap plus its actor-info (0x1E0) and trigger (0xC0) tables (fld_load)
@@ -157,6 +158,8 @@ fld_movieStop = 0x800B7ED0; // type:func [code] mbg end callback and movie comma
 fld_movieFinish = 0x800B7FAC; // type:func [code] fld_movieUpdate state 7 - clears the movie flags, vsyncMode 2, resets the display x, restores the volume (sound command 0x6201 with FieldScene.unk5C)
 fld_isMoviePlaying = 0x800B8064; // type:func [code] 1 while the movie state is 6 or 7 and playback flags are set, selects FieldScene.unk5D instead of unk5C in fld_soundCommand
 fld_moviePlay = 0x800B80E8; // type:func [code] wrapper of fld_movieCommand(0, list<<8|entry, rgb24)
+fld_movieGo = 0x800B8110; // type:func [code] wrapper of fld_movieCommand(2), sets g_fieldMovieFlags bit 1 that fld_movieUpdate state 5 waits for before mbg_play
+fld_movieRequestStop = 0x800B8138; // type:func [code] wrapper of fld_movieCommand(1), i.e. fld_movieStop
 fld_beginFrame = 0x800B012C; // type:func [code] first call of every fld_main iteration - clears the ordering table (with a mask-bit packet when field flag 0x200), func_8004C204 [runtime] field/menu campaign, ablation shows a stale background
 fld_endFrame = 0x800B02D4; // type:func [code] last call of every fld_main iteration - VSync, PutDispEnv, DrawOTag, buffer flip, applies g_fieldFlagQueue, L1+L2+R1+R2+Start+Select sets GameState.unk0 bit 0 [runtime] field/menu campaign, the btl_endFrame counterpart
 fld_startEncounter = 0x800B0704; // type:func [code] fld_main calls it when func_8004BC38 returns 3 (exit reason 2, battle) - resets the encounter step unk41 and queues the field flag changes
