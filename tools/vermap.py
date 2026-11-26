@@ -145,12 +145,16 @@ def map_functions(us, vb, funcs):
     hits = []
     for addr, size, name in funcs:
         i, n = us.index(addr), size // 4
-        m = struct.pack('<%dI' % n, *us.m[i:i + n])
-        found, k = [], vb.mb.find(m)
+        # tiny functions (BIOS call stubs: li t2,0xB0; jr t2; li t1,N) differ only in a masked immediate: match
+        # those raw
+        raw = size <= 0x10
+        m = us.data[i * 4:(i + n) * 4] if raw else struct.pack('<%dI' % n, *us.m[i:i + n])
+        hay = vb.data if raw else vb.mb
+        found, k = [], hay.find(m)
         while k >= 0 and len(found) < 64:
             if k % 4 == 0:
                 found.append(k // 4)
-            k = vb.mb.find(m, k + 1)
+            k = hay.find(m, k + 1)
         hits.append(found)
     uniq = [(fi, h[0]) for fi, h in enumerate(hits) if len(h) == 1 and funcs[fi][1] >= 16]
     keep = lis([v for _, v in uniq])

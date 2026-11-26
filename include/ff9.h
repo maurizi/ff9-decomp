@@ -2300,7 +2300,9 @@ typedef struct {
     s32 labelLearned; /* "LEARNED" (PAL: the rewards' learn window; NTSC-U has its own copy, s_rewardsLearnLabel) */
     u8 pad50[0x68 - 0x50];
     s32 itemList; /* title of item lists (menuItem_drawList, btlui_openItemList, shopBuy_drawList) */
-    u8 pad6C[0x7C - 0x6C];
+    u8 pad6C[0x74 - 0x6C];
+    s32 labelMognet; /* "MOGNET" (PAL: the Mognet window's title; NTSC-U has its own copy, g_msgMognetTitle) */
+    u8 pad78[0x7C - 0x78];
     s32 abilityCost; /* second title of ability lists (cost column) */
     s32 labelName; /* "NAME" (= g_labelName) */
     s32 labelNew; /* "NEW" */
@@ -2499,6 +2501,11 @@ s32 file_copyViaVram(s32, s32, s32, RECT *); /* copy through VRAM, returns bytes
 extern u8 g_vramCopyRectIdx;      /* next slot in g_vramCopyRects */
 extern RECT g_vramCopyRects[6]; /* transfer rects (file_copyViaVram) */
 void file_initImg(void);
+#if VERSION_ES
+s32 file_checkLibCrypt(void);
+void file_crc16Table(u16 *table);
+u16 file_crc16(u8 *p, s32 len, u16 *table);
+#endif
 FileEntry *file_find(s32, s32);
 void evt_setNextLocation(s32);
 void timer_clear(void);
@@ -2721,6 +2728,9 @@ s32 cd_cancel(void);
 void cd_stopMotor(void);
 s32 cd_readSync(); /* TODO: (sector, size, dst); ovl_14 passes a 4th argument */
 s32 cd_isShellOpen(void);
+#if VERSION_ES
+void cd_setReadMode(s32 doubleSpeed);
+#endif
 u8 cd_checkShellOpen(void);
 void game_initGfx(void);
 void ui_drawBackground(void);

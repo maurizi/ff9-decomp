@@ -479,6 +479,10 @@ void SpuSetReverbModeDepth(short depth_left, short depth_right);
 long SpuClearReverbWorkArea(long mode);
 void VSyncCallback(void (*f)(void));
 void ResetCallback(void);
+#define MODE_NTSC 0 /* SetVideoMode: libetc's video standard (libgpu reads it for the display timing) */
+#define MODE_PAL 1
+long SetVideoMode(long mode);
+long GetVideoMode(void);
 int SetGraphDebug(int level);
 void InitGeom(void);
 void SpuInit(void);

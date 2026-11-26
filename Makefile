@@ -46,7 +46,7 @@ LDFLAGS   := -T $(LD_SCRIPT) \
              -T config/undefined_funcs_auto.$(VERSION).txt \
              -T config/undefined_syms_auto.$(VERSION).txt \
              -T config/xrefs.$(VERSION).txt \
-             $(if $(filter-out us,$(VERSION)),-T config/aliases.$(VERSION).txt) \
+             $(if $(filter-out us,$(VERSION)),-T config/aliases.$(VERSION).txt -T $(BUILD_DIR)/provide.ld) \
              --no-check-sections -nostdlib \
              -Map $(ELF:.elf=.map)
 
@@ -97,6 +97,7 @@ extract-fxmod:
 split: $(DISKS)/$(MAIN)
 	rm -rf asm/$(VERSION)
 	for y in $(YAMLS); do $(SPLAT) $$y || exit 1; done
+	$(if $(filter-out us,$(VERSION)),$(PYTHON) tools/gen_version.py $(VERSION) --provide)
 	@echo "splitting $(words $(FX_YAMLS)) effect modules"
 	@$(if $(FX_YAMLS),printf '%s\n' $(FX_YAMLS) | xargs -P 8 -n 1 $(SPLAT) >/dev/null)
 
@@ -144,7 +145,7 @@ define OVL_RULES
 $(BUILD_DIR)/ovl_$(1).elf: $(BUILD_DIR)/ovl_$(1).ld
 	$(LD) -T $$< -T config/undefined_funcs_auto.ovl_$(1).$(VERSION).txt \
 		-T config/undefined_syms_auto.ovl_$(1).$(VERSION).txt \
-		$(if $(filter-out us,$(VERSION)),-T config/aliases.ovl_$(1).$(VERSION).txt) \
+		$(if $(filter-out us,$(VERSION)),-T config/aliases.ovl_$(1).$(VERSION).txt -T $(BUILD_DIR)/provide.ld) \
 		--no-check-sections -nostdlib -Map $$(@:.elf=.map) -o $$@ $$(filter %.o,$$^)
 $(BUILD_DIR)/ovl_$(1).bin: $(BUILD_DIR)/ovl_$(1).elf
 	$(OBJCOPY) -O binary $$< $$@

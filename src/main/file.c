@@ -143,7 +143,11 @@ s32 file_copyViaVram(s32 dst, s32 src, s32 size, RECT *rc) {
 
 void file_initImg(void) {
     CdlFILE fp;
+#if VERSION_ES
+    char *names[4] = { "\\SLES_029.69;1", "\\SLES_129.69;1", "\\SLES_229.69;1", "\\SLES_329.69;1" };
+#else
     char *names[4] = { "\\SLUS_012.51;1", "\\SLUS_012.95;1", "\\SLUS_012.96;1", "\\SLUS_012.97;1" };
+#endif
     s32 i;
     Ff9ImgHeader *hdr;
 
@@ -163,8 +167,15 @@ void file_initImg(void) {
         }
         while (cd_getState()) {
         }
+#if VERSION_ES
+        while (file_checkLibCrypt()) {
+            while (cd_getState()) {
+            }
+        }
+#else
         while (cd_getState()) {
         }
+#endif
         hdr = (Ff9ImgHeader *)((u8 *)g_gameState - 0x1800);
         cd_readAsync(g_gameState->imgSector, 0x800, hdr, NULL);
         while (cd_getState()) {
@@ -339,3 +350,37 @@ void game_clearModelSlot(ModelSlot *slot) {
     slot->actor = NULL;
     slot->unit = NULL;
 }
+
+#if VERSION_ES
+/* PAL copy protection (LibCrypt): reads FF9.IMG's sector 0x13 into the buffer above the header, XORs its 0x200
+ * words with the key LibCrypt left in COP0 (from the disc's subchannel), and checks its CRC-16: 0 when it's 0xF624,
+ * -1 otherwise (file_initImg retries until 0). Hand-written (mfc0). */
+INCLUDE_ASM("asm/us/main/nonmatchings/file", file_checkLibCrypt);
+
+/* the CRC-16 (CCITT, reflected: polynomial 0x8408) table of file_crc16 */
+void file_crc16Table(u16 *table) {
+    u16 i;
+    u16 j;
+    u16 crc;
+
+    for (i = 0, crc = i; i < 0x100; crc = ++i) {
+        for (j = 0; j < 8; j++) {
+            if (crc & 1) {
+                crc = (crc >> 1) ^ 0x8408;
+            } else {
+                crc >>= 1;
+            }
+        }
+        table[i] = crc;
+    }
+}
+
+u16 file_crc16(u8 *p, s32 len, u16 *table) {
+    u16 crc = 0xFFFF;
+
+    while (--len >= 0) {
+        crc = table[(crc ^ *p++) & 0xFF] ^ (crc >> 8);
+    }
+    return crc;
+}
+#endif

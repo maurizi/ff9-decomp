@@ -1,6 +1,9 @@
 #include "ff9.h"
 
 void game_initLibraries(void) {
+#if VERSION_ES
+    SetVideoMode(MODE_PAL);
+#endif
     ResetCallback();
     ResetGraph(0);
     SetGraphDebug(0);

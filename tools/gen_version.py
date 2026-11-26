@@ -32,14 +32,30 @@ VER = []
 # US symbols the version doesn't have (the shared C leaves them out under #if)
 DROPS = {
     'es': {('ovl_0b', 's_btluiTranceLabel'),  # one "TRANCE" string, g_btluiHighlightLabel's
-           ('ovl_65', 's_rewardsLearnLabel')},  # the title is the main label table's "LEARNED" entry
+           ('ovl_65', 's_rewardsLearnLabel'),  # the title is the main label table's "LEARNED" entry
+           ('main', 'g_msgMognetTitle'),  # the label table's "MOGNET"
+           ('ovl_0a', 'g_fieldDiscChangeLabel')},  # the disc change window has no title
 }
 # Linker-only names for VER addresses its data points at that no item of the split starts at (the address is in the
 # middle of a rodata blob the C includes whole): {binary: {name: address}}
 ALIASES = {
-    'es': {'main': {'D_80012118_es': 0x80012118},  # label string "BRAZOS", inside g_msgAteTitle's rodata
+    'es': {'main': {'D_80012118_es': 0x80012118,  # label string "BRAZOS", inside g_msgAteTitle's rodata
+                    'func_80022988_es': 0x80022988},  # a code address inside LibCrypt's func_80022940_es
            'ovl_39': {'func_801F4C70_es': 0x801F4C70}},  # PAL-only function (between menuSave_drawFile and
                                                          # menuSave_drawFileInfo)
+}
+# Symbols only VER has (code or data the US build doesn't link): {binary: [(name, address, attributes)]}
+NEW = {
+    'es': {'main': [('file_checkLibCrypt', 0x8001E45C, 'type:func [code] LibCrypt sector check, file_initImg'),
+                    ('file_crc16Table', 0x8001E568, 'type:func [code] CRC-16 0x8408 table, file_checkLibCrypt'),
+                    ('file_crc16', 0x8001E5D0, 'type:func [code] CRC-16 of a buffer, file_checkLibCrypt'),
+                    ('cd_setReadMode', 0x80023618, 'type:func [code] CdlSetmode speed + whole sectors, LibCrypt')]},
+}
+# Subsegments only VER has (a module the US build doesn't link): {binary: [(offset, type, name)]}
+NEW_SUBSEGMENTS = {
+    'es': {'main': [(0x130D0, 'c', 'libcrypt_asm'),  # LibCrypt (PAL copy protection), hand-written
+                    (0x13100, 'textbin', None),  # its table inside .text
+                    (0x13140, 'c', 'libcrypt_asm_b')]},
 }
 FIXED = {
     'es': {('ovl_0b', 'g_btluiHighlightLabel'): 0x800F9108},
@@ -92,11 +108,31 @@ def exe_of(ver):
     return [p for p in glob.glob(os.path.join(ROOT, f'disks/{ver}/S*_0*.*')) if not p.endswith('.CNF')][0]
 
 
+def provide(ver):
+    """build/VER/provide.ld: PROVIDE(name = address) for every name splat made up for a VER address (the address is
+    in the name: func_80022B90_es, .L800C6664_es) that the VER asm uses. The linker takes one only where nothing
+    defines the name, e.g. a code address inside a hand-written function, or a jump-table label into a function
+    the C compiles (verify proves the address right)."""
+    names = set()
+    pat = re.compile(r'(?<![\w.])((?:\.L|[A-Za-z_]+_)([0-9A-F]{8})_' + ver + r')\b')
+    for root, dirs, files in os.walk(os.path.join(ROOT, 'asm', ver)):
+        for f in files:
+            if f.endswith('.s'):
+                names.update(pat.findall(open(os.path.join(root, f), errors='replace').read()))
+    os.makedirs(os.path.join(ROOT, 'build', ver), exist_ok=True)
+    with open(os.path.join(ROOT, 'build', ver, 'provide.ld'), 'w') as o:
+        for name, addr in sorted(names):
+            o.write(f'PROVIDE({name} = 0x{addr});\n')
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('ver')
+    ap.add_argument('--provide', action='store_true', help='only write build/VER/provide.ld (after a split)')
     args = ap.parse_args()
     ver = args.ver
+    if args.provide:
+        return provide(ver)
     FIX.extend(FIXUPS.get(ver, []))
     VER.append(ver)
     by_name, by_addr = load_map(ver)
@@ -235,6 +271,7 @@ def main():
     o2, e2, d2 = write_symbols(C('symbols.psyq.us.txt'), None, 'main')
     psyq_names = {re.match(r'\s*(\w+)', l).group(1) for l in o2 if re.match(r'\s*\w+\s*=', l)}
     e1 = [l for l in e1 if l.split()[0] not in psyq_names]
+    o1 += [f'{n} = 0x{a:08X}; // {attr}' for n, a, attr in NEW.get(ver, {}).get('main', [])]
     open(C(f'symbols.{ver}.txt'), 'w').write('\n'.join(o1 + [f'// address-named US symbols at their {ver} address '
                                                               f'(tools/gen_version.py)'] + e1) + '\n')
     open(C(f'symbols.psyq.{ver}.txt'), 'w').write('\n'.join(o2) + '\n')
@@ -332,6 +369,16 @@ def main():
                             bad.append(f'{l.strip()} ({how})')
                 l = f'{m.group(1)}0x{no:X}{m.group(3)}'
             lines.append(l)
+        extra = NEW_SUBSEGMENTS.get(ver, {}).get(b, [])
+        if extra:
+            out, pending = [], sorted(extra)
+            for l in lines:
+                m = re.match(r'(\s*)- \[(0x[0-9A-Fa-f]+)', l)
+                while m and pending and pending[0][0] < int(m.group(2), 16):
+                    o, typ, name = pending.pop(0)
+                    out.append(f'{m.group(1)}- [0x{o:X}, {typ}' + (f', {name}]' if name else ']') + f'  # {ver} only')
+                out.append(l)
+            lines = out
         open(ver_yaml, 'w').write('\n'.join(lines))
         return bad
 

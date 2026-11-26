@@ -339,6 +339,25 @@ s32 cd_isShellOpen(void) {
     return (g_cdResult.b[0] >> 4) & 1; /* CdlStatShellOpen */
 }
 
+#if VERSION_ES
+/* PAL (LibCrypt): the drive mode, double speed or not, with whole 2340-byte sectors (subchannel reads) */
+void cd_setReadMode(s32 doubleSpeed) {
+    u8 param[8];
+    u8 result[8];
+
+    if (doubleSpeed) {
+        param[0] = CdlModeSpeed;
+    } else {
+        param[0] = 0;
+    }
+    param[0] |= CdlModeSize1;
+    while (g_cdLoad.state) {
+    }
+    CdControlB(CdlSetmode, param, result);
+    VSync(3);
+}
+#endif
+
 u8 cd_submit(CdRequest *req) {
     volatile s32 st = g_cdLoad.state;
     g_cdLoad.errorCount = 0;

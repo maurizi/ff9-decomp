@@ -799,7 +799,9 @@ static inline MsgWindow *msg_open_init(s32 id, WinLayout *layout) {
 /* window titles */
 INCLUDE_RODATA("asm/us/main/nonmatchings/msg", g_msgAteTitle);
 
+#if !VERSION_ES /* (PAL: the label table's "MOGNET") */
 INCLUDE_RODATA("asm/us/main/nonmatchings/msg", g_msgMognetTitle);
+#endif
 
 void msg_open(s32 msg, s32 id, WinLayout *layout, s32 flags) {
     MsgWindow *w;
@@ -857,7 +859,11 @@ void msg_open(s32 msg, s32 id, WinLayout *layout, s32 flags) {
         if (flags & MSG_FLAG_ATE) {
             win_setTitle(w->window, (s32)g_msgAteTitle);
         } else if (flags & MSG_FLAG_MOGNET) {
+#if VERSION_ES
+            win_setTitle(w->window, g_winLabelStrings.labelMognet);
+#else
             win_setTitle(w->window, (s32)g_msgMognetTitle);
+#endif
         }
     }
     if (!(layout->flags & WINLAYOUT_NO_FOCUS)) {
