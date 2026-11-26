@@ -27,6 +27,9 @@ FIXUPS = {
         ('ovl_38', 0x801EFC04, 0x801EFC08, 0x801F12F8),  # s_menuStatusPageLabel (menuStatus_drawAbilityPages)
     ],
 }
+# Overlays a version loads at another address than NTSC-U (the main exe's g_modeOverlayAddrs; tools/vermap.py has
+# the same table): Japanese mode overlays sit 0x2800 higher, after its larger main
+OVL_VRAM = {'jp': {o: 0x800A9800 for o in ('0a', '0b', '0c', '0d', '14', '15')}}
 FIX = []
 VER = []
 SRC = []
@@ -99,6 +102,7 @@ FIXED = {
     'it': {('ovl_65', 's_rewardsPopupRise'): 0x801F52CC},
     'de': {('ovl_65', 's_rewardsPopupRise'): 0x801F52C8},
     'fr': {('ovl_65', 's_rewardsPopupRise'): 0x801F4F30},
+    'jp': {('ovl_14', 'opening_main'): 0x800A9884},  # (changed: the first function of the opening's code)
     'en': {('ovl_65', 's_rewardsPopupRise'): 0x801F5244,
            ('main', 'g_winLabelText'): 0x80012088,  # (the mapping lands on its second string)
            ('ovl_39', 's_menuSaveSlotNameRect'): 0x801FAFB8},  # (English keeps the slot name box)
@@ -115,14 +119,203 @@ def fixup(b, ua):
 def rank(how):
     if how.startswith('func'):
         return (3, float(how[5:]) if '~' in how else 1.0)
+    if how == 'code':  # (gen_version's own code search: above any placement by references)
+        return (2, 1 << 30)
     if how.startswith('ref:'):
         return (2, int(how[4:]))
     return (1, 0)
 
 
+# Versions whose functions vermap.py places less surely (another link order, many changed functions): each US function
+# is looked for by its code with jump targets and 16-bit immediates masked, and a unique match overrides a placement
+# by references or by its neighbours (vermap's own function match stays)
+CODE_SEARCH = {'jp'}
+
+
+def masked_code(data):
+    out = bytearray(len(data))
+    for i in range(0, len(data) - 3, 4):
+        w = int.from_bytes(data[i:i + 4], 'little')
+        op = w >> 26
+        if op in (2, 3):
+            w &= 0xFC000000
+        elif op >= 4 and op not in (0x10, 0x12):
+            w &= 0xFFFF0000
+        out[i:i + 4] = w.to_bytes(4, 'little')
+    return bytes(out)
+
+
+def code_search(ver, rows):
+    """{(binary, name): VER address} for US functions found once by their masked code"""
+    us_vram = {l.split()[0]: int(l.split()[1], 16) for l in open(C('overlays.us.txt')) if l[:1] not in '#\n'}
+    out = {}
+    funcs = {}
+    for l in open(C('functions.us.txt')):
+        f = l.split()
+        if l[:1] != '#' and len(f) >= 4:
+            funcs.setdefault(f[0], []).append((int(f[3], 16), int(f[2], 16), f[1]))
+    for b, fl in funcs.items():
+        if b == 'main':
+            us = open(os.path.join(ROOT, 'disks/us/SLUS_012.51'), 'rb').read()[0x800:]
+            vb = open(exe_of(ver), 'rb').read()[0x800:]
+            uv = vv = 0x80010000
+        else:
+            us = open(os.path.join(ROOT, f'disks/us/ovl/{b[4:]}.bin'), 'rb').read()
+            vb = open(os.path.join(ROOT, f'disks/{ver}/ovl/{b[4:]}.bin'), 'rb').read()
+            uv, vv = us_vram[b[4:]], OVL_VRAM.get(ver, {}).get(b[4:], us_vram[b[4:]])
+        mu, mv = masked_code(us), masked_code(vb)
+        for a, size, name in fl:
+            chunk = mu[a - uv:a - uv + size]
+            if size < 16 or len(chunk) != size:
+                continue
+            hits = [m.start() for m in re.finditer(re.escape(chunk), mv) if m.start() % 4 == 0]
+            if len(hits) != 1 and size >= 48:  # (a changed function: where it starts, by its first 32 bytes)
+                hits = [m.start() for m in re.finditer(re.escape(chunk[:32]), mv) if m.start() % 4 == 0]
+            if len(hits) == 1:
+                out[(b, name)] = vv + hits[0]
+    return out
+
+
+# Versions laid out object by object (another link order, objects composed otherwise, many changed functions): a US
+# object stays C only where its whole code (jump targets and 16-bit immediates masked) and rodata (pointer words
+# masked) are found in VER; the stretches between those become asm (code) and rodata (data) subsegments
+OBJECT_LAYOUT = {'jp'}
+
+
+def us_objects(b):
+    """[(section, US address, size, object name)] of the US link (build/us/*.map)"""
+    mp = os.path.join(ROOT, 'build/us', 'slus_012.51.map' if b == 'main' else b + '.map')
+    out = []
+    for l in open(mp):
+        m = re.match(r'\s*\.(rodata|text)\s+0x([0-9a-f]+)\s+0x([0-9a-f]+)\s+(\S+)', l)
+        if m and int(m.group(3), 16) and m.group(4).endswith('.c.o'):
+            out.append((m.group(1), int(m.group(2), 16), int(m.group(3), 16), os.path.basename(m.group(4))[:-4]))
+    return out
+
+
+def masked_pointers(data):
+    out = bytearray(data)
+    for i in range(0, len(data) - 3, 4):
+        if 0x80000000 <= int.from_bytes(data[i:i + 4], 'little') < 0x80200000:
+            out[i:i + 4] = b'\xaa' * 4
+    return bytes(out)
+
+
+def object_layout(ver, b, lines, size, off0):
+    """the yaml's c and .rodata lines for VER: found objects stay C, the rest asm (OBJECT_LAYOUT)"""
+    us_vram = {l.split()[0]: int(l.split()[1], 16) for l in open(C('overlays.us.txt')) if l[:1] not in '#\n'}
+    if b == 'main':
+        us = open(os.path.join(ROOT, 'disks/us/SLUS_012.51'), 'rb').read()[0x800:]
+        vb = open(exe_of(ver), 'rb').read()[0x800:]
+        uv = vv = 0x80010000
+    else:
+        us = open(os.path.join(ROOT, f'disks/us/ovl/{b[4:]}.bin'), 'rb').read()
+        vb = open(os.path.join(ROOT, f'disks/{ver}/ovl/{b[4:]}.bin'), 'rb').read()
+        uv, vv = us_vram[b[4:]], OVL_VRAM.get(ver, {}).get(b[4:], us_vram[b[4:]])
+    mc = (masked_code(us), masked_code(vb))
+    mp = (masked_pointers(us), masked_pointers(vb))
+    objs = us_objects(b)
+    us_text = {name: (a, n) for sec, a, n, name in objs if sec == 'text'}
+    found = {}
+
+    def pointers_agree(name, a, n, h):
+        """a rodata hit's pointers into the object's own code point to the same places in it as in US"""
+        if name not in us_text or name not in found['text']:
+            return True
+        ta, tn = us_text[name]
+        jt = found['text'][name][0] + vv
+        for i in range(0, n - 3, 4):
+            u = int.from_bytes(us[a - uv + i:a - uv + i + 4], 'little')
+            if ta <= u < ta + tn:
+                j = int.from_bytes(vb[h + i:h + i + 4], 'little')
+                if j - jt != u - ta:
+                    return False
+        return True
+    for sec in ('text', 'rodata'):
+        su, sv = mc if sec == 'text' else mp
+        lst = [o for o in objs if o[0] == sec]
+        hits = {}
+        for _, a, n, name in lst:
+            chunk = su[a - uv:a - uv + n]
+            hits[name] = [m.start() for m in re.finditer(re.escape(chunk), sv) if m.start() % 4 == 0]
+            if sec == 'rodata':
+                hits[name] = [h for h in hits[name] if pointers_agree(name, a, n, h)]
+        place = {name: h[0] for name, h in hits.items() if len(h) == 1}
+        # several hits: the one that butts against a placed neighbour (in US order)
+        for k, (_, a, n, name) in enumerate(lst):
+            if name in place or not hits[name]:
+                continue
+            prev = lst[k - 1] if k else None
+            nxt = lst[k + 1] if k + 1 < len(lst) else None
+            for h in hits[name]:
+                if prev and prev[3] in place and (place[prev[3]] + prev[2] + 3) & ~3 == h or \
+                        nxt and nxt[3] in place and (h + n + 3) & ~3 == place[nxt[3]]:
+                    place[name] = h
+                    break
+        found[sec] = {name: (place[name], n) for _, a, n, name in lst if name in place}
+    rod_names = {o[3] for o in objs if o[0] == 'rodata'}
+    keep = {name for name in found['text'] if name not in rod_names or name in found['rodata']}
+    keep |= {name for name in found['rodata'] if name not in {o[3] for o in objs if o[0] == 'text'}}
+    # the rodata and text areas: from the yaml (the first .rodata and c lines, the data line)
+    def off(l):
+        return int(re.search(r'\[(0x[0-9A-Fa-f]+)', l).group(1), 16)
+    sub = [k for k, l in enumerate(lines) if re.match(r'\s*- \[0x[0-9A-Fa-f]+, (c|\.rodata),', l)]
+    first, last = sub[0], sub[-1]
+    indent = re.match(r'(\s*)', lines[first]).group(1)
+    after = next((off(l) for l in lines[last + 1:] if re.match(r'\s*- \[0x', l)), size)
+    rod = sorted((found['rodata'][n][0], n) for n in keep if n in found['rodata'])
+    txt = sorted((found['text'][n][0], n) for n in keep if n in found['text'])
+    first_c = next((off(l) - off0 for l in lines[first:last + 1] if ', c,' in l), None)  # (mapped: the text's start)
+    text_lo = min([t for t, n in txt] + ([first_c] if first_c is not None else []) + [after - off0])
+    text_start = min([t for t, n in txt] + [after])
+    rod_start = off(lines[first]) if ', .rodata,' in lines[first] else text_start
+    others = [l for l in lines[first:last + 1] if not re.match(r'\s*- \[0x[0-9A-Fa-f]+, (c|\.rodata),', l)]
+    out = []
+    def fill(items, lo, hi, kind, gapkind):
+        cur = lo
+        for a, n in items:
+            cur = (cur + 3) & ~3  # (an object's end is padded to 4: no gap)
+            if a > cur:
+                out.append(f'{indent}- [0x{cur + off0:X}, {gapkind}]  # {ver}: changed objects')
+            out.append(f'{indent}- [0x{a + off0:X}, {kind}, {n}]')
+            cur = a + found['text' if kind == 'c' else 'rodata'][n][1]
+        cur = (cur + 3) & ~3
+        if cur < hi:
+            out.append(f'{indent}- [0x{cur + off0:X}, {gapkind}]  # {ver}: changed objects')
+    fill(rod, rod_start - off0, text_lo, '.rodata', 'rodata')
+    fill(txt, text_lo, after - off0, 'c', 'asm')
+    # the other subsegments in the area (data inside .text: textbin, .data) at their mapped places; an asm gap they fall
+    # in goes on after them
+    for l in others:
+        o = off(l)
+        same = [x for x in out if off(x) == o]
+        if same and (', asm]' in same[0] or ', rodata]' in same[0]):
+            out.remove(same[0])  # (the data starts the gap: it takes the gap's place)
+        elif same:
+            continue
+        prev = max((x for x in out if off(x) < o), key=off, default=None)
+        out.append(l)
+        if prev is not None and (', asm]' in prev or ', rodata]' in prev):
+            nxt = min((off(x) for x in out if off(x) > o), default=None)
+            # (the gap after the data: unknown size; the data runs to the next line, as in the base version)
+    out.sort(key=off)
+    # an object's .data / .bss line when the object isn't C in VER: plain data
+    tail = []
+    for l in lines[last + 1:]:
+        m = re.match(r'(\s*- \[0x[0-9A-Fa-f]+, )\.(data|bss), (\w+)\](.*)$', l)
+        if m and m.group(3) not in keep:
+            l = f'{m.group(1)}{m.group(2)}]{m.group(4)}  # {ver}: {m.group(3)} is not C'
+        tail.append(l)
+    return lines[:first] + out + tail
+
+
 def load_map(ver):
     by_name, by_addr = {}, {}
     rows = [l.split() for l in open(os.path.join(ROOT, f'build/vermap.{ver}.txt')) if not l.startswith('#')]
+    if ver in CODE_SEARCH:
+        found = code_search(ver, rows)
+        rows = [r if (r[5] == 'func' or r[5].startswith('func~0.9')) or (r[0], r[1]) not in found else
+                [r[0], r[1], r[2], f'0x{found[(r[0], r[1])]:08x}', r[4], 'code'] for r in rows]
     # two US symbols at one VER address (a translated table that shrank): the better-founded one keeps it
     best = {}
     for b, name, ua, va, size, how in rows:
@@ -153,7 +346,7 @@ def load_map(ver):
 
 
 def exe_of(ver):
-    return [p for p in glob.glob(os.path.join(ROOT, f'disks/{ver}/S*_0*.*')) if not p.endswith('.CNF')][0]
+    return sorted(p for p in glob.glob(os.path.join(ROOT, f'disks/{ver}/S*_0*.*')) if not p.endswith('.CNF'))[0]  # (disc 1's: JP keeps all four names)
 
 
 def provide(ver):
@@ -204,6 +397,14 @@ def main():
     def vram_of(b):
         if b == 'main':
             return 0x80010000
+        return vram_in(b, ver)
+
+    def vram_in(b, v):
+        """b's load address in version v"""
+        if b == 'main':
+            return 0x80010000
+        if b[4:] in OVL_VRAM.get(v, {}):
+            return OVL_VRAM[v][b[4:]]
         for l in open(C('overlays.us.txt')):
             if l.startswith(b[4:] + ' '):
                 return int(l.split()[1], 16)
@@ -245,7 +446,7 @@ def main():
                 continue
             name, addr, rest = m.group(1), int(m.group(2), 16), m.group(3)
             seen.add(name)
-            inside = vram_of(b) <= addr < vram_of(b) + us_size - (0x800 if b == 'main' else 0)
+            inside = vram_in(b, src) <= addr < vram_in(b, src) + us_size - (0x800 if b == 'main' else 0)
             if not inside:
                 # another binary's symbol (an overlay calling another overlay): its address there
                 other = [v for (bb, n), v in by_name.items() if n == name and bb != b and v is not None]
@@ -386,7 +587,7 @@ def main():
             name, ua = m.group(1), int(m.group(2), 16)
             if not 0x80010000 <= ua < 0x80200000:
                 continue  # (kernel, hardware: unchanged, splat writes them again)
-            owner = b if b != 'main' and ua >= vram_of(b) else 'main'
+            owner = b if b != 'main' and ua >= vram_in(b, src) else 'main'
             va, how = map_addr(owner, ua)
             if va is None:
                 miss.append(name)
@@ -416,7 +617,9 @@ def main():
         sha = hashlib.sha1(open(target, 'rb').read()).hexdigest()
         t = re.sub(r'sha1: [0-9a-f]+', f'sha1: {sha}', t)
         t = re.sub(r'#.*byte-identical.*\n', '', t, count=1) if b == 'main' else t
-        vram = vram_of(b)
+        vram, svram = vram_of(b), vram_in(b, src)
+        if vram != svram:
+            t = t.replace(f'vram: 0x{svram:08X}', f'vram: 0x{vram:08X}')
         off0 = 0x800 if b == 'main' else 0
         lines, bad = [], []
         for l in t.split('\n'):
@@ -428,7 +631,7 @@ def main():
                 elif o < off0:
                     no = o
                 else:
-                    va, how = map_addr(b, vram + o - off0)
+                    va, how = map_addr(b, svram + o - off0)
                     if va is None:
                         bad.append(l.strip())
                         no = o
@@ -438,6 +641,8 @@ def main():
                             bad.append(f'{l.strip()} ({how})')
                 l = f'{m.group(1)}0x{no:X}{m.group(3)}'
             lines.append(l)
+        if ver in OBJECT_LAYOUT:
+            lines = object_layout(ver, b, lines, bin_size(b), off0)
         for old, new in YAML_EDITS.get(ver, {}).get(b, []):
             lines = [new if l.strip() == old else l for l in lines]
         extra = NEW_SUBSEGMENTS.get(ver, {}).get(b, [])
@@ -473,7 +678,7 @@ def main():
         ds = re.findall(r'- \[(0x[0-9A-F]+), (?:data|\.data)', y)
         text = cs[0][2:] if cs else t[2]
         data = ds[0][2:] if ds else t[3]
-        out.append(f'{t[0]} {t[1]} {text:5s} {data:7s} ' + (t[4].rstrip('\n') if len(t) > 4 else ''))
+        out.append(f'{t[0]} {vram_in("ovl_" + t[0], ver):08X} {text:5s} {data:7s} ' + (t[4].rstrip('\n') if len(t) > 4 else ''))
     open(C(f'overlays.{ver}.txt'), 'w').write('\n'.join(out) + '\n')
     # checksums
     open(C(f'checksums.{ver}.sha1'), 'w').write(

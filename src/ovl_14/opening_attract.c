@@ -63,7 +63,7 @@ s32 opening_attract(s32 idx) {
                     addPrim(&g_gameState->gameData->ot[g_gameState->gameData->drawBuf][SCREEN_OTZ], (g_attractSprites[g_gameState->gameData->drawBuf] + 1));
                     setDrawTPage(g_attractTpages[g_gameState->gameData->drawBuf] + 1, 1, 1, getTPage(2, 0, VRAM_IMAGE_X + ATTRACT_LEFT_W, VRAM_IMAGE_Y));
                     addPrim(&g_gameState->gameData->ot[g_gameState->gameData->drawBuf][SCREEN_OTZ], (g_attractTpages[g_gameState->gameData->drawBuf] + 1));
-                    pad &= PAD_CROSS | PAD_START;
+                    pad &= PAD_CONFIRM | PAD_START;
                     btn = pad;
                     if (!(g_attractFlags.bits & ATTRACT_FADING) || btn) {
                         if (btn) {

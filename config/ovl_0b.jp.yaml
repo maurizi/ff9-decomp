@@ -1,0 +1,89 @@
+name: ovl_0b
+sha1: 400adcb4f2017fd2a0ba2986be3fa21287f03408
+options:
+  symbol_name_format: $VRAM_jp
+  basename: ovl_0b
+  target_path: disks/jp/ovl/0b.bin
+  base_path: ..
+  platform: psx
+  compiler: GCC
+
+  asm_path: asm/jp/ovl_0b
+  src_path: src/ovl_0b
+  build_path: build/jp
+  ld_script_path: build/jp/ovl_0b.ld
+  ld_dependencies: yes
+  elf_path: build/jp/ovl_0b.elf
+
+  symbol_addrs_path:
+    - config/symbols.jp.txt
+    - config/symbols.psyq.jp.txt
+    - config/symbols.ovl_0b.jp.txt
+  undefined_funcs_auto_path: config/undefined_funcs_auto.ovl_0b.jp.txt
+  undefined_syms_auto_path: config/undefined_syms_auto.ovl_0b.jp.txt
+
+  find_file_boundaries: yes
+  use_legacy_include_asm: no
+  migrate_rodata_to_functions: yes
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+  asm_jtbl_label_macro: jlabel
+  ld_bss_is_noload: false
+  subalign: 4
+  ld_align_section_vram_end: false
+  ld_align_segment_vram_end: false
+
+segments:
+  - name: ovl_0b
+    type: code
+    start: 0x0
+    vram: 0x800A9800
+    bss_size: 0x0
+    subsegments:
+      - [0x0, rodata]   # overlay header word (overlay id), an object of its own
+      - [0x4, rodata]  # jp: changed objects
+      - [0x6E8, .rodata, btl_unit]
+      - [0x714, .rodata, btl_attr]
+      - [0x8D8, rodata]  # jp: changed objects
+      - [0x964, .rodata, btl_cmdfx]
+      - [0xAC4, rodata]  # jp: changed objects
+      - [0xBB0, .rodata, btl_model]
+      - [0xC24, .rodata, btlfx_script]
+      - [0xC90, .rodata, btlfx_pool]
+      - [0xD00, rodata]  # jp: changed objects
+      - [0x1284, .rodata, btlfx_heap]
+      - [0x1364, rodata]  # jp: changed objects
+      - [0x163C, asm]  # jp: changed objects
+      - [0x15190, c, btl_unit]
+      - [0x164D4, c, btl_attr]
+      - [0x17D24, asm]  # jp: changed objects
+      - [0x1B3F8, c, btl_cmdfx]
+      - [0x1BE24, c, btlcam_o1]
+      - [0x1E914, asm]  # jp: changed objects
+      - [0x21C10, c, btl_model]
+      - [0x233FC, c, btlseq]
+      - [0x25074, asm]  # jp: changed objects
+      - [0x270F4, c, btlbg]
+      - [0x27F6C, c, btlbg_asm]
+      - [0x28620, textbin]    # g_btlbgBrightness: a data word inside the hand-written asm module
+      - [0x28638, textbin]    # g_btlbgOtShift: another data word
+      - [0x2863C, c, btlbg_asm_c]
+      - [0x28B18, textbin]    # u16 lookup table embedded in .text (0x1000, 0xFE0, ...)
+      - [0x28CA4, c, btlfx]
+      - [0x2CF6C, c, btlfx_emit_asm]
+      - [0x2F204, c, btlfx_script]
+      - [0x33194, c, btlfx_pool]
+      - [0x344BC, asm]  # jp: changed objects
+      - [0x36314, c, btl_mesh_asm]
+      - [0x385A0, asm]  # jp: changed objects
+      - [0x38EE4, c, btlfx_particle_asm]
+      - [0x39174, c, btlfx_heap]
+      - [0x3CF84, c, btlfx_runframe_asm]
+      - [0x3D130, asm]  # jp: changed objects
+      - [0x4DA4C, c, btlui_frame]
+      - [0x4E234, data]
+
+  - [0x5D000]

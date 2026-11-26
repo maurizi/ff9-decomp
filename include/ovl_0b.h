@@ -4484,7 +4484,7 @@ void btl_savePartyCluts(u32 *);
 #define BTL_BANNER_X 0x60
 #define BTL_BANNER_W 0x80
 #endif
-#if VERSION_PAL
+#if VERSION_PAL || VERSION_JP
 #define BTL_BANNER_TEXT_Y 4
 #else
 #define BTL_BANNER_TEXT_Y 3

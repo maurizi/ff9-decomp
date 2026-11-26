@@ -1,6 +1,6 @@
 # Versions
 
-One source tree builds every version: `make VERSION=us` (the default), `es`, `it`, `de`, `fr` or `en`. The C is shared; where a
+One source tree builds every version: `make VERSION=us` (the default), `es`, `it`, `de`, `fr`, `en` or `jp`. The C is shared; where a
 version's code differs, the source says so with `#if VERSION_ES` (the Makefile defines `VERSION_<VER>=1`).
 
 | VERSION | release | exe | status |
@@ -11,6 +11,7 @@ version's code differs, the source says so with `#if VERSION_ES` (the Makefile d
 | `de` | PAL German (SLES-02967/12967/22967/32967) | `SLES_029.67` | all 20 binaries match (1 function kept in asm) |
 | `fr` | PAL French (SLES-02966/12966/22966/32966) | `SLES_029.66` | all 20 binaries match (3 functions kept in asm) |
 | `en` | PAL English (SLES-02965/12965/22965/32965) | `SLES_029.65` | all 20 binaries match (2 functions kept in asm) |
+| `jp` | Japanese (SLPS-02000/02001/02002/02003) | `SLPS_020.00` | all 20 binaries match; changed objects kept as asm (`docs/jp-build.md`) |
 
 US 1.1's executable and code overlays are 1.0's byte for byte; its FF9.IMG differs in one picture (dir 1,
 file 0x2718), so it needs nothing here. The PAL Italian release (SLES-02968) is a separate link of the same code as

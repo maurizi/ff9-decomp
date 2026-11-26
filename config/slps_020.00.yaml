@@ -1,0 +1,146 @@
+name: SLPS_020.00
+sha1: 8ba95c45e7c38ae944b74d9a75cb565c36d6a906
+options:
+  symbol_name_format: $VRAM_jp
+  basename: slps_020.00
+  target_path: disks/jp/SLPS_020.00
+  base_path: ..
+  platform: psx
+  compiler: GCC
+
+  asm_path: asm/jp/main
+  src_path: src/main
+  build_path: build/jp
+  ld_script_path: build/jp/slps_020.00.ld
+  ld_dependencies: yes
+  elf_path: build/jp/slps_020.00.elf
+
+  symbol_addrs_path:
+    - config/symbols.jp.txt
+    - config/symbols.psyq.jp.txt
+  undefined_funcs_auto_path: config/undefined_funcs_auto.jp.txt
+  undefined_syms_auto_path: config/undefined_syms_auto.jp.txt
+
+  find_file_boundaries: yes
+  use_legacy_include_asm: no
+  migrate_rodata_to_functions: yes
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+  asm_jtbl_label_macro: jlabel
+  ld_bss_is_noload: false
+  subalign: 4
+  ld_align_section_vram_end: false
+  ld_align_segment_vram_end: false
+
+segments:
+  - name: header
+    type: header
+    start: 0x0
+
+  - name: main
+    type: code
+    start: 0x800
+    vram: 0x80010000
+    bss_size: 0x0
+    subsegments:
+      - [0x800, .rodata, main]
+      - [0x860, .rodata, psyq_80012B68]
+      - [0xB30, rodata]  # jp: changed objects
+      - [0x106C, .rodata, preload]
+      - [0x1098, rodata]  # jp: changed objects
+      - [0x10E8, .rodata, cd]
+      - [0x1100, rodata]  # jp: changed objects
+      - [0x14C0, .rodata, window]
+      - [0x14E4, rodata]  # jp: changed objects
+      - [0x19E4, .rodata, evt_object]
+      - [0x1CD4, rodata]  # jp: changed objects
+      - [0x2718, .rodata, psyq_80056CAC]
+      - [0x2748, .rodata, akao]
+      - [0x2848, rodata]  # jp: changed objects
+      - [0x2E50, .rodata, psyq_80063864]
+      - [0x2F30, .rodata, tu_80064BE4]
+      - [0x2F44, .rodata, psyq_80065208]
+      - [0x2F64, .rodata, item_use]
+      - [0x3078, c, main]
+      - [0x3440, c, psyq_80012B68]
+      - [0x7290, asm]  # jp: changed objects
+      - [0x7880, c, psyq_8001D0F8]
+      - [0x79F0, asm]  # jp: changed objects
+      - [0xC4B8, c, preload]
+      - [0xD1FC, c, init]
+      - [0xD3FC, asm]  # jp: changed objects
+      - [0xF754, c, pad]
+      - [0xFFCC, c, psyq_80019798]
+      - [0x12F2C, asm]  # jp: changed objects
+      - [0x13068, c, cd]
+      - [0x14020, c, psyq_80023634]
+      - [0x140B0, c, tu_800236C4]
+      - [0x14BF8, c, psyq_8002420C]
+      - [0x14C28, asm]  # jp: changed objects
+      - [0x197E4, c, psyq_80028D90]
+      - [0x19804, asm]  # jp: changed objects
+      - [0x1C974, c, tu_8002BEEC]
+      - [0x1D438, c, window]
+      - [0x1F5EC, c, psyq_8002EB64]
+      - [0x1F5FC, c, menulist]
+      - [0x20270, c, fade]
+      - [0x212AC, c, psyq_80030824]
+      - [0x2157C, c, tu_80030AF4]
+      - [0x22AE0, c, psyq_80032058]
+      - [0x22B00, c, menu]
+      - [0x23590, asm]  # jp: changed objects
+      - [0x261D4, c, text_asm]
+      - [0x26258, c, spr_anim]
+      - [0x267B4, asm]  # jp: changed objects
+      - [0x270B4, c, evt_object]
+      - [0x287D0, asm]  # jp: changed objects
+      - [0x3C5BC, c, math_asm]
+      - [0x3C630, c, evt_main]
+      - [0x3C6D0, c, psyq_8004BC90]
+      - [0x3C840, c, rand]
+      - [0x3C960, c, rand_asm]
+      - [0x3C9F0, asm]  # jp: changed objects
+      - [0x41450, c, psyq_80050CF8]
+      - [0x41490, c, tu_80050D38]
+      - [0x416A4, asm]  # jp: changed objects
+      - [0x43958, c, psyq_80053204]
+      - [0x43AD8, c, asm_80053384]
+      - [0x44078, c, tu_80053924]
+      - [0x44FDC, c, psyq_80054888]
+      - [0x4517C, c, vib]
+      - [0x45944, c, akao_api]
+      - [0x46C60, c, psyq_8005650C]
+      - [0x46CE0, c, akao_init]
+      - [0x47400, c, psyq_80056CAC]
+      - [0x478B0, c, akao_voice]
+      - [0x49A20, c, psyq_800592CC]
+      - [0x49AC0, c, tu_8005936C]
+      - [0x49C58, c, psyq_80059504]
+      - [0x49C9C, c, akao_cmd]
+      - [0x4D368, c, psyq_8005CC14]
+      - [0x4D538, c, akao]
+      - [0x52A58, c, psyq_80062304]
+      - [0x52A98, asm]  # jp: changed objects
+      - [0x53290, c, psyq_80062B3C]
+      - [0x53590, c, dep]
+      - [0x5383C, c, psyq_800630E8]
+      - [0x5386C, c, tween]
+      - [0x53A48, c, psyq_800632F4]
+      - [0x53B38, c, tu_800633E4]
+      - [0x53CA4, c, psyq_80063550]
+      - [0x53CD4, c, gfx_prim]
+      - [0x53F14, c, psyq_800637C0]
+      - [0x53F84, c, tu_80063830]
+      - [0x53FB8, c, psyq_80063864]
+      - [0x55338, c, tu_80064BE4]
+      - [0x554CC, c, psyq_80064D78]
+      - [0x5592C, c, newgame]
+      - [0x5595C, c, psyq_80065208]
+      - [0x55C4C, c, item_use]
+      - [0x565B4, c, psyq_80065E60]
+      - [0x56D34, data]   # after last jr ra at 0x56DCC
+
+  - [0x1DE800]

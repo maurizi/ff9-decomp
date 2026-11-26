@@ -62,7 +62,11 @@ s32 tm_loadDataFile(void) {
 
 s32 tm_copyDataFile(void) {
     s32 end = db_lookup(g_tmDataFile, DB_GET_BLOCK, DB_MUSIC, 0);
+#if VERSION_JP
+    g_tmDataCopy = (s32)(g_loadAreaEnd + 0x13E800); /* (Japanese: 0x2800 lower, as its overlays sit 0x2800 higher) */
+#else
     g_tmDataCopy = (s32)(g_loadAreaEnd + 0x141000);
+#endif
     memmove((void *)g_tmDataCopy, (void *)g_tmDataFile, end - g_tmDataFile);
     db_register(g_tmDataCopy, 0);
     return 0;

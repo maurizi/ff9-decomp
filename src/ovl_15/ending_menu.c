@@ -40,7 +40,7 @@ void ending_menuInput(void) {
         } else if (g_padRepeat & PAD_DOWN) {
             snd_playSe(SE_CURSOR);
             g_endingMenu.cursor = g_endingMenu.cursor < ENDING_MENU_LAST ? g_endingMenu.cursor + 1 : 0;
-        } else if (g_padRepeat & BTN_CROSS) {
+        } else if (g_padRepeat & BTN_CONFIRM) {
             ending_menuDecide();
         }
     }

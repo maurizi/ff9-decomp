@@ -52,7 +52,7 @@ void bj_actionInput(void) {
             if (g_bjCanSplit == 0 && g_bjAction.cursor == BJ_SPLIT) {
                 g_bjAction.cursor = 0;
             }
-        } else if (g_padRepeat & BTN_CROSS) {
+        } else if (g_padRepeat & BTN_CONFIRM) {
             bj_actionDecide();
         }
     }

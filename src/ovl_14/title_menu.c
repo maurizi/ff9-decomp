@@ -57,7 +57,7 @@ void opening_titleInput(void) {
             } else if (g_padRepeat & PAD_DOWN) {
                 snd_playSe(SE_CURSOR);
                 g_titleMenu.cursor = g_titleMenu.cursor == 0 ? g_titleMenu.cursor + 1 : 0;
-            } else if (g_padRepeat & (PAD_START | BTN_CROSS)) {
+            } else if (g_padRepeat & (PAD_START | BTN_CONFIRM)) {
                 opening_titleDecide();
             }
         }

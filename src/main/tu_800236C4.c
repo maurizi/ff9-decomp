@@ -72,7 +72,11 @@ void config_applySound(void) {
 
 void game_initGfx(void) {
     GameData *gd = g_gameState->gameData;
+#if VERSION_JP
+    gfx_init(gd->ot[0], gd->ot[1], gd->packetBuf, gd->packetBuf + 0x3000); /* (Japanese: the second buffer sooner) */
+#else
     gfx_init(gd->ot[0], gd->ot[1], gd->packetBuf, gd->packetBuf + 0x4000);
+#endif
 }
 
 void game_updateWindows(void) {

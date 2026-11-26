@@ -1,0 +1,51 @@
+name: ovl_3b
+sha1: e6b8a1facd6849fadc015caa9492772d6ee7f80b
+options:
+  symbol_name_format: $VRAM_jp
+  basename: ovl_3b
+  target_path: disks/jp/ovl/3b.bin
+  base_path: ..
+  platform: psx
+  compiler: GCC
+
+  asm_path: asm/jp/ovl_3b
+  src_path: src/ovl_3b
+  build_path: build/jp
+  ld_script_path: build/jp/ovl_3b.ld
+  ld_dependencies: yes
+  elf_path: build/jp/ovl_3b.elf
+
+  symbol_addrs_path:
+    - config/symbols.jp.txt
+    - config/symbols.psyq.jp.txt
+    - config/symbols.ovl_3b.jp.txt
+  undefined_funcs_auto_path: config/undefined_funcs_auto.ovl_3b.jp.txt
+  undefined_syms_auto_path: config/undefined_syms_auto.ovl_3b.jp.txt
+
+  find_file_boundaries: yes
+  use_legacy_include_asm: no
+  migrate_rodata_to_functions: yes
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+  asm_jtbl_label_macro: jlabel
+  ld_bss_is_noload: false
+  subalign: 4
+  ld_align_section_vram_end: false
+  ld_align_segment_vram_end: false
+
+segments:
+  - name: ovl_3b
+    type: code
+    start: 0x0
+    vram: 0x801EDF00
+    bss_size: 0x0
+    subsegments:
+      - [0x0, rodata]   # overlay header word (overlay id), an object of its own
+      - [0x1C, rodata]  # jp: changed objects
+      - [0x588C, asm]  # jp: changed objects
+      - [0x680C, data]
+
+  - [0x7000]

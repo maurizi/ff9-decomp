@@ -48,7 +48,7 @@ void bj_wagerInput(void) {
                 g_bjWager = BJ_MIN_BET;
             }
             snd_playSe(SE_CURSOR);
-        } else if (g_padRepeat & BTN_CROSS) {
+        } else if (g_padRepeat & BTN_CONFIRM) {
             bj_wagerDecide();
         }
     }

@@ -1,0 +1,10 @@
+s_cdDirDot = 0x80010554;
+s_cdDirDotDot = 0x80010558;
+g_vramCopyRectIdx = 0x800685BC;
+g_portIconSprite1 = 0x80068DE4;
+g_listCursorSprites = 0x80068E04;
+g_winLabelStrings = 0x8006F9A4;
+g_labelArrange = 0x8006F9B0;
+g_msgNameBuf = 0x8007AE00;
+D_801F4D83 = 0x801F4C8B;
+D_801F4DBD = 0x801F4CC5;

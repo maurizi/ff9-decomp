@@ -230,6 +230,10 @@ def align_data(us, vb, u0, u1, v0, v1):
     return out
 
 
+# Overlays a version loads at another address than NTSC-U (its g_modeOverlayAddrs): the same table as gen_version.py's
+OVL_VRAM = {'jp': {o: 0x800A9800 for o in ('0a', '0b', '0c', '0d', '14', '15')}}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('ver')
@@ -246,6 +250,9 @@ def main():
         t = l.split()
         ovl_vram[t[0]] = int(t[1], 16)
     bins = args.bin or ['main'] + ['ovl_' + k for k in sorted(ovl_vram)]
+    # (a version whose overlays load elsewhere: gen_version.py OVL_VRAM, the main exe's g_modeOverlayAddrs)
+    ver_vram = dict(ovl_vram, **OVL_VRAM.get(args.ver, {}))
+    base_vram = dict(ovl_vram, **OVL_VRAM.get(base, {}))
 
     def elf_of(b):
         if b != 'main':
@@ -272,7 +279,7 @@ def main():
     out = open(args.out or os.path.join(ROOT, f'build/vermap.{args.ver}.txt'), 'w')
     out.write(f'# binary name {base}_addr {args.ver}_addr size how  (tools/vermap.py --base {base})\n')
     for b in bins:
-        us, vb = Binary(base, b, ovl_vram), Binary(args.ver, b, ovl_vram)
+        us, vb = Binary(base, b, base_vram), Binary(args.ver, b, ver_vram)
         fl = sorted(funcs[b])
         fres, ipairs = map_functions(us, vb, fl)
         elf = elf_of(b)

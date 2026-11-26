@@ -1,0 +1,61 @@
+name: ovl_0c
+sha1: 3930d2941871a9c30146c396ee2ebc769c3fbdce
+options:
+  symbol_name_format: $VRAM_jp
+  basename: ovl_0c
+  target_path: disks/jp/ovl/0c.bin
+  base_path: ..
+  platform: psx
+  compiler: GCC
+
+  asm_path: asm/jp/ovl_0c
+  src_path: src/ovl_0c
+  build_path: build/jp
+  ld_script_path: build/jp/ovl_0c.ld
+  ld_dependencies: yes
+  elf_path: build/jp/ovl_0c.elf
+
+  symbol_addrs_path:
+    - config/symbols.jp.txt
+    - config/symbols.psyq.jp.txt
+    - config/symbols.ovl_0c.jp.txt
+  undefined_funcs_auto_path: config/undefined_funcs_auto.ovl_0c.jp.txt
+  undefined_syms_auto_path: config/undefined_syms_auto.ovl_0c.jp.txt
+
+  find_file_boundaries: yes
+  use_legacy_include_asm: no
+  migrate_rodata_to_functions: yes
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+  asm_jtbl_label_macro: jlabel
+  ld_bss_is_noload: false
+  subalign: 4
+  ld_align_section_vram_end: false
+  ld_align_segment_vram_end: false
+
+segments:
+  - name: ovl_0c
+    type: code
+    start: 0x0
+    vram: 0x800A9800
+    bss_size: 0x0
+    subsegments:
+      - [0x0, rodata]   # overlay header word (overlay id), an object of its own
+      - [0x4, rodata]  # jp: changed objects
+      - [0x1174, .rodata, w_music]
+      - [0x147C, rodata]  # jp: changed objects
+      - [0x17F0, asm]  # jp: changed objects
+      - [0xC780, c, wm_mesh_asm]
+      - [0xF844, asm]  # jp: changed objects
+      - [0x1CD4C, c, w_music]
+      - [0x1D8FC, asm]  # jp: changed objects
+      - [0x1FF3C, c, wm_model_asm]
+      - [0x207B4, c, wm_model]
+      - [0x2408C, c, wm_sprite_asm]
+      - [0x242D4, asm]  # jp: changed objects
+      - [0x258A4, data]
+
+  - [0x2E800]

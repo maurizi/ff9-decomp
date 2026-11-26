@@ -18,10 +18,37 @@ Nothing from the JP discs is committed. Layout in the main checkout's gitignored
 
 The JP exe has the same size as the US one (0x1DE000 bytes of text+data, vram 0x80010000) but a different entry
 point (0x80012C40) and link order (below). FF9.IMG has the same 15 directories; dir 0 holds the same 19 code
-overlays at the same load addresses. JP overlays 0b, 14, 32, 33, 37, 3c and 64 are smaller than their US versions,
-the rest have the same sector-rounded size.
+overlays; the menu overlays (32-3e, 65) and the movie player (64) load where US's do, but the game-mode overlays (0a,
+0b, 0c, 0d, 14, 15) load at 0x800A9800, 0x2800 higher (the JP main's `g_modeOverlayAddrs`). JP overlays 0b, 14, 32,
+33, 37, 3c and 64 are smaller than their US versions, the rest have the same sector-rounded size.
 
 **All 380 battle effect modules are byte-identical** to the US ones, so nothing below concerns them.
+
+## The JP build (`make VERSION=jp`)
+
+All 20 binaries build byte for byte. The configs come from `tools/vermap.py jp` and `tools/gen_version.py jp` like
+the PAL ones, with three JP modes in gen_version.py:
+
+- `OVL_VRAM`: the mode overlays' load address (0x800A9800; vermap.py has the same table).
+- `CODE_SEARCH`: every US function is also looked for by its code (jump targets and 16-bit immediates masked; a
+  changed function by its first 32 bytes); a unique match overrides vermap's placements by references or by a fuzzy
+  match, which the JP link order misleads (db_lookup was placed inside gamedata).
+- `OBJECT_LAYOUT`: the JP objects are not the US ones in another order only, some are composed otherwise (US db.c's
+  db_* functions come after gamedata in JP, its game_*State before it; JP has no opening_boot). So a US object stays C
+  for JP only where its whole code (masked) and rodata (pointer words masked, jump tables pointing to the same places
+  in its code) are found in the JP binary; the stretches between those objects are `asm` (code) and `rodata` (data)
+  subsegments of their own (`# jp: changed objects` in the yamls). A changed object's C is not built for JP.
+
+`build/jp/asm_functions.txt` (written by the session that made the build) lists the functions of those changed
+objects: about 2700, of which about 2100 have NTSC-U's code (they sit in an object that changed elsewhere) and about
+600 changed or could not be located (two-byte text, the kanji font, JP strings in place of the label table). Making
+JP C of them (per function: `#if VERSION_JP`, or the US C where it matches) is the next step; a changed object can
+come back as C once its functions all match.
+
+Shared-C differences found while building, all `#if VERSION_JP`: confirm is Circle and cancel Cross
+(`BTN_CONFIRM` / `PAD_CONFIRM` in ff9.h, used where minigames, the title and the attract images name the button),
+`game_initGfx`'s second packet buffer 0x3000 in (US 0x4000), the battle banner text at y 4 (as PAL),
+`tm_copyDataFile`'s copy 0x2800 lower (as the overlays are higher).
 
 ## Method (function mapping)
 

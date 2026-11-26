@@ -2368,6 +2368,15 @@ extern s32 g_padPortMask[];
 #define BTN_CROSS    0x20000
 #define BTN_TRIANGLE 0x40000
 #define BTN_SQUARE   0x80000
+/* the confirm button where the code names it outright (minigames, the title, the attract images): Cross, Circle in the
+ * Japanese release (its confirm and cancel are the other way round) */
+#if VERSION_JP
+#define BTN_CONFIRM  BTN_CIRCLE
+#define PAD_CONFIRM  PAD_CIRCLE
+#else
+#define BTN_CONFIRM  BTN_CROSS
+#define PAD_CONFIRM  PAD_CROSS
+#endif
 #define BTN_L1       0x100000
 #define BTN_R1       0x200000
 #define BTN_L2       0x400000
