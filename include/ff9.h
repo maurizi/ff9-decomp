@@ -2368,8 +2368,8 @@ extern s32 g_padPortMask[];
 #define BTN_CROSS    0x20000
 #define BTN_TRIANGLE 0x40000
 #define BTN_SQUARE   0x80000
-/* the confirm button where the code names it outright (minigames, the title, the attract images): Cross, Circle in the
- * Japanese release (its confirm and cancel are the other way round) */
+/* the confirm and cancel buttons where the code names them outright (menus, minigames, the title, the attract images,
+ * the world map's navi): Cross and Circle, the other way round in the Japanese release */
 #if VERSION_JP
 #define BTN_CONFIRM  BTN_CIRCLE
 #define PAD_CONFIRM  PAD_CIRCLE
@@ -2380,12 +2380,6 @@ extern s32 g_padPortMask[];
 #define PAD_CONFIRM  PAD_CROSS
 #define BTN_CANCEL   BTN_CIRCLE
 #define PAD_CANCEL   PAD_CIRCLE
-#endif
-/* the cancel button where the code names it outright (the menus, the world map's navi): Circle, Cross in JP */
-#if VERSION_JP
-#define BTN_CANCEL   BTN_CROSS
-#else
-#define BTN_CANCEL   BTN_CIRCLE
 #endif
 #define BTN_L1       0x100000
 #define BTN_R1       0x200000

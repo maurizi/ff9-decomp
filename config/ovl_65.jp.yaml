@@ -44,8 +44,10 @@ segments:
     bss_size: 0x0
     subsegments:
       - [0x0, rodata]   # overlay header word (overlay id), an object of its own
-      - [0x38, rodata]  # jp: changed objects
-      - [0x1330, asm]  # jp: changed objects
+      - [0x4, .rodata, battle_end]
+      - [0x130C, .rodata, gameover]
+      - [0x1330, c, battle_end]
+      - [0x5514, c, gameover]
       - [0x5C14, data]
 
   - [0xA800]

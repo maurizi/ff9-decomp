@@ -1,0 +1,3 @@
+# ovl_0d objects built from C for JP (tools/gen_version.py forced_objects; docs/jp-build.md, Phase B)
+rodata 0x50 tm_game
+text 0x1308 tm_game

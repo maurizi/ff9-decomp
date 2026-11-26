@@ -16,7 +16,9 @@ void tm_mainLoop(void) {
     PSX_STACK_RESIDUE(tm.animFrame);
     tm_setup(&tm);
     SetDispMask(1);
+#if !VERSION_JP /* (JP: once) */
     SetDispMask(1);
+#endif
     while (tm.task != TM_TASK_EXIT) {
         tm_clearOt();
         pad_update();
@@ -771,7 +773,7 @@ void *tm_taskPlayerSelect(u32 *ot, void *prim, TmState *tm) {
                 text_drawBlock(nameRect.x + TM_BOX_PAD_X, nameRect.y + TM_BOX_TEXT_DY, TM_OT_WIN, (u8 *)card_getName(card->id), TEXT_PAL_WHITE);
                 win_drawBox(&nameRect, TM_OT_WIN, WIN_STYLE_BEVEL);
             }
-            if (pad & BTN_CROSS) {
+            if (pad & BTN_CONFIRM) {
                 tm->task = TM_TASK_PLAYER_SET;
                 tm->savedFrame = tm->animFrame;
                 tm_playSe(TM_SE_CURSOR);
@@ -820,14 +822,14 @@ void *tm_taskPlayerSet(u32 *ot, void *prim, TmState *tm) {
         g_menuHelp.text = text_get(TM_HELP_PLACE_BLOCKED);
     }
     help_setBounds(NULL);
-    if (pad & BTN_CIRCLE) {
+    if (pad & BTN_CANCEL) {
         tm->nameSlide = 0;
         tm->task = TM_TASK_PLAYER_SELECT;
         tm->animFrame = tm->savedFrame;
         tm_playSe(TM_SE_CANCEL);
         return prim;
     }
-    if (pad & BTN_CROSS) {
+    if (pad & BTN_CONFIRM) {
         if (cell->state == TM_CELL_EMPTY) {
             card = tm_getHandCard(tm, TM_PLAYER, tm->cursor);
             card->x = cx;
@@ -883,11 +885,17 @@ void tm_taskResult(TmState *tm) {
             tm_returnHand(tm);
             tm_hideCards(tm);
             if ((u32)(tm->opponent - TM_OPP_FORCED) < TM_OPP_FORCED_NUM) {
+#if VERSION_JP /* (JP: a fixed size; US measures the text after storing the same values) */
+                rect.x = SCREEN_W / 2 - TM_WIN_DRAW_W_JP / 2;
+                rect.y = TM_WIN_DRAW_Y;
+                rect.w = TM_WIN_DRAW_W_JP;
+#else
                 rect.x = 0x59;
                 rect.w = 0x8F;
                 rect.w = text_measureWidth(text_get(TM_TEXT_DRAW)) + 2 * TM_WIN_TEXT_X;
                 rect.x = SCREEN_W / 2 - rect.w / 2;
                 rect.y = TM_WIN_DRAW_Y;
+#endif
                 rect.h = TM_WIN_DRAW_H;
                 tm->infoWin = win_openFree(&rect, TM_OT_WIN, WIN_STYLE_BEVEL);
                 win_setDrawContent(tm->infoWin, tm_drawDrawWin);
@@ -943,7 +951,7 @@ void tm_autoPlace(TmState *tm) {
 }
 
 void tm_taskTrade(TmState *tm) {
-    if (g_tmWindowOpening == 0 && (g_padRepeat & (BTN_CROSS | BTN_SQUARE))) {
+    if (g_tmWindowOpening == 0 && (g_padRepeat & (BTN_CONFIRM | BTN_SQUARE))) {
         tm_endTrade(tm);
     }
 }
@@ -954,13 +962,19 @@ void tm_taskTryAgain(TmState *tm) {
 
     if (g_tmWindowOpening == 0) {
         pad = g_padRepeat;
-        if (pad & BTN_CROSS) {
+        if (pad & BTN_CONFIRM) {
             win_close(tm->msgWin);
             if (tm->cursor == TM_SEL_YES) {
                 if (card_countAll() < TM_HAND_SIZE) {
+#if VERSION_JP /* (JP: a fixed size) */
+                    rect.x = SCREEN_W / 2 - TM_WIN_LESS5_W_JP / 2;
+                    rect.y = TM_WIN_LESS5_Y;
+                    rect.w = TM_WIN_LESS5_W_JP;
+#else
                     rect.w = text_measureWidth(text_get(TM_TEXT_LESS_5)) + 2 * TM_WIN_TEXT_X;
                     rect.x = SCREEN_W / 2 - rect.w / 2;
                     rect.y = TM_WIN_LESS5_Y;
+#endif
                     rect.h = TM_WIN_LESS5_H;
                     tm->less5Win = win_openFree(&rect, TM_OT_WIN_TOP, WIN_STYLE_BEVEL);
                     win_setDrawContent(tm->less5Win, tm_drawLess5Win);
@@ -976,7 +990,7 @@ void tm_taskTryAgain(TmState *tm) {
             }
             tm_playSe(TM_SE_CURSOR);
         }
-        if ((pad & BTN_CIRCLE) && tm->cursor != TM_SEL_NO) {
+        if ((pad & BTN_CANCEL) && tm->cursor != TM_SEL_NO) {
             tm_playSe(TM_SE_CANCEL);
             tm->cursor = TM_SEL_NO;
         }
@@ -1088,11 +1102,17 @@ void tm_stockInput(TmState *tm) {
         return;
     }
     if (tm->task == TM_TASK_CHOICE) {
-        if (((pad & BTN_CIRCLE) && tm->handCount == 0) || (pad & BTN_SQUARE)) {
+        if (((pad & BTN_CANCEL) && tm->handCount == 0) || (pad & BTN_SQUARE)) {
             if (tm->opponent != TM_OPP_FORCED) if (tm->opponent != TM_OPP_FORCED + 1) if (tm->opponent != TM_OPP_FORCED + 2) if (tm->opponent != TM_OPP_FORCED + 3) {
+#if VERSION_JP /* (JP: a fixed size) */
+                rect.x = SCREEN_W / 2 - TM_WIN_QUIT_W_JP / 2;
+                rect.y = TM_WIN_QUIT_Y;
+                rect.w = TM_WIN_QUIT_W_JP;
+#else
                 rect.w = text_measureWidth(text_get(TM_TEXT_QUIT_ASK)) + 2 * TM_WIN_TEXT_X;
                 rect.x = SCREEN_W / 2 - rect.w / 2;
                 rect.y = TM_WIN_QUIT_Y;
+#endif
                 rect.h = TM_WIN_QUIT_H;
 #if VERSION_FR /* (French: higher and taller for the translated question, set over the NTSC place) */
                 rect.y = TM_WIN_QUIT_Y_FR;
@@ -1107,14 +1127,14 @@ void tm_stockInput(TmState *tm) {
                 return;
             }
         }
-        if (pad & BTN_CIRCLE) {
+        if (pad & BTN_CANCEL) {
             if (tm->handCount != 0) {
                 tm->handCount--;
                 card = &tm->cards[tm->handCount];
                 card_addWithStats(card->id, card->arrows, card->power, card->type, card->pdef, card->mdef);
                 tm_playSe(TM_SE_CANCEL);
             }
-        } else if (pad & BTN_CROSS) {
+        } else if (pad & BTN_CONFIRM) {
             if (tm->autoPlay != 0) {
                 card_clearAll();
                 tm->stockCol = rand() % TM_STOCK_SIDE;
@@ -1144,9 +1164,15 @@ void tm_stockInput(TmState *tm) {
                 tm_playSe(TM_SE_CARD);
                 if (++tm->handCount == TM_HAND_SIZE) {
                     g_menuHelpText = 0;
+#if VERSION_JP /* (JP: a fixed size) */
+                    rect.x = SCREEN_W / 2 - TM_WIN_CONFIRM_W_JP / 2;
+                    rect.y = TM_WIN_CONFIRM_Y;
+                    rect.w = TM_WIN_CONFIRM_W_JP;
+#else
                     rect.w = text_measureWidth(text_get(TM_TEXT_CONFIRM)) + 2 * TM_WIN_TEXT_X;
                     rect.x = SCREEN_W / 2 - rect.w / 2;
                     rect.y = TM_WIN_CONFIRM_Y;
+#endif
                     rect.h = TM_WIN_CONFIRM_H;
                     tm->msgWin = win_openFree(&rect, TM_OT_WIN_TOP, WIN_STYLE_BEVEL);
                     win_setDrawContent(tm->msgWin, tm_drawConfirmWin);
@@ -1157,12 +1183,19 @@ void tm_stockInput(TmState *tm) {
                 }
             }
         }
-    } else if ((pad & BTN_CROSS) && card_countOf(tm_getStockCursorId(tm)) != 0) {
+    } else if ((pad & BTN_CONFIRM) && card_countOf(tm_getStockCursorId(tm)) != 0) {
         g_menuHelpText = 0;
+#if VERSION_JP /* (JP: a fixed size) */
+        rect.x = TM_WIN_DISCARD_X;
+        rect.y = TM_WIN_DISCARD_Y;
+        rect.w = TM_WIN_DISCARD_W_JP;
+        rect.h = TM_WIN_DISCARD_H;
+#else
         rect.w = text_measureWidth(text_get(TM_TEXT_DISCARD_ASK)) + 2 * TM_WIN_TEXT_X;
         rect.x = TM_WIN_DISCARD_X;
         rect.h = TM_WIN_DISCARD_H;
         rect.y = TM_WIN_DISCARD_Y;
+#endif
         tm->cursor = 1;
         tm->infoWin = win_openFree(&rect, TM_OT_WIN, WIN_STYLE_BEVEL);
         win_setDrawContent(tm->infoWin, tm_drawDiscardWin);
@@ -1179,7 +1212,7 @@ void tm_taskChoice2(TmState *tm) {
 
     if (g_tmWindowOpening == 0) {
         pad = g_padRepeat;
-        if (pad & BTN_CROSS) {
+        if (pad & BTN_CONFIRM) {
             if (tm->cursor == TM_SEL_YES) {
                 tm->timer = 0;
                 tm->task = TM_TASK_FIELD_FADE;
@@ -1192,7 +1225,7 @@ void tm_taskChoice2(TmState *tm) {
             win_close(tm->msgWin);
             tm_playSe(TM_SE_CURSOR);
         }
-        if ((pad & BTN_CIRCLE) && tm->cursor != TM_SEL_NO) {
+        if ((pad & BTN_CANCEL) && tm->cursor != TM_SEL_NO) {
             tm->cursor = TM_SEL_NO;
             tm_playSe(TM_SE_CANCEL);
         }
@@ -1242,7 +1275,7 @@ void tm_taskStageSelect(TmState *tm) {
     sum = tm->arrowOdds[0] + tm->arrowOdds[1] + tm->arrowOdds[2] + tm->arrowOdds[3] + tm->arrowOdds[4] + tm->arrowOdds[5] +
           tm->arrowOdds[6] + tm->arrowOdds[7] + tm->arrowOdds[8];
     pad = g_padRepeat;
-    if (!(g_padHeld & BTN_CIRCLE)) {
+    if (!(g_padHeld & BTN_CANCEL)) {
         if (pad & PAD_DOWN) {
             tm->opponent--;
         }
@@ -1255,7 +1288,7 @@ void tm_taskStageSelect(TmState *tm) {
         if (pad & PAD_LEFT) {
             tm->opponent -= 10;
         }
-        if ((pad & BTN_CROSS) && sum == 100) {
+        if ((pad & BTN_CONFIRM) && sum == 100) {
             tm_openStock(tm);
         }
     } else {
@@ -1277,7 +1310,7 @@ void tm_taskStageSelect(TmState *tm) {
 }
 
 void tm_taskAwayInfo(TmState *tm) {
-    if (g_tmWindowOpening == 0 && (g_padRepeat & (BTN_CROSS | BTN_SQUARE))) {
+    if (g_tmWindowOpening == 0 && (g_padRepeat & (BTN_CONFIRM | BTN_SQUARE))) {
         win_close(tm->infoWin);
         tm->task = TM_TASK_CARD_AWAY;
     }
@@ -1288,7 +1321,7 @@ void tm_taskCardAway2(TmState *tm) {
 
     if (g_tmWindowOpening == 0) {
         pad = g_padRepeat;
-        if (pad & BTN_CROSS) {
+        if (pad & BTN_CONFIRM) {
             if (tm->cursor == TM_SEL_YES) {
                 card_remove(tm_getStockCursorId(tm), tm->copyIdx);
                 if (card_countAll() > CARD_MAX) {
@@ -1304,7 +1337,7 @@ void tm_taskCardAway2(TmState *tm) {
             win_close(tm->infoWin);
             tm_playSe(TM_SE_CURSOR);
         }
-        if ((pad & BTN_CIRCLE) && tm->cursor != TM_SEL_NO) {
+        if ((pad & BTN_CANCEL) && tm->cursor != TM_SEL_NO) {
             tm->cursor = TM_SEL_NO;
             tm_playSe(TM_SE_CANCEL);
         }
@@ -1375,7 +1408,7 @@ void *tm_taskBattleSelect(u32 *ot, void *prim, TmState *tm) {
     if (ox != tm->boardX || oy != tm->boardY) {
         tm_playSe(TM_SE_CURSOR);
     }
-    if (pad & BTN_CROSS) {
+    if (pad & BTN_CONFIRM) {
         cell = tm_getCell(tm, tm->boardX, tm->boardY);
         if (cell->state == TM_CELL_CARD) {
             card = cell->card;
@@ -1478,7 +1511,7 @@ void *tm_taskGetSelect(u32 *ot, void *prim, TmState *tm) {
     helpRect.y = 0;
     helpRect.h = TM_SCREEN_H;
     help_setBounds(&helpRect);
-    if (pad & BTN_CROSS) {
+    if (pad & BTN_CONFIRM) {
         if (tm->hasLostCard != 0 && sel == &tm->cards[tm->lostSlot + TM_HAND_SIZE]) {
             tm->hasLostCard = 0;
         }
@@ -1554,12 +1587,12 @@ void tm_taskGameQuit(TmState *tm) {
             }
             tm_playSe(TM_SE_CURSOR);
         }
-        if (pad & BTN_CIRCLE) {
+        if (pad & BTN_CANCEL) {
             if (tm->quitChoice != TM_SEL_NO) {
                 tm->quitChoice = TM_SEL_NO;
                 tm_playSe(TM_SE_CANCEL);
             }
-        } else if (pad & BTN_CROSS) {
+        } else if (pad & BTN_CONFIRM) {
             if (tm->quitChoice == TM_SEL_YES) {
                 for (i = 0; i < tm->handCount; i++) {
                     card = &tm->cards[i];
@@ -2379,11 +2412,13 @@ void *tm_taskCardMove(u32 *ot, void *prim, TmState *tm) {
                 goto done;
             }
         }
+#if !VERSION_JP /* (JP keeps a lost card lost although the player won it back) */
         if (tm->result == TM_RESULT_WIN) {
             if (tm->hasLostCard != 0 && (&tm->cards[TM_HAND_SIZE])[tm->lostSlot].owner == TM_PLAYER) {
                 tm->hasLostCard = 0;
             }
         }
+#endif
         flag = 0;
         if (tm->result == TM_RESULT_WIN) {
             ownedCount = tm_countOwned(tm, TM_PLAYER);
@@ -2506,9 +2541,15 @@ void tm_nextTrade(TmState *tm) {
     }
     if (found == 0) {
         if (card_countAll() > CARD_MAX) {
+#if VERSION_JP /* (JP: a fixed size) */
+            rect.x = SCREEN_W / 2 - TM_WIN_OVER100_W_JP / 2;
+            rect.y = TM_WIN_OVER100_Y;
+            rect.w = TM_WIN_OVER100_W_JP;
+#else
             rect.w = text_measureWidth(text_get(TM_TEXT_OVER_100)) + 2 * TM_WIN_TEXT_X;
             rect.x = SCREEN_W / 2 - rect.w / 2;
             rect.y = TM_WIN_OVER100_Y;
+#endif
             rect.h = TM_WIN_OVER100_H;
             tm->infoWin = win_openFree(&rect, TM_OT_WIN, WIN_STYLE_BEVEL);
             win_setDrawContent(tm->infoWin, tm_drawOver100Win);
@@ -2592,7 +2633,9 @@ void *tm_taskCardChange(u32 *ot, void *prim, TmState *tm) {
     } else {
         text_append(msg, text_get(TM_TEXT_LOST));
     }
+#if !VERSION_JP /* (JP: nothing after) */
     text_append(msg, text_get(TM_TEXT_TRADE_END));
+#endif
     w = text_measureWidth(msg) + TM_BOX_PAD_X * 2;
     rect.x = SCREEN_W / 2 - w / 2;
     rect.y = TM_WIN_TRADE_Y;
@@ -2654,7 +2697,7 @@ void tm_drawTradeWin(Window *w) {
     Window *win;
 
     win = w;
-#if VERSION_DE /* (German: the card's name first) */
+#if VERSION_DE || VERSION_JP /* (German, JP: the card's name first) */
     text_copy(msg, (u8 *)card_getName(g_tmTradeCardId));
     if (g_tmTradeLost == 0) {
         text_append(msg, text_get(TM_TEXT_RECEIVED));
@@ -2669,7 +2712,9 @@ void tm_drawTradeWin(Window *w) {
     }
     text_append(msg, (u8 *)card_getName(g_tmTradeCardId));
 #endif
+#if !VERSION_JP /* (JP: nothing after the name) */
     text_append(msg, text_get(TM_TEXT_TRADE_END));
+#endif
     text_drawBlock(TM_TRADE_TEXT_CX - text_measureWidth((s32)msg) / 2, win->y + 6, w->otz, msg, TEXT_PAL_WHITE);
 }
 
@@ -2990,6 +3035,10 @@ TmCard *tm_getCardAt(TmState *tm, s32 x, s32 y) {
     return tm_getCell(tm, x, y)->card;
 }
 
+#if VERSION_JP /* (JP: the text bank in this object's rodata, US: in the data) */
+INCLUDE_RODATA("asm/us/ovl_0d/nonmatchings/tm_game", g_tmText);
+
+#endif
 INCLUDE_RODATA("asm/us/ovl_0d/nonmatchings/tm_game", g_tmFlashBars);
 
 /* "NO" label */
@@ -4328,10 +4377,10 @@ void *tm_drawStock(u32 *ot, SPRT *prim, TmState *tm) {
         AddPrim(ot + TM_OT_BOARD, prim);
         prim++;
         SetSprt(prim);
-        prim->w = 0x61;
-        prim->h = 0x20;
-        prim->u0 = 0x94;
-        prim->v0 = 0xD2;
+        prim->w = TM_TITLE_SELECTION_W;
+        prim->h = TM_TITLE_SELECTION_H;
+        prim->u0 = TM_TITLE_SELECTION_U;
+        prim->v0 = TM_TITLE_SELECTION_V;
         prim->x0 = TM_TITLE_SELECTION_X;
         prim->y0 = TM_TITLE_SELECTION_Y;
         prim->r0 = 0x80;
@@ -4341,10 +4390,10 @@ void *tm_drawStock(u32 *ot, SPRT *prim, TmState *tm) {
         AddPrim(ot + TM_OT_BOARD, prim);
     } else {
         SetSprt(prim);
-        prim->w = 0x4E;
-        prim->h = 0x15;
-        prim->u0 = 0x98;
-        prim->v0 = 0xBC;
+        prim->w = TM_TITLE_DISCARD_W;
+        prim->h = TM_TITLE_DISCARD_H;
+        prim->u0 = TM_TITLE_DISCARD_U;
+        prim->v0 = TM_TITLE_DISCARD_V;
         prim->x0 = TM_TITLE_DISCARD_X;
         prim->y0 = TM_TITLE_DISCARD_Y;
         prim->r0 = 0x80;
@@ -5015,9 +5064,15 @@ void tm_askRematch(TmState *tm) {
     RECT rect;
 
     if ((u32)(tm->opponent - TM_OPP_FORCED) >= TM_OPP_FORCED_NUM) {
+#if VERSION_JP /* (JP: a fixed size) */
+        rect.x = SCREEN_W / 2 - TM_WIN_REMATCH_W_JP / 2;
+        rect.y = TM_WIN_REMATCH_Y;
+        rect.w = TM_WIN_REMATCH_W_JP;
+#else
         rect.w = text_measureWidth((s32)text_get(TM_TEXT_REMATCH)) + 2 * TM_WIN_TEXT_X;
         rect.x = SCREEN_W / 2 - rect.w / 2;
         rect.y = TM_WIN_REMATCH_Y;
+#endif
         rect.h = TM_WIN_REMATCH_H;
         tm->msgWin = win_openFree(&rect, TM_OT_WIN, WIN_STYLE_BEVEL);
         win_setDrawContent(tm->msgWin, tm_drawRematchWin);
