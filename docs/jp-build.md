@@ -50,6 +50,86 @@ Shared-C differences found while building, all `#if VERSION_JP`: confirm is Circ
 `game_initGfx`'s second packet buffer 0x3000 in (US 0x4000), the battle banner text at y 4 (as PAL),
 `tm_copyDataFile`'s copy 0x2800 lower (as the overlays are higher).
 
+## Phase B: JP objects back to C
+
+The goal: every JP binary built from C (ports compile `src/` with `NON_MATCHING`, so a JP object kept as asm is code
+a port does not have). Done so far: ovl_14 and ovl_15 (all their objects are C for JP and match).
+
+### The mechanism
+
+- `config/jp_objects.<bin>.txt`, one file per binary (so agents on different binaries never edit the same file), read
+  by `tools/gen_version.py` (`forced_objects`, `forced_syms`):
+  - `text OFFSET OBJECT` / `rodata OFFSET OBJECT`: build OBJECT from C for JP with its code / rodata at that yaml
+    offset (file offset; main: of the exe), although the code search did not find it unchanged. Each forced item runs
+    to the next item of its section, so JP's sizes need not be given. An object whose JP code is in another place
+    than the code search found, or composed of other functions (JP's opening_boot is only the two world camera
+    setters), is forced the same way: its C then has `#if VERSION_JP` around what JP lacks.
+  - `sym NAME ADDRESS` (or `none`): a US symbol's JP address, as FIXED / DROPS do (`none`: JP has no such symbol).
+    The data symbols that only the changed (formerly asm) code referenced usually need these: vermap could not place
+    them, or placed them on a neighbour (JP's opening data is in another order: the movie object's data comes after
+    the attract one's).
+- The C: the shared file with `#if VERSION_JP` where JP differs (`#if !VERSION_JP` around what JP lacks; JP-only
+  functions in `#if VERSION_JP`). A function that has JP's effect but not its registers or instruction order stays
+  asm for JP only: `#if VERSION_JP && !defined(NON_MATCHING)` + `INCLUDE_ASM(...)` / `#else` + the C / `#endif`
+  (splat writes its `asm/jp/<bin>/nonmatchings/<object>/<func>.s` because the C names it). Check its effect with
+  `tools/vercmp/opdiff.py` first: no difference left but register names.
+
+### Per-object loop
+
+```
+# (once per agent) a worktree of its own, with the gitignored disc files and split from the main checkout
+git -C ~/src/ff9-decomp worktree add ~/src/ff9-decomp-jp-<name> -b jp-<name>
+cd ~/src/ff9-decomp-jp-<name>
+cp -al ~/src/ff9-decomp/disks disks && cp -al ~/src/ff9-decomp/asm asm
+tools/docker.sh make -j16 build VERSION=us          # build/us/*.map: gen_version reads the US link
+python3 tools/vermap.py jp                          # build/vermap.jp.txt
+
+# 1. place the object: its JP code / rodata starts (asm/jp/<bin>/*.s: the glabels of the asm stretch; the rodata
+#    stretch's dlabels / jump tables), into config/jp_objects.<bin>.txt
+python3 tools/gen_version.py jp                     # the configs (config/*.jp.*)
+rm -rf asm/jp/<bin> && tools/docker.sh sh -c "python3 -m splat split config/<bin>.jp.yaml >/dev/null; python3 tools/gen_version.py jp --provide"
+rm -rf build/jp/src/<bin> && tools/docker.sh make -j16 build VERSION=jp
+# 2. compare and fix until 0 words differ
+python3 tools/vercmp/bdiff.py jp <bin>              # size, differing words, the first differing symbols
+python3 tools/vercmp/drift.py jp <bin>              # the first function whose built address differs (size change)
+tools/docker.sh python3 tools/vercmp/opdiff.py jp <bin> <func> [DISC_END]   # shape: inserted / removed code
+tools/docker.sh python3 tools/vercmp/fdiff.py jp <bin> <func>               # word by word
+tools/docker.sh python3 tools/vercmp/rdis.py disks/jp/ovl/<xx>.bin <vram> <start> <end>   # the disc's code
+python3 tools/vercmp/refpair.py <us bin> <us vram> <lo> <hi> <jp bin> <jp vram> <lo> <hi>    # data addresses, paired
+# 3. once it matches: the symbol files must agree with the map (the port takes its addresses from them)
+python3 tools/vercmp/symcheck.py jp <bin> >> config/jp_objects.<bin>.txt   # then rerun 1.
+# 4. every version still matches
+for v in jp us es it de fr en; do tools/docker.sh make -j16 build VERSION=$v && tools/docker.sh make verify VERSION=$v; done
+```
+
+Merging back: commit in the worktree (its `config/jp_objects.<bin>.txt`, the regenerated `config/*.jp.*`, the C and
+headers it changed), then in the main checkout `git merge jp-<name>`; generated configs that conflict are
+regenerated there (`python3 tools/gen_version.py jp`, then split, build and verify every version). Headers shared
+by several binaries (ff9.h, res_ids.h) are where conflicts are likely: keep such edits small and separate.
+
+### Facts found (for the other objects)
+
+- JP's mode overlays sit 0x2800 higher (g_loadAreaEnd 0x800A9800), so an offset from `g_loadAreaEnd` to a fixed
+  address is 0x2800 smaller: `LOAD_AREA_JP_DELTA` (res_ids.h; `LOAD_MOVIE_OVL` and opening_findSceneSectors' directory
+  lists use it). Expect it wherever the C adds a large constant to g_loadAreaEnd.
+- JP has no boot screen (opening_main starts with the movie; `OPENING_BOOT` and its data are absent).
+- The opening movie: skippable with Start or Circle (`PAD_CONFIRM`) until its very end, and the black frame after a
+  frame not decoded is not tied to skipping. The ending movie paces itself: 4 VBlanks a frame, 3 every 50th
+  (ending_movieSwap).
+- `vermap.py` places data by its neighbours: in an object JP reordered, check data addresses with refpair.py.
+- `drift.py` and `fdiff.py` read the JP symbol files: an address there may be off (two identical small functions,
+  e.g. empty scene hooks); `symcheck.py` after a match fixes them.
+
+### Pitfalls
+
+- Splat writes a function's `nonmatchings` file only when the C names it in an `INCLUDE_ASM`; after adding one,
+  resplit the binary.
+- A forced object needs its rodata forced too when it has some, else `.rodata` stays in the `rodata` stretch and the
+  C's literals come out twice.
+- Regenerating a PAL version: `gen_version.py es` (from us), `it|de|fr|en --base es`.
+- A worktree's `asm/` is hard links into the main checkout's: delete a binary's directory before splatting it
+  (`rm -rf asm/jp/<bin>`, as above), never let splat rewrite those files in place, or the main checkout's change too.
+
 ## Method (function mapping)
 
 Scratch scripts, run in Docker, under `build/jp/` of the worktree that did this work (not committed):

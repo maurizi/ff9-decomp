@@ -7,7 +7,7 @@
 0b 800A9800 15190 4E234   # battle (confirmed at runtime: resident in battle)
 0c 800A9800 C780  258A4   # world map ("w_movementChange", "MAP JUMP")
 0d 800A9800 A24   C99C    # Tetra Master ("ENEMY CARD SELECT")
-14 800A9800 FC0   3AC8    # opening / logo sequencer (resident during boot logos and intro FMV)
+14 800A9800 84    3AC8    # opening / logo sequencer (resident during boot logos and intro FMV)
 15 800A9800 13C   714C    # ending + Blackjack minigame (6-deck shoe, hit/stand/double/split; from its code)
 32 801EDF00 9BC0  B090    # menu type 5: Chocograph (confirmed at runtime)
 33 801EDF00 8C0   5370    # main-menu screens Ability (first file) and Equip (second file) (confirmed at runtime)

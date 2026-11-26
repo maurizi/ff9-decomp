@@ -1,0 +1,5 @@
+# ovl_15 objects built from C for JP (tools/gen_version.py forced_objects; docs/jp-build.md, Phase B)
+rodata 0x18 blackjack
+rodata 0x88 the_end
+text 0x378 blackjack
+text 0x44FC the_end

@@ -1,0 +1,20 @@
+# ovl_14 objects built from C for JP (tools/gen_version.py forced_objects; docs/jp-build.md, Phase B)
+rodata 0x4 opening
+rodata 0x1C opening_setup
+rodata 0x68 opening_movie
+text 0x84 opening
+text 0x548 opening_setup
+text 0x2EB8 opening_boot     # (JP: only the world camera setters)
+text 0x2F04 opening_movie
+sym g_openingState 0x800AD388
+sym g_movieFlags 0x800AD37C
+sym g_movieFrame 0x800AD380
+sym g_movieSkipped 0x800AD384
+sym g_movieLastFrame 0x800AD386
+sym g_movieFlagQueue 0x800AD4B8
+sym g_movieState 0x800AD4C8
+sym g_bootScreenData none     # (JP has no boot screen)
+sym g_bootScreenImage none
+sym g_bootScreenSprite none
+sym g_bootScreenTpage none
+sym opening_discInit 0x800AAB0C  # (was 0x800AAB04)

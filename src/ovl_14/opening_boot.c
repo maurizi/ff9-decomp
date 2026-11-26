@@ -1,5 +1,6 @@
 #include "ovl_14.h"
 
+#if !VERSION_JP /* (JP: no boot screen; the object holds only the world camera setters) */
 void opening_bootScreen(void) {
     RECT *imgRect;
     s32 framesLeft;
@@ -82,6 +83,8 @@ void opening_bootSwap(void) {
     g_gameState->gameData->drawBuf ^= 1;
     gfx_setBuffer(g_gameState->gameData->drawBuf);
 }
+
+#endif
 
 void opening_setWorldCamKeepNew(void) {
     g_gameState->gameData->worldCamKeep = 1;

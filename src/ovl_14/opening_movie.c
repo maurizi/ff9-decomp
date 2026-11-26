@@ -1,5 +1,8 @@
 #include "ovl_14.h"
 
+#if VERSION_JP && !defined(NON_MATCHING) /* (other registers; the C below has the same effect) */
+INCLUDE_ASM("asm/us/ovl_14/nonmatchings/opening_movie", opening_movieThenTitle);
+#else
 s32 opening_movieThenTitle(void) {
     u8 *mbgWork;
     s32 timer;
@@ -53,7 +56,11 @@ s32 opening_movieThenTitle(void) {
                 end = mbg_getLastFrame();
                 if (mbgStatus != 0) {
                     DrawOTag(g_gameState->gameData->ot[g_gameState->gameData->drawBuf ^ 1] + OT_LAST);
+#if VERSION_JP
+                } else if (timer == -1 && g_gameState->gameData->drawBuf == 0) {
+#else
                 } else if (timer == -1 && g_gameState->gameData->drawBuf == 0 && !(g_movieFlags & MOVIE_SKIPPING)) {
+#endif
                     g_gameState->dispEnv[g_gameState->gameData->drawBuf].disp.x = 0x1E0;
                 }
                 if ((g_mbgFrame >= end || g_movieLastFrame >= g_mbgFrame || timer == 0) && !(g_movieFlags & MOVIE_ENDED)) {
@@ -80,7 +87,11 @@ s32 opening_movieThenTitle(void) {
                     opening_soundCmd(SND_MUSIC_PLAY, TITLE_MUSIC, 0, 0, 0);
                     g_movieFlags |= MOVIE_MUSIC;
                 }
+#if VERSION_JP /* (JP: Start or Circle, the confirm button, until the movie's end too) */
+                if (!(g_movieFlags & MOVIE_SKIPPING) && (g_padPortPressed[0] & (PAD_START | PAD_CONFIRM))) {
+#else
                 if (!(g_movieFlags & MOVIE_SKIPPING) && (g_padPortPressed[0] & (PAD_START | PAD_CROSS)) && g_mbgFrame < end) {
+#endif
                     g_movieSkipped = 1;
                     mbg_setRgb24(0);
                     g_movieFlagQueue[1][g_gameState->gameData->drawBuf != 0 ? 1 : 2] = 2;
@@ -137,6 +148,7 @@ s32 opening_movieThenTitle(void) {
     } while ((u32)g_movieState < MOVIE_ST_TIMEOUT);
     return g_movieState == MOVIE_ST_STARTED;
 }
+#endif
 
 s32 opening_movieInit(void) {
     FileEntry *file;

@@ -182,6 +182,39 @@ def code_search(ver, rows):
 OBJECT_LAYOUT = {'jp'}
 
 
+_FORCED_SYMS = {}
+
+
+def forced_syms(ver, b):
+    """`sym NAME ADDRESS` lines of config/<ver>_objects.<bin>.txt: a US symbol's address in VER (as FIXED; `none`:
+    VER has no such symbol, as DROPS), for the symbols an object forced to C needs. {name: address or None}"""
+    if (ver, b) not in _FORCED_SYMS:
+        out = {}
+        path = C(f'{ver}_objects.{b}.txt')
+        if os.path.exists(path):
+            for l in open(path):
+                f = l.split('#')[0].split()
+                if len(f) == 3 and f[0] == 'sym':
+                    out[f[1]] = None if f[2] == 'none' else int(f[2], 16)
+        _FORCED_SYMS[(ver, b)] = out
+    return _FORCED_SYMS[(ver, b)]
+
+
+def forced_objects(ver, b):
+    """config/<ver>_objects.<bin>.txt: objects built from C for VER at given places although the code search did not
+    find them unchanged (their C has `#if VERSION_JP` parts): lines `text|rodata OFFSET OBJECT`, OFFSET as in the yaml
+    (file offset; main: of the exe), and `sym NAME ADDRESS` (forced_syms). One file per binary, so agents on different binaries never edit the same file
+    (docs/jp-build.md, Phase B). {section: {object: offset}}"""
+    path = C(f'{ver}_objects.{b}.txt')
+    out = {'text': {}, 'rodata': {}}
+    if os.path.exists(path):
+        for l in open(path):
+            f = l.split('#')[0].split()
+            if len(f) == 3 and f[0] in out:
+                out[f[0]][f[2]] = int(f[1], 16)
+    return out
+
+
 def us_objects(b):
     """[(section, US address, size, object name)] of the US link (build/us/*.map)"""
     mp = os.path.join(ROOT, 'build/us', 'slus_012.51.map' if b == 'main' else b + '.map')
@@ -259,6 +292,22 @@ def object_layout(ver, b, lines, size, off0):
     # the rodata and text areas: from the yaml (the first .rodata and c lines, the data line)
     def off(l):
         return int(re.search(r'\[(0x[0-9A-Fa-f]+)', l).group(1), 16)
+    # objects forced to C (forced_objects): each runs to the next item of its section (sizes are JP's, unknown here)
+    forced = forced_objects(ver, b)
+    if forced['text'] or forced['rodata']:
+        sub0 = [l for l in lines if re.match(r'\s*- \[0x[0-9A-Fa-f]+, (c|\.rodata),', l)]
+        end0 = next((off(l) for l in lines[lines.index(sub0[-1]) + 1:] if re.match(r'\s*- \[0x', l)), size)
+        for sec in ('text', 'rodata'):
+            for name, o in forced[sec].items():
+                found[sec][name] = (o - off0, None)
+                keep.add(name)
+        for sec in ('text', 'rodata'):
+            starts = sorted(a for a, n in found[sec].values())
+            text_starts = sorted(a for a, n in found['text'].values())
+            for name, (a, n) in list(found[sec].items()):
+                if n is None:
+                    nxt = [x for x in starts if x > a] + ([x for x in text_starts if x > a] if sec == 'rodata' else [])
+                    found[sec][name] = (a, (min(nxt) if nxt else end0 - off0) - a)
     sub = [k for k, l in enumerate(lines) if re.match(r'\s*- \[0x[0-9A-Fa-f]+, (c|\.rodata),', l)]
     first, last = sub[0], sub[-1]
     indent = re.match(r'(\s*)', lines[first]).group(1)
@@ -334,6 +383,8 @@ def load_map(ver):
             va = None
         if (b, name) in FIXED.get(VER[0], {}):
             va = FIXED[VER[0]][(b, name)]
+        if name in forced_syms(VER[0], b):
+            va = forced_syms(VER[0], b)[name]
         if (b, name) in DERIVED and va is None:
             (bb, base_name), off = DERIVED[(b, name)]
             base_row = [r for r in rows if r[0] == bb and r[1] == base_name and r[3] != 'None']

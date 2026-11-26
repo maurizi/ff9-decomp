@@ -114,9 +114,21 @@ void ending_movieSwap(void) {
     s32 j;
 
     DrawSync(0);
+#if VERSION_JP /* (JP: while the movie plays, 4 VBlanks a frame and 3 every 50th: 15 fps less a little) */
+    if (mbg_getStatus() & MBG_STATUS_PLAYING) {
+        if (g_mbgFrame != 0 && g_mbgFrame % 50 == 0) {
+            g_gameState->vsyncMode = 3;
+        } else {
+            g_gameState->vsyncMode = 4;
+        }
+    } else {
+        g_gameState->vsyncMode = 0;
+    }
+#else
     if (!(mbg_getStatus() & MBG_STATUS_PLAYING)) {
         g_gameState->vsyncMode = 0;
     }
+#endif
     VSync(g_gameState->vsyncMode);
     ResetGraph(1);
     PutDispEnv(&g_gameState->dispEnv[g_gameState->gameData->drawBuf]);

@@ -98,7 +98,9 @@ enum {
     OPENING_MOVIE2,
     OPENING_ATTRACT2, /* attract image set 1, then the title */
     OPENING_PAUSE2,
+#if !VERSION_JP /* (JP: no boot screen) */
     OPENING_BOOT,     /* boot screen, first boot only (g_resetCount == 0) */
+#endif
     OPENING_DONE      /* the title started a game */
 };
 #define OPENING_PAUSE_FRAMES 180

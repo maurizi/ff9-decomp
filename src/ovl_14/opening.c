@@ -6,7 +6,11 @@ void opening_main(void) {
     pauseLeft = 0;
     opening_init();
     scene_init();
+#if VERSION_JP /* (JP: no boot screen) */
+    g_openingState = OPENING_MOVIE;
+#else
     g_openingState = g_resetCount == 0 ? OPENING_BOOT : OPENING_MOVIE;
+#endif
     while (g_openingState < OPENING_DONE) {
         switch (g_openingState) {
         case OPENING_MOVIE:
@@ -55,10 +59,12 @@ void opening_main(void) {
                 g_openingState = OPENING_MOVIE;
             }
             break;
+#if !VERSION_JP
         case OPENING_BOOT:
             opening_bootScreen();
             g_openingState = OPENING_MOVIE;
             break;
+#endif
         }
     }
     g_gameState->flags |= GS_RELOAD_FILE_TABLES;
@@ -114,7 +120,7 @@ void opening_findSceneSectors(void) {
         id = -1;
         dirs = gs->dirs;
         base = dirs[0].tableSector;
-        area = g_loadAreaEnd + ((base << 11) + 0x14C700);
+        area = g_loadAreaEnd + ((base << 11) + (0x14C700 - LOAD_AREA_JP_DELTA));
         if (mode == GS_MODE_FIELD) {
             key = (s16)ctx->fieldId;
             start = area + ((dirs[4].tableSector - base) << 11);

@@ -190,7 +190,14 @@
  * (fld_movieStart), the opening and the ending read OVL_MOVIE to LOAD_MOVIE_OVL (= 0x80198700, its link address)
  * in one chunk of LOAD_MOVIE_OVL_SIZE (the file is 0x8800 bytes), and give MBG_init the work area right after it.
  * Field models whose packets would reach LOAD_MOVIE_OVL are not drawn during a movie. Evidence: [code] */
-#define LOAD_MOVIE_OVL 0xF1700
+/* JP loads the mode overlays (g_loadAreaEnd) 0x2800 higher, at 0x800A9800: an offset from g_loadAreaEnd to a fixed
+ * address (the movie player's link address, the directory lists...) is that much smaller there */
+#if VERSION_JP
+#define LOAD_AREA_JP_DELTA 0x2800
+#else
+#define LOAD_AREA_JP_DELTA 0
+#endif
+#define LOAD_MOVIE_OVL (0xF1700 - LOAD_AREA_JP_DELTA)
 #define LOAD_MOVIE_OVL_SIZE 0x15000
 #define LOAD_MOVIE_WORK (LOAD_MOVIE_OVL + LOAD_MOVIE_OVL_SIZE) /* the MBG_init work area (FieldScene.movieWork) */
 
