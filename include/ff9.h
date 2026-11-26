@@ -2377,6 +2377,12 @@ extern s32 g_padPortMask[];
 #define BTN_CONFIRM  BTN_CROSS
 #define PAD_CONFIRM  PAD_CROSS
 #endif
+/* the cancel button where the code names it outright (the menus, the world map's navi): Circle, Cross in JP */
+#if VERSION_JP
+#define BTN_CANCEL   BTN_CROSS
+#else
+#define BTN_CANCEL   BTN_CIRCLE
+#endif
 #define BTN_L1       0x100000
 #define BTN_R1       0x200000
 #define BTN_L2       0x400000

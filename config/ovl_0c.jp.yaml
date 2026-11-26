@@ -44,18 +44,30 @@ segments:
     bss_size: 0x0
     subsegments:
       - [0x0, rodata]   # overlay header word (overlay id), an object of its own
-      - [0x4, rodata]  # jp: changed objects
+      - [0x4, .rodata, wm_main]
+      - [0x70, .rodata, w_movement]
+      - [0x1D8, .rodata, w_frame]
+      - [0xBB0, .rodata, w_memoryman]
+      - [0xD18, .rodata, tu_800BA528]
+      - [0x1020, .rodata, w_readtx]
+      - [0x109C, .rodata, w_frmbuf]
       - [0x1174, .rodata, w_music]
-      - [0x147C, rodata]  # jp: changed objects
-      - [0x17F0, asm]  # jp: changed objects
+      - [0x147C, .rodata, wm_effect]
+      - [0x1670, .rodata, menu_main]
+      - [0x17F0, c, wm_main]
+      - [0x6200, c, w_movement]
       - [0xC780, c, wm_mesh_asm]
-      - [0xF844, asm]  # jp: changed objects
+      - [0xF844, c, w_frame]
+      - [0x117A8, c, w_memoryman]
+      - [0x13410, c, tu_800BA528]
+      - [0x1AC44, c, w_readtx]
+      - [0x1B0D0, c, w_frmbuf]
       - [0x1CD4C, c, w_music]
-      - [0x1D8FC, asm]  # jp: changed objects
+      - [0x1D8FC, c, wm_effect]
       - [0x1FF3C, c, wm_model_asm]
       - [0x207B4, c, wm_model]
       - [0x2408C, c, wm_sprite_asm]
-      - [0x242D4, asm]  # jp: changed objects
+      - [0x242D4, c, menu_main]
       - [0x258A4, data]
 
   - [0x2E800]

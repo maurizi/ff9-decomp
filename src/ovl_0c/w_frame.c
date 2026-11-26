@@ -2,13 +2,13 @@
 
 void wm_initBuffers(void) {
     g_worldPointFxBufPtr = g_worldPointFxBuf;
-    g_worldChunkBuffer = (s32)PSX_RAM(u8 *, 0x80138800);
+    g_worldChunkBuffer = (s32)PSX_RAM(u8 *, 0x80138800 + LOAD_AREA_JP_DELTA);
     g_worldPrimBuffers[0] = (s32)PSX_RAM(u8 *, 0x801A2300);
     g_worldPrimBuffers[1] = (s32)PSX_RAM(u8 *, 0x801C8100);
-    g_worldTexBuffers[0] = PSX_RAM(s32 *, 0x80180800);
-    g_worldTexBuffers[1] = PSX_RAM(s32 *, 0x8018A000);
-    g_worldTexBuffers[2] = PSX_RAM(s32 *, 0x80193800);
-    g_worldDataArea = (s32)PSX_RAM(u8 *, 0x80100800);
+    g_worldTexBuffers[0] = PSX_RAM(s32 *, 0x80180800 + LOAD_AREA_JP_DELTA);
+    g_worldTexBuffers[1] = PSX_RAM(s32 *, 0x8018A000 + LOAD_AREA_JP_DELTA);
+    g_worldTexBuffers[2] = PSX_RAM(s32 *, 0x80193800 + LOAD_AREA_JP_DELTA);
+    g_worldDataArea = (s32)PSX_RAM(u8 *, 0x80100800 + LOAD_AREA_JP_DELTA);
     g_worldPrimPtr = g_worldPrimBuffers[*g_worldBufIndex];
 }
 
@@ -43,7 +43,9 @@ void wm_systemInit(void) {
     g_worldOtBias = 0;
     g_worldSysInitFlag = 0;
     g_worldSuspended = 0;
+#if !VERSION_JP /* (JP: no Map Jump request) */
     g_worldMapJump = 0;
+#endif
     g_worldBufIndex = &g_gameState->gameData->drawBuf;
     g_worldOt[0] = (s32)g_gameState->gameData->ot[0];
     g_worldOt[1] = (s32)g_gameState->gameData->ot[1];
@@ -154,9 +156,11 @@ s32 wm_frameMain(void) {
         break;
     case WM_EVT_FIELD:
         printf("MAP JUMP\n");
+#if !VERSION_JP /* (JP leaves the pad mask as it is) */
         if (g_worldTitleId >= 0) {
             g_padPortMask[0] &= ~(BTN_SELECT_ALT | BTN_SQUARE);
         }
+#endif
         cd_syncAsync(0);
         while (cd_getState() != 0) {
         }
@@ -375,9 +379,11 @@ void w_frameSetParameter(u32 param, s32 value) {
     case WM_REQ_CD_USE_OFF:
         g_worldCdUser = WM_CD_FREE;
         break;
+#if !VERSION_JP
     case WM_REQ_MAP_JUMP:
         g_worldMapJump = 1;
         break;
+#endif
     }
     if (g_worldMapDebugFlags & WM_DEBUG_REQUEST) {
         switch (param) {
@@ -484,9 +490,11 @@ void w_frameSetParameter(u32 param, s32 value) {
         case WM_REQ_CD_USE_OFF:
             printf("*[ Request from script:CD Use OFF]\n");
             break;
+#if !VERSION_JP
         case WM_REQ_MAP_JUMP:
             printf("*[ Request from script:Map Jump]\n");
             break;
+#endif
         case 3:
         case WM_REQ_PARAM0:
         case WM_REQ_PARAM1:

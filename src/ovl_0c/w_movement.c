@@ -583,7 +583,9 @@ void wm_initMovement(void) {
     g_worldCameraRecenter = 0;
     g_worldCameraTurning = 0;
     g_worldCameraFastRise = 0;
+#if !VERSION_JP
     g_worldFlyTurning = 0;
+#endif
     for (i = 0; i < (s32)ARRAY_COUNT(g_worldPolyCache); i++) {
         g_worldPolyCache[i].lastSlot = 0;
         for (j = 0; j < (s32)ARRAY_COUNT(g_worldPolyCache[i].polys); j++) {
@@ -1060,6 +1062,18 @@ void wm_updateActors(void) {
         }
     }
     if (g_worldVehicleActor != NULL) {
+#if VERSION_JP /* (JP: no bank while the airship turns, the vehicle's roll always settles) */
+        if (g_worldVehicleActor->rotZ < WM_VEHICLE_REST_ROLL) {
+            g_worldVehicleActor->rotZ += WM_ROLL_SETTLE_STEP;
+        }
+        if (g_worldVehicleActor->rotZ >= WM_VEHICLE_REST_ROLL + 1) {
+            g_worldVehicleActor->rotZ -= WM_ROLL_SETTLE_STEP;
+        }
+        if (g_worldVehicleActor->rotZ >= WM_VEHICLE_REST_ROLL - WM_ROLL_SETTLE_STEP + 1 &&
+            g_worldVehicleActor->rotZ < WM_VEHICLE_REST_ROLL + WM_ROLL_SETTLE_STEP) {
+            g_worldVehicleActor->rotZ = WM_VEHICLE_REST_ROLL;
+        }
+#else
         if (g_worldMoveModeInfo->controlType != WM_CTRL_FLY) {
             if (g_worldVehicleActor->rotZ < WM_VEHICLE_REST_ROLL) {
                 g_worldVehicleActor->rotZ += WM_ROLL_SETTLE_STEP;
@@ -1083,6 +1097,7 @@ void wm_updateActors(void) {
                 g_worldVehicleActor->rotZ = WM_VEHICLE_REST_ROLL;
             }
         }
+#endif
     }
     if (evt_getPlayer() != NULL) {
         if (g_worldPlayerTurn == 0 || g_worldPlayerSpeed < WM_ROLL_SETTLE_SPEED) {
@@ -1408,7 +1423,9 @@ u8 wm_findGetoffPos(ActorPos *out) {
     if (g_worldAmbientSeDist[WM_AMBIENT_WIND_SHRINE] < WM_AMBIENT_BLOCK_RADIUS && ((u8)g_worldActorTypeInfo[g_worldPlayer->actorType].cellAttr >> 2) == WM_TOPO_GUSTY_VALLEY) {
         return 0;
     }
+#if !VERSION_JP
     g_worldFlyTurning = 0;
+#endif
     act = g_worldPlayer;
     g_worldGetoffSearching = 1;
     tryPos = act->pos;
@@ -1588,7 +1605,9 @@ void wm_controlWalk(void) {
     g_worldCameraTurning = 0;
     ang = rawAng & 0xFFF;
     g_worldCameraFastRise = 0;
+#if !VERSION_JP
     g_worldFlyTurning = 0;
+#endif
     mv = ((x | z) != 0) << 12;
     if (wm_getPadHeld() & PAD_DOWN) {
         g_worldCameraFastRise = 1;
@@ -1746,11 +1765,13 @@ void wm_controlFly(void) {
     wm_getLeftStickX(&x);
     wm_getLeftStickY(&y);
     wm_getRightStickY(&z);
+#if !VERSION_JP
     if (x != 0) {
         g_worldFlyTurning = 1;
     } else {
         g_worldFlyTurning = 0;
     }
+#endif
     if (z < 0) {
         g_worldCameraFastRise = 1;
     } else {
@@ -2187,7 +2208,7 @@ s32 wm_getRightStickY(s32 *outValue) {
     if (wm_getPadHeld() & BTN_SQUARE) {
         *outValue = -0x80;
     }
-    if (wm_getPadHeld() & BTN_CROSS) {
+    if (wm_getPadHeld() & BTN_CONFIRM) {
         *outValue = 0x80;
     }
     return 0;

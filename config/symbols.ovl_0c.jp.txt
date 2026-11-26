@@ -591,7 +591,6 @@ g_worldSpeedSmoothDiv = 0x800CF4B8; // [code] smoothing divisor of g_worldSpeedS
 g_worldSpeedScaleDiv = 0x800CF4BC; // [code] g_worldPlayerSpeed/ClimbSpeed = smoothed value / this (wm_controlSteer, wm_controlFly), data 32
 g_worldFastFly = 0x800D090C; // [code] never set (zeroed by wm_initMovement), doubles turn and speed in wm_controlFly - debug switch
 g_worldFastWalk = 0x800CF600; // [code] data 0, never written, when set wm_movePlayer moves ground modes 4x as move mode 10 - debug switch
-g_worldFlyTurning = 0x800D08A1; // [code] set while the left stick x is non-zero in wm_controlFly, cleared in walk/getoff, when clear wm_updateActors eases the vehicle bank frame back
 g_worldCeilingGap = 0x800D08F8; // [code] player y + 0x2A30 (wm_movePlayer), under 0x7E8 the upward climb speed is scaled down by it
 g_worldPlayerFloorPoly = 0x800D08A0; // [code] walkmesh triangle index from the last accepted wm_tryStep of the player (wm_movePlayer)
 g_worldParkedSoundRects = 0x800D0750; // [code] VRAM RECT used to park sound bank 0x17B (wm_loadSoundBanks LoadImage, wm_fetchParkedSound StoreImage)
@@ -639,6 +638,7 @@ s_wmStrMusicAccepted = 0x800AAC04; // [string] "(Accepted)", w_musicRequestSend
 s_wmStrMusicDenied = 0x800AAC10; // [string] "(Denied / same request)", w_musicRequestSend
 s_wmStrMusicNotReady = 0x800AAC2C; // [string] "w_musicRequestSend - music status is not ready now", w_musicRequestSend
 s_wmStrMovementChangeSP2 = 0x800A9964; // [string] "w_movementChange SP2", w_movementChangeSP2 under WM_DEBUG_MOVEMENT
+s_menuMainEquipLabelStrs = 0x800AAE3C; // force_not_migration:True [string] half-width katakana equip slot labels (accessory, body, arm, head, weapon), the strings s_menuMainEquipLabels points to
 g_worldImageNamesDisc1 = 0x800CF618; // [string] pointers to the DISC1x.IMG names, copied into g_worldImageNames for WM_DATASET_DISC1 (wm_initDiscImage)
 g_worldImageNamesDisc4 = 0x800CF62C; // [string] pointers to the DISC4x.IMG names, copied into g_worldImageNames otherwise (wm_initDiscImage)
 g_worldMusicReqIdKind = 0x800CF0A6; // [code] byte 2 of g_worldMusicReqId, the id kind (7 music) tested by wm_soundCommand

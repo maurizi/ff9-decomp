@@ -1,0 +1,22 @@
+# ovl_0c objects built from C for JP (tools/gen_version.py forced_objects; docs/jp-build.md, Phase B)
+rodata 0x4 wm_main
+rodata 0x70 w_movement
+rodata 0x1D8 w_frame
+rodata 0xBB0 w_memoryman
+rodata 0xD18 tu_800BA528
+rodata 0x1020 w_readtx
+rodata 0x109C w_frmbuf
+rodata 0x147C wm_effect
+rodata 0x1670 menu_main
+text 0x17F0 wm_main
+text 0x6200 w_movement
+text 0xF844 w_frame
+text 0x117A8 w_memoryman
+text 0x13410 tu_800BA528
+text 0x1AC44 w_readtx
+text 0x1B0D0 w_frmbuf
+text 0x1D8FC wm_effect
+text 0x242D4 menu_main
+sym s_menuMainEquipLabelStrs 0x800AAE3C
+sym g_worldMapJump none     # (JP has no Map Jump request)
+sym g_worldFlyTurning none     # (JP: no airship bank while turning)

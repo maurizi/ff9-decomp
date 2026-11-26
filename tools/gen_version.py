@@ -507,7 +507,12 @@ def main():
                     out.append(l.rstrip('\n'))  # kernel, scratchpad, other RAM: the same in every version
                 continue
             va = fixup(b, addr) or by_name.get((b, name))
-            if va is None and (b, name) not in by_name:
+            if (b, name) not in by_name and name in forced_syms(VER[0], b):
+                va = forced_syms(VER[0], b)[name]  # (config/<ver>_objects: also names no symbol of their own)
+                if va is None:
+                    dropped.append(name)
+                    continue
+            elif va is None and (b, name) not in by_name:
                 # not a symbol of its own in the US build (a field of another one under its own name): the place
                 # inside the symbol that holds it
                 va, how = map_addr(b, addr)
