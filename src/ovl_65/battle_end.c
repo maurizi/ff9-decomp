@@ -1,5 +1,22 @@
 #include "ovl_65.h"
 
+#if VERSION_JP
+/* JP: the window labels are ASCII / halfwidth-katakana strings here, not the text bank's */
+static const char s_rewardsLabelInfo[] = "INFO";
+static const char s_rewardsLabelHelp[] = "HELP";
+static const char s_rewardsLabelExp[] = "EXP";
+static const char s_rewardsLabelAp[] = "AP";
+static const char s_rewardsLabelReceivedGil[] = "\x40\xC6\xAD\xB3\xBC\xAD\x40\xB7\xDE\xD9"; /* "@ﾆｭｳｼｭ@ｷﾞﾙ" */
+/* "@ｹﾞﾝｻﾞｲﾉ@ｷﾞﾙ" (the original's last three bytes are left over after the terminator) */
+static const char s_rewardsLabelCurrentGil[16] = "\x40\xB9\xDE\xDD\xBB\xDE\xB2\xC9\x40\xB7\xDE\xD9\0leS";
+#endif
+
+INCLUDE_RODATA("asm/us/ovl_65/nonmatchings/battle_end", g_rewardsText);
+
+INCLUDE_RODATA("asm/us/ovl_65/nonmatchings/battle_end", s_rewardsImage0);
+
+INCLUDE_RODATA("asm/us/ovl_65/nonmatchings/battle_end", s_rewardsImage1);
+
 void battleEnd_main(void) {
     Unk11C0 *work;
     GameData *ctx;
@@ -83,7 +100,9 @@ void battleEnd_exit(void) {
         gd = g_gameState->gameData;
         gd->flags &= ~GD_MUSIC_LEFT_PLAYING;
         snd_quit(gd);
+#if !VERSION_JP /* (JP doesn't count it) */
         g_resetCount++;
+#endif
         g_gameState->gameData->flags |= GD_SOUND_REINIT;
     }
 }
@@ -156,7 +175,7 @@ void battleEnd_preloadScene(void) {
         id = FILE_WM_DATA;
     }
     entry = file_find(DIR_COMMON, id);
-    k = -0x146F00;
+    k = -(0x146F00 - LOAD_AREA_JP_DELTA);
     size = (entry->link - entry->sector) << 11;
     at = g_loadAreaEnd - (dst + k);
     at = at / 0x800 * 0x800;
@@ -189,7 +208,11 @@ void battleEnd_preloadScene(void) {
 void rewards_drawInfo(void) {
     RECT *rect = &s_rewards.wins[0].rect;
     s32 x, y;
+#if VERSION_JP
+    ui_drawLabel(rect->x + WIN_TITLE_X, rect->y + WIN_TITLE_Y, REWARDS_OTZ_WIN, (s32)s_rewardsLabelInfo, UI_LABEL_NORMAL);
+#else
     ui_drawLabel(rect->x + WIN_TITLE_X, rect->y + WIN_TITLE_Y, REWARDS_OTZ_WIN, g_labelInfo, UI_LABEL_NORMAL);
+#endif
     win_drawBox(rect, REWARDS_OTZ_WIN, WIN_STYLE_LINE_RULE);
     win_drawShadow(rect, REWARDS_OTZ_SHADOW, WIN_STYLE_LINE_RULE);
     x = rect->x;
@@ -228,6 +251,22 @@ void rewards_drawMembers(void) {
                 numStr = numText;
                 s_rewards.prim = text_buildDigits(rect->x + REWARDS_LEVEL_X, rect->y + REWARDS_LEVEL_Y, g_ot + REWARDS_OTZ_WIN, numStr, col, s_rewards.prim);
                 ui_drawStatusIcons(rect->x + REWARDS_STATUS_X, rect->y + REWARDS_STATUS_Y, REWARDS_OTZ_WIN, chr->status, dim);
+#if VERSION_JP
+                /* JP: "EXP", then "@ﾂｷﾞﾉ Lv @ﾏﾃﾞ" (to the next Lv) in small letters after the numbers */
+                text_formatNumber(chr->exp, numStr, 7, TEXT_NUM_ASCII);
+                ui_drawSmallDigits(rect->x + REWARDS_MEMBER_TEXT_X, rect->y + (REWARDS_EXP_LABEL_Y + 4), REWARDS_OTZ_WIN, s_rewardsExpLabel, col);
+                ui_drawSmallDigits(rect->x + REWARDS_EXP_X, rect->y + (REWARDS_EXP_LABEL_Y + 4), REWARDS_OTZ_WIN, numStr, col);
+                if (chr->level < LEVEL_MAX) {
+                    nextExp = g_levelExp[chr->level];
+                } else {
+                    nextExp = chr->exp;
+                }
+                text_formatNumber(nextExp - chr->exp, numText, 6, TEXT_NUM_ASCII);
+                ui_drawSmallDigits(rect->x + REWARDS_NEXT_X, rect->y + (REWARDS_NEXT_LABEL_Y + 4), REWARDS_OTZ_WIN, numText, col);
+                ui_drawSmallDigits(rect->x + REWARDS_MEMBER_TEXT_X, rect->y + (REWARDS_NEXT_LABEL_Y + 4), REWARDS_OTZ_WIN, s_rewardsNextLabel, col);
+                ui_drawSmallDigits(rect->x + 0x4D, rect->y + (REWARDS_NEXT_LABEL_Y + 4), REWARDS_OTZ_WIN, s_rewardsUntilLabel, col);
+                ui_drawSprite(rect->x + 0x3F, rect->y + (REWARDS_NEXT_LABEL_Y + 4), REWARDS_OTZ_WIN, UI_SPRITE_LV, !alive);
+#else
                 text_drawBlock(rect->x + REWARDS_MEMBER_TEXT_X, rect->y + REWARDS_EXP_LABEL_Y, REWARDS_OTZ_WIN, text_get(REWARDS_TEXT_EXP), col);
                 text_formatNumber(chr->exp, numStr, 7, TEXT_NUM_ASCII);
                 ui_drawSmallDigits(rect->x + REWARDS_EXP_X, rect->y + (REWARDS_EXP_LABEL_Y + 4), REWARDS_OTZ_WIN, numStr, col);
@@ -239,6 +278,7 @@ void rewards_drawMembers(void) {
                 text_formatNumber(nextExp - chr->exp, numText, 6, TEXT_NUM_ASCII);
                 ui_drawSmallDigits(rect->x + REWARDS_NEXT_X, rect->y + (REWARDS_NEXT_LABEL_Y + 4), REWARDS_OTZ_WIN, numText, col);
                 text_drawBlock(rect->x + REWARDS_MEMBER_TEXT_X, rect->y + REWARDS_NEXT_LABEL_Y, REWARDS_OTZ_WIN, text_get(REWARDS_TEXT_NEXT), col);
+#endif
             }
             win_drawBox(rect, REWARDS_OTZ_WIN, WIN_STYLE_LINE);
             win_drawShadow(rect, REWARDS_OTZ_SHADOW, WIN_STYLE_LINE);
@@ -257,8 +297,13 @@ void rewards_drawExp(void) {
         text_formatNumber(s_rewards.rewards.expEach, numText, 6, TEXT_NUM_ASCII);
         x = rect->x;
         y = rect->y;
+#if VERSION_JP
+        s_rewards.prim = text_buildSmall(x + REWARDS_TOTAL_TEXT_X, y + REWARDS_TOTAL_DIGITS_Y, g_ot + REWARDS_OTZ_TEXT,
+                                          (u8 *)s_rewardsLabelExp, TEXT_PAL_WHITE, s_rewards.prim);
+#else
         s_rewards.prim = text_buildBlock(x + REWARDS_TOTAL_TEXT_X, y + REWARDS_TOTAL_TEXT_Y, g_ot + REWARDS_OTZ_TEXT,
                                           text_get(REWARDS_TEXT_EXP), TEXT_PAL_WHITE, s_rewards.prim);
+#endif
         s_rewards.prim = text_buildSmall(rect->x + REWARDS_EXP_TOTAL_X, rect->y + REWARDS_TOTAL_DIGITS_Y, g_ot + REWARDS_OTZ_TEXT,
                                           numText, TEXT_PAL_WHITE, s_rewards.prim);
     }
@@ -275,8 +320,13 @@ void rewards_drawAp(void) {
         text_formatNumber(s_rewards.rewards.ap, numText, 3, TEXT_NUM_ASCII);
         x = rect->x;
         y = rect->y;
+#if VERSION_JP
+        s_rewards.prim = text_buildSmall(x + REWARDS_TOTAL_TEXT_X, y + REWARDS_TOTAL_DIGITS_Y, g_ot + REWARDS_OTZ_TEXT,
+                                          (u8 *)s_rewardsLabelAp, TEXT_PAL_WHITE, s_rewards.prim);
+#else
         s_rewards.prim = text_buildBlock(x + REWARDS_TOTAL_TEXT_X, y + REWARDS_TOTAL_TEXT_Y, g_ot + REWARDS_OTZ_TEXT,
                                           text_get(REWARDS_TEXT_AP), TEXT_PAL_WHITE, s_rewards.prim);
+#endif
         s_rewards.prim = text_buildSmall(rect->x + REWARDS_AP_TOTAL_X, rect->y + REWARDS_TOTAL_DIGITS_Y, g_ot + REWARDS_OTZ_TEXT,
                                           numText, TEXT_PAL_WHITE, s_rewards.prim);
     }
@@ -298,8 +348,13 @@ void rewards_drawReceivedGil(void) {
         strcat(numText, s_rewardsGilUnit);
         x = rect->x;
         y = rect->y;
+#if VERSION_JP
+        s_rewards.prim = text_buildSmall(x + REWARDS_TOTAL_TEXT_X, y + REWARDS_TOTAL_DIGITS_Y, g_ot + REWARDS_OTZ_GIL_TEXT,
+                                          (u8 *)s_rewardsLabelReceivedGil, TEXT_PAL_WHITE, s_rewards.prim);
+#else
         s_rewards.prim = text_buildBlock(x + REWARDS_TOTAL_TEXT_X, y + REWARDS_TOTAL_TEXT_Y, g_ot + REWARDS_OTZ_GIL_TEXT,
                                           text_get(REWARDS_TEXT_RECEIVED_GIL), TEXT_PAL_WHITE, s_rewards.prim);
+#endif
         s_rewards.prim = text_buildSmall(rect->x + REWARDS_RECEIVED_GIL_X, rect->y + REWARDS_TOTAL_DIGITS_Y, g_ot + REWARDS_OTZ_GIL_TEXT,
                                           numText, TEXT_PAL_WHITE, s_rewards.prim);
     }
@@ -321,8 +376,13 @@ void rewards_drawCurrentGil(void) {
         strcat(numText, s_rewardsGilUnit2);
         x = rect->x;
         y = rect->y;
+#if VERSION_JP
+        s_rewards.prim = text_buildSmall(x + REWARDS_TOTAL_TEXT_X, y + REWARDS_TOTAL_DIGITS_Y, g_ot + REWARDS_OTZ_GIL_TEXT,
+                                          (u8 *)s_rewardsLabelCurrentGil, TEXT_PAL_WHITE, s_rewards.prim);
+#else
         s_rewards.prim = text_buildBlock(x + REWARDS_TOTAL_TEXT_X, y + REWARDS_TOTAL_TEXT_Y, g_ot + REWARDS_OTZ_GIL_TEXT,
                                           text_get(REWARDS_TEXT_CURRENT_GIL), TEXT_PAL_WHITE, s_rewards.prim);
+#endif
         s_rewards.prim = text_buildSmall(rect->x + REWARDS_CURRENT_GIL_X, rect->y + REWARDS_TOTAL_DIGITS_Y, g_ot + REWARDS_OTZ_GIL_TEXT,
                                           numText, TEXT_PAL_WHITE, s_rewards.prim);
     }
@@ -408,7 +468,7 @@ void rewards_stateGil(void) {
     if (s_rewards.gilSkipped == 0) {
         rewards_stepGil();
         rewards_onStepGil();
-        if (!fade_isBusy() && (g_padRepeat & BTN_CROSS)) {
+        if (!fade_isBusy() && (g_padRepeat & BTN_CONFIRM)) {
             rewards_finishGil();
         }
     } else if (++s_rewards.timer >= REWARDS_GIL_END_FRAMES) {
@@ -677,7 +737,11 @@ void rewards_updateState(void) {
 void rewards_drawHelp(void) {
     s32 x, y;
     RECT *rect = &s_rewards.wins[1].rect;
+#if VERSION_JP
+    ui_drawLabel(rect->x + WIN_TITLE_X, rect->y + WIN_TITLE_Y, REWARDS_OTZ_WIN, (s32)s_rewardsLabelHelp, UI_LABEL_NORMAL);
+#else
     ui_drawLabel(rect->x + WIN_TITLE_X, rect->y + WIN_TITLE_Y, REWARDS_OTZ_WIN, g_labelHelp, UI_LABEL_NORMAL);
+#endif
     win_drawBox(rect, REWARDS_OTZ_WIN, WIN_STYLE_LINE_RULE);
     win_drawShadow(rect, REWARDS_OTZ_SHADOW, WIN_STYLE_LINE_RULE);
     x = rect->x;
@@ -725,7 +789,7 @@ void rewards_stepWindows(void) {
 void rewards_stateReceived(void) {
     s32 se;
 
-    if (!fade_isBusy() && (g_padRepeat & BTN_CROSS)) {
+    if (!fade_isBusy() && (g_padRepeat & BTN_CONFIRM)) {
         se = s_rewardsStateSe[s_rewards.state];
         if (se != 0) {
             snd_playSe(se);
@@ -738,13 +802,13 @@ void rewards_stateReceived(void) {
 void rewards_stateExp(void) {
     rewards_updateExp();
     rewards_updateAp();
-    if (!fade_isBusy() && (g_padRepeat & BTN_CROSS)) {
+    if (!fade_isBusy() && (g_padRepeat & BTN_CONFIRM)) {
         rewards_finishExp();
     }
 }
 
 void rewards_stateItems(void) {
-    if (!fade_isBusy() && (g_padRepeat & BTN_CROSS)) {
+    if (!fade_isBusy() && (g_padRepeat & BTN_CONFIRM)) {
         rewards_takeItems();
     }
 }
@@ -1060,7 +1124,7 @@ void rewards_drawLevelUp(s32 x, s32 y, s32 otz, Popup *popup) {
         sprt = (SprtWords *)pkt;
         sprt->rgbc = GPU_RGBC(GPU_SPRT, GPU_RGB_NEUTRAL);
         sprt->xy = xy;
-        sprt->uvclut = clut | (REWARDS_LEVELUP_V << 8);
+        sprt->uvclut = clut | (REWARDS_LEVELUP_V << 8) | REWARDS_LEVELUP_U;
         sprt->wh = (REWARDS_LEVELUP_H << 16) | REWARDS_LEVELUP_W;
         g_primPtr = (u8 *)(sprt + 1);
         addPrim(&g_ot[otz], sprt);
@@ -1072,7 +1136,7 @@ void rewards_drawLevelUp(s32 x, s32 y, s32 otz, Popup *popup) {
         sprt = (SprtWords *)g_primPtr;
         sprt->rgbc = GPU_RGBC(GPU_SPRT | GPU_ABE, GPU_RGB_NEUTRAL);
         sprt->xy = xy;
-        sprt->uvclut = clut | (REWARDS_LEVELUP_GLOW_V << 8);
+        sprt->uvclut = clut | (REWARDS_LEVELUP_GLOW_V << 8) | REWARDS_LEVELUP_U;
         sprt->wh = (REWARDS_LEVELUP_H << 16) | REWARDS_LEVELUP_W;
         g_primPtr = (u8 *)(sprt + 1);
         addPrim(&g_ot[otz], sprt);
@@ -1106,7 +1170,9 @@ void rewards_addExp(s32 i, u32 exp) {
 
     if (exp != 0) {
         if (chr->exp >= EXP_MAX) {
+#if !VERSION_JP /* (JP leaves an exp over the maximum as it is) */
             chr->exp = EXP_MAX;
+#endif
             return;
         }
         s_rewards.rewards.exp[i].cur += exp;
@@ -1365,8 +1431,13 @@ u8 rewards_addItems(void) {
         win_setDrawContent(ws->win, rewards_drawFullWarning);
         win_setOnClosed(ws->win, (void (*)(Window *))rewards_onFullWarningClosed);
         win_setOpenAnim(ws->win, WIN_ANIM_ZOOM);
+#if VERSION_JP
+        win_setTitle(ws->win, (s32)s_rewardsWarningLabel);
+        win_setShadow(ws->win, 1);
+#else
         win_setShadow(ws->win, 1);
         win_setTitle(ws->win, g_labelWarning);
+#endif
     }
     return !wasFull;
 }
@@ -1454,6 +1525,12 @@ void rewards_openItemsWin(void) {
     win_setOpenFrames(s_rewards.itemsWin, REWARDS_ITEMS_OPEN_FRAMES);
 }
 
+#if VERSION_JP
+void rewards_drawItemsLabels(Window *w) {
+    ui_drawLabel(w->x + REWARDS_ITEM_LABEL_X, w->y + WIN_TITLE_Y, w->otz - 1, (s32)"ITEM", UI_LABEL_NORMAL);
+    ui_drawLabel(w->x + REWARDS_ITEM_COUNT_X - 4, w->y + WIN_TITLE_Y, w->otz - 1, (s32)"NUM", UI_LABEL_NORMAL);
+}
+#else
 void rewards_drawItemsLabels(Window *w) {
     s32 labelW = ui_measureLabel((u8 *)g_winLabelStrings.itemCount);
     s32 k = REWARDS_ITEM_COUNT_LABEL_R;
@@ -1461,6 +1538,7 @@ void rewards_drawItemsLabels(Window *w) {
     ui_drawLabel(w->x + REWARDS_ITEM_LABEL_X, w->y + WIN_TITLE_Y, w->otz - 1, g_winLabelStrings.itemList, UI_LABEL_NORMAL);
     ui_drawLabel(w->x - (labelW - k), w->y + WIN_TITLE_Y, w->otz - 1, g_winLabelStrings.itemCount, UI_LABEL_NORMAL);
 }
+#endif
 
 void rewards_drawFullWarning(Window *win) {
     text_drawBlock(win->x + 8, win->y + 8, win->otz, text_get(REWARDS_TEXT_ITEMS_FULL), TEXT_PAL_WHITE);
@@ -1469,9 +1547,3 @@ void rewards_drawFullWarning(Window *win) {
 void rewards_onFullWarningClosed(void) {
     s_rewards.fullWin.win = NULL;
 }
-
-INCLUDE_RODATA("asm/us/ovl_65/nonmatchings/battle_end", g_rewardsText);
-
-INCLUDE_RODATA("asm/us/ovl_65/nonmatchings/battle_end", s_rewardsImage0);
-
-INCLUDE_RODATA("asm/us/ovl_65/nonmatchings/battle_end", s_rewardsImage1);

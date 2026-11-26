@@ -36,7 +36,11 @@ void gameover_main(s32 image) {
             addPrim(&cur->ot[0], &cur->picTpage0);
             addPrim(&cur->ot[0], &cur->picTpage1);
             addPrim(&cur->ot[1], &cur->fadeTpage);
+#if VERSION_JP
+            if (g_padPortPressed[0] & PAD_CONFIRM) { /* (JP: the pad's own Circle bit) */
+#else
             if (g_padPortPressed[0] & BTN_CROSS) {
+#endif
                 state++;
             }
             break;

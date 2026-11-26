@@ -129,6 +129,11 @@ void timer_enable(u8);
 #define REWARDS_LEVELUP_GLOW_V 0xC4
 #endif
 #define REWARDS_LEVELUP_V 0xB0
+#if VERSION_JP
+#define REWARDS_LEVELUP_U 0x20 /* (JP: the picture 0x20 further right in the page) */
+#else
+#define REWARDS_LEVELUP_U 0
+#endif
 #define REWARDS_LEVELUP_VRAM_X 0x3C0
 #define REWARDS_LEVELUP_VRAM_Y 0x100
 #define REWARDS_LEVELUP_CLUT_Y 0x1FF
@@ -261,6 +266,12 @@ extern s32 s_rewardsStateSe[]; /* sound effect per state */
 extern s32 s_rewardsTitleText[]; /* text id */
 extern u8 s_rewardsGilUnit[];
 extern u8 s_rewardsGilUnit2[];
+#if VERSION_JP
+extern u8 s_rewardsExpLabel[];   /* "EXP" (member panels) */
+extern u8 s_rewardsNextLabel[];  /* "@ﾂｷﾞﾉ" (next) */
+extern u8 s_rewardsUntilLabel[]; /* "@ﾏﾃﾞ" (until) */
+extern u8 s_rewardsWarningLabel[]; /* "WARNING" (the items-full window's title) */
+#endif
 typedef struct {
     RECT rect;
     u8 shown; /* initially shown */

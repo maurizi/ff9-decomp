@@ -1,0 +1,12 @@
+# ovl_65 objects built from C for JP (tools/gen_version.py forced_objects; docs/jp-build.md, Phase B)
+rodata 0x4 battle_end
+rodata 0x130C gameover
+text 0x1330 battle_end
+text 0x5514 gameover
+sym s_rewardsGilUnit 0x801F3B60
+sym s_rewardsGilUnit2 0x801F3B64
+sym s_rewardsPopupRise 0x801F4F8C
+new s_rewardsExpLabel 0x801F3B4C [jp] "EXP" of the member panels, rewards_drawMembers
+new s_rewardsNextLabel 0x801F3B50 [jp] "@ﾂｷﾞﾉ" (next), rewards_drawMembers
+new s_rewardsUntilLabel 0x801F3B58 [jp] "@ﾏﾃﾞ" (until), rewards_drawMembers
+new s_rewardsWarningLabel 0x801F4FC8 [jp] "WARNING", the items-full window title (rewards_addItems)
