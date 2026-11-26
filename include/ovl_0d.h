@@ -942,6 +942,15 @@ enum {
 /* Message windows (win_openFree, centred unless an x is given): text TM_WIN_TEXT_X in, width = text +
  * 2 * TM_WIN_TEXT_X (2 * TM_BOX_PAD_X for the trade window) */
 #define TM_WIN_TEXT_X 9
+#if VERSION_JP /* (JP: the message windows have fixed widths, US measures the text) */
+#define TM_WIN_DRAW_W_JP 0x8F
+#define TM_WIN_LESS5_W_JP 0xBE
+#define TM_WIN_REMATCH_W_JP 0x80
+#define TM_WIN_QUIT_W_JP 0x96
+#define TM_WIN_CONFIRM_W_JP 0x60
+#define TM_WIN_DISCARD_W_JP 0x50
+#define TM_WIN_OVER100_W_JP 0x9E
+#endif
 #define TM_WIN_DRAW_Y 0x59    /* "The game ended in a draw..." */
 #define TM_WIN_DRAW_H 0x2B
 #define TM_WIN_LESS5_Y 0x5B   /* "You don't have 5 cards..." */
@@ -973,7 +982,11 @@ enum {
 #endif
 #define TM_WIN_TRADE_Y 0x96   /* " Received " / " Lost " + card name */
 #define TM_WIN_TRADE_H 0x1A
+#if VERSION_JP
+#define TM_TRADE_TEXT_CX 0xA1 /* (JP) */
+#else
 #define TM_TRADE_TEXT_CX 0x9F
+#endif
 /* Yes / No hand positions and help widths (tm_setHelpArea) */
 #define TM_ASK_HAND_X 0x7B    /* confirm and quit windows */
 #if VERSION_ES
@@ -1051,6 +1064,13 @@ enum {
 #define TM_STOCK_TYPES_X 0x86
 #define TM_STOCK_COUNT_LABEL "Nbre:"
 #define TM_STOCK_TYPES_LABEL "Type:"
+#elif VERSION_JP
+#define TM_STOCK_COUNT_LABEL_X 0x19
+#define TM_STOCK_COUNT_X 0x43
+#define TM_STOCK_TYPES_LABEL_X 0x65
+#define TM_STOCK_TYPES_X 0x89
+#define TM_STOCK_COUNT_LABEL "\x40\xBC\xAE\xBC\xDE\xBD\xB3:" /* "@ｼｮｼﾞｽｳ:" (owned) */
+#define TM_STOCK_TYPES_LABEL "\x40\xBC\xAD\xD9\xB2:"         /* "@ｼｭﾙｲ:" (kinds) */
 #else
 #define TM_STOCK_COUNT_LABEL_X 0x19
 #define TM_STOCK_COUNT_X 0x43
@@ -1286,14 +1306,42 @@ enum {
 #define TM_STOCK_TITLE_MARK_L_X 0x43
 #define TM_STOCK_TITLE_MARK_L_Y 0xF
 #endif
+/* the NTSC and JP stock screen titles (pictures in the result page): "CARD" + "SELECTION", "DISCARD" between two
+ * blinking marks */
+#if VERSION_JP
+#define TM_TITLE_CARD_X 0x6A
+#define TM_TITLE_SELECTION_W 0x40
+#define TM_TITLE_SELECTION_H 0x18
+#define TM_TITLE_SELECTION_U 0xB8
+#define TM_TITLE_SELECTION_V 0x90
+#define TM_TITLE_SELECTION_X 0x9A
+#define TM_TITLE_SELECTION_Y 0xA
+#define TM_TITLE_DISCARD_W 0x78
+#define TM_TITLE_DISCARD_H 0x10
+#define TM_TITLE_DISCARD_U 0x88
+#define TM_TITLE_DISCARD_V 0xA8
+#define TM_TITLE_DISCARD_X 0x64
+#define TM_TITLE_DISCARD_Y 0x12
+#define TM_TITLE_MARK_R_X 0xDC
+#define TM_TITLE_MARK_L_X 0x54
+#else
 #define TM_TITLE_CARD_X 0x58
-#define TM_TITLE_CARD_Y 0xA
+#define TM_TITLE_SELECTION_W 0x61
+#define TM_TITLE_SELECTION_H 0x20
+#define TM_TITLE_SELECTION_U 0x94
+#define TM_TITLE_SELECTION_V 0xD2
 #define TM_TITLE_SELECTION_X 0x8C
 #define TM_TITLE_SELECTION_Y 0xC
+#define TM_TITLE_DISCARD_W 0x4E
+#define TM_TITLE_DISCARD_H 0x15
+#define TM_TITLE_DISCARD_U 0x98
+#define TM_TITLE_DISCARD_V 0xBC
 #define TM_TITLE_DISCARD_X 0x79
 #define TM_TITLE_DISCARD_Y 0xE
 #define TM_TITLE_MARK_R_X 0xCA
 #define TM_TITLE_MARK_L_X 0x66
+#endif
+#define TM_TITLE_CARD_Y 0xA
 #define TM_TITLE_MARK_Y 0x12
 #define TM_TITLE_TEXT_Y 0x10   /* title window callbacks no C code installs (tm_drawSelectTitle, tm_drawDiscardTitle) */
 #define TM_TITLE_TEXT_SELECT_X 0x8A

@@ -2373,9 +2373,11 @@ extern s32 g_padPortMask[];
 #if VERSION_JP
 #define BTN_CONFIRM  BTN_CIRCLE
 #define PAD_CONFIRM  PAD_CIRCLE
+#define BTN_CANCEL   BTN_CROSS
 #else
 #define BTN_CONFIRM  BTN_CROSS
 #define PAD_CONFIRM  PAD_CROSS
+#define BTN_CANCEL   BTN_CIRCLE
 #endif
 #define BTN_L1       0x100000
 #define BTN_R1       0x200000
