@@ -1704,6 +1704,8 @@ file_checkLibCrypt = 0x8001E45C; // type:func [code] LibCrypt sector check, file
 file_crc16Table = 0x8001E568; // type:func [code] CRC-16 0x8408 table, file_checkLibCrypt
 file_crc16 = 0x8001E5D0; // type:func [code] CRC-16 of a buffer, file_checkLibCrypt
 cd_setReadMode = 0x80023618; // type:func [code] CdlSetmode speed + whole sectors, LibCrypt
+g_uiLabelAccentXY = 0x8006C3F8; // type:s8 size:0x8 [code] accent offsets, ui_buildLabel
+g_winLabelText = 0x80012118; // force_not_migration:True [string] label strings of g_winLabelStrings
 // address-named US symbols at their es address (tools/gen_version.py)
 jtbl_80010000 = 0x80010000;
 D_80010098 = 0x80010098;

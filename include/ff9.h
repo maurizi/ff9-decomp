@@ -518,6 +518,12 @@ extern GameState *g_gameState;
  * only with disc 1 in, the ending only with disc 4, and New Game sets disc 1 before scene_checkDisc asks for the disc
  * that was in before. */
 #define DISC_NONE 0xFF /* no disc read (file_initImg, db.c reset) */
+/* VBlanks a second: the play time, the event timer and their displays count them (PAL 50 Hz) */
+#if VERSION_ES
+#define VBLANK_HZ 50
+#else
+#define VBLANK_HZ 60
+#endif
 #define DISC_1    1
 #define DISC_4    8
 #define DISC_ALL  0xF /* the four disc bits (DISC_1..DISC_4) */
@@ -931,6 +937,13 @@ void win_updateAll(void);
 #define TEXT_CHAR_NAME_CAPS 0x80 /* + character 0-7: the name in capitals (msg_emitCharNameCaps) */
 /* layout */
 #define TEXT_X_ADD 0x43 /* + s8 */
+/* text_append / text_copy, after copying TEXT_ESC and the byte after it: where they read the escape code to see if
+ * it takes an argument byte. NTSC-U reads src[-2] (the TEXT_ESC itself, so never); PAL reads the code */
+#if VERSION_ES
+#define TEXT_ESC_CODE_AT -1
+#else
+#define TEXT_ESC_CODE_AT -2
+#endif
 #define TEXT_X_SET 0x44 /* + x from the line start */
 #define TEXT_CENTER 0x48 /* + u16 width, codes up to TEXT_END whose values add to it (msg_measureLine): message
                          * windows: the line is centred */
@@ -2750,6 +2763,16 @@ typedef struct {
 #define UI_SPRITE_AMPERSAND 0x38
 #define UI_SPRITE_PERIOD 0xC2
 #define UI_SPRITE_UNDERSCORE 0xDF
+#if VERSION_ES
+/* PAL label glyphs (ui_buildLabel, ui_measureLabel): '!' and the accented capitals, which label strings write as
+ * '"' .. '%' (UI_LABEL_ACCENT_FIRST .. LAST: "P#AG" is PÁG) */
+#define UI_SPRITE_EXCLAMATION 0x105
+#define UI_SPRITE_ACCENTS 0x106
+#define UI_LABEL_ACCENT_FIRST '"'
+#define UI_LABEL_ACCENT_LAST '%'
+extern s8 g_uiLabelAccentXY[4][2]; /* x, y offset of each accent over the letter after it (ui_buildLabel) */
+extern s8 g_uiLabelAccentXYByChar[][2]; /* g_uiLabelAccentXY - UI_LABEL_ACCENT_FIRST: indexed by the character */
+#endif
 #define UI_SPRITE_AP_GAUGE 3 /* gauge frame ui_buildApGauge sizes the bar by */
 #define UI_SPRITE_SMALL_DIGITS 0x22 /* '0'-'9', then '%' (10) and '/' (11) (ui_buildDigits) */
 /* button glyphs (runtime pass: menu sprites rewritten to each id; g_buttonSprites = CROSS, CIRCLE, TRIANGLE, SQUARE) */
@@ -4343,7 +4366,11 @@ typedef struct {
 #define MSGWIN_CENTER_Y     74  /* TEXT_WIN_CENTER: y = 74 - h / 2 */
 #define MSGWIN_DEFAULT_Y    110 /* WINLAYOUT_ANCHOR_NONE: y = 110 - h / 2 */
 #define MSGWIN_BOTTOM_Y     (-48) /* bottom anchors: y = -48 - h, i.e. bottom edge at 208 once the s8 WinLayout.y wraps */
+#if VERSION_ES
+#define MSGWIN_ATE_MIN_W    0xA3 /* MSG_FLAG_ATE windows are at least this wide (PAL: the longer title) */
+#else
 #define MSGWIN_ATE_MIN_W    0x72 /* MSG_FLAG_ATE windows are at least this wide */
+#endif
 #define MSGWIN_BALLOON_MIN_W 0x1D /* balloon and MSG_FLAG_NO_TAIL windows: minimum width */
 /* message window text metrics (msg_renderText, msg_getLayout) */
 #define MSG_LINE_H          14 /* line pitch: TEXT_NEWLINE, window height per line, the choice cursor */

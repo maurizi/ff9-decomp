@@ -363,7 +363,8 @@ void file_crc16Table(u16 *table) {
     u16 j;
     u16 crc;
 
-    for (i = 0, crc = i; i < 0x100; crc = ++i) {
+    for (i = 0; i < 0x100; i++) {
+        crc = i;
         for (j = 0; j < 8; j++) {
             if (crc & 1) {
                 crc = (crc >> 1) ^ 0x8408;
@@ -375,12 +376,7 @@ void file_crc16Table(u16 *table) {
     }
 }
 
-u16 file_crc16(u8 *p, s32 len, u16 *table) {
-    u16 crc = 0xFFFF;
-
-    while (--len >= 0) {
-        crc = table[(crc ^ *p++) & 0xFF] ^ (crc >> 8);
-    }
-    return crc;
-}
+/* crc = 0xFFFF; for each byte: crc = table[(crc ^ byte) & 0xFF] ^ (crc >> 8). The C forms tried so far place the
+ * 16-bit mask of crc differently (docs/versions.md) */
+INCLUDE_ASM("asm/us/main/nonmatchings/file", file_crc16);
 #endif

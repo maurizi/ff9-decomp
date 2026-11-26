@@ -3,7 +3,11 @@
 void menuScreen_init(void) {
     MenuScreenDef *defs;
 
+#if VERSION_ES
+    printf("path=%s\n", "f:/code/dms/loc_es/ff9db.h");
+#else
     printf("path=%s\n", "f:/code/dms/loc_us/ff9db.h");
+#endif
     g_menuScreen.screen = 0;
     g_menuScreen.active = 1;
     g_menuScreen.slideIn = 1;

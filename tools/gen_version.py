@@ -39,8 +39,7 @@ DROPS = {
 # Linker-only names for VER addresses its data points at that no item of the split starts at (the address is in the
 # middle of a rodata blob the C includes whole): {binary: {name: address}}
 ALIASES = {
-    'es': {'main': {'D_80012118_es': 0x80012118,  # label string "BRAZOS", inside g_msgAteTitle's rodata
-                    'func_80022988_es': 0x80022988},  # a code address inside LibCrypt's func_80022940_es
+    'es': {'main': {'g_uiLabelAccentXYByChar': 0x8006C3F8 - 2 * 0x22},  # g_uiLabelAccentXY - '"'
            'ovl_39': {'func_801F4C70_es': 0x801F4C70}},  # PAL-only function (between menuSave_drawFile and
                                                          # menuSave_drawFileInfo)
 }
@@ -49,13 +48,15 @@ NEW = {
     'es': {'main': [('file_checkLibCrypt', 0x8001E45C, 'type:func [code] LibCrypt sector check, file_initImg'),
                     ('file_crc16Table', 0x8001E568, 'type:func [code] CRC-16 0x8408 table, file_checkLibCrypt'),
                     ('file_crc16', 0x8001E5D0, 'type:func [code] CRC-16 of a buffer, file_checkLibCrypt'),
-                    ('cd_setReadMode', 0x80023618, 'type:func [code] CdlSetmode speed + whole sectors, LibCrypt')]},
+                    ('cd_setReadMode', 0x80023618, 'type:func [code] CdlSetmode speed + whole sectors, LibCrypt'),
+                    ('g_uiLabelAccentXY', 0x8006C3F8, 'type:s8 size:0x8 [code] accent offsets, ui_buildLabel'),
+                    ('g_winLabelText', 0x80012118, 'force_not_migration:True [string] label strings of g_winLabelStrings')]},
 }
 # Subsegments only VER has (a module the US build doesn't link): {binary: [(offset, type, name)]}
 NEW_SUBSEGMENTS = {
-    'es': {'main': [(0x130D0, 'c', 'libcrypt_asm'),  # LibCrypt (PAL copy protection), hand-written
-                    (0x13100, 'textbin', None),  # its table inside .text
-                    (0x13140, 'c', 'libcrypt_asm_b')]},
+    # LibCrypt (PAL copy protection): hand-written and obfuscated, with data inside and code addresses used as
+    # breakpoint targets, so it is kept whole as bytes; its entry points are provide.ld names (func_80022940_es...)
+    'es': {'main': [(0x130D0, 'textbin', None)]},
 }
 FIXED = {
     'es': {('ovl_0b', 'g_btluiHighlightLabel'): 0x800F9108},

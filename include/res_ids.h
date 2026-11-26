@@ -113,6 +113,12 @@
 #define SCREEN_W 320
 #define SCREEN_H 224
 #define SCREEN_H_NTSC 240
+/* the TV picture's lines, which game_setScreenHeight centres the display in (PAL 288) */
+#if VERSION_ES
+#define SCREEN_H_TV 288
+#else
+#define SCREEN_H_TV SCREEN_H_NTSC
+#endif
 
 /* VRAM layout shared by several functions (the framebuffers fill x 0..2*SCREEN_W-1 at the top) */
 #define VRAM_SHADOW_CLUT_X 0x100 /* unit shadow palette: btl_loadShadowTexture uploads it, the battle shadow quads */

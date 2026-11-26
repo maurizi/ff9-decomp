@@ -309,6 +309,12 @@ u8 *ui_buildLabel(s32 x, s32 y, u32 *ot, s32 str, s32 mode, u8 *pkt) {
             glyph = &((SpriteDesc16 *)g_uiSprites)[*cur - 0x28];
         } else if ((u32)(ch - '0') < 10) {
             glyph = &((SpriteDesc16 *)g_uiSprites)[*cur - 2];
+#if VERSION_ES
+        } else if ((u8)ch == '!') {
+            glyph = (SpriteDesc16 *)&g_uiSprites[UI_SPRITE_EXCLAMATION];
+        } else if ((u32)(ch - UI_LABEL_ACCENT_FIRST) < UI_LABEL_ACCENT_LAST - UI_LABEL_ACCENT_FIRST + 1) {
+            glyph = &((SpriteDesc16 *)g_uiSprites)[*cur + UI_SPRITE_ACCENTS - UI_LABEL_ACCENT_FIRST];
+#endif
         } else if ((u8)ch == '&') {
             glyph = (SpriteDesc16 *)&g_uiSprites[UI_SPRITE_AMPERSAND];
         } else if ((u8)ch == '.') {
@@ -319,8 +325,20 @@ u8 *ui_buildLabel(s32 x, s32 y, u32 *ot, s32 str, s32 mode, u8 *pkt) {
         if (*cur != ' ') {
             setlen(sprt, PRIM_LEN(SPRT));
             sprt->rgbc = rgbc;
+#if VERSION_ES
+            /* an accent: over the next letter, which it leaves in place */
+            if (*cur >= UI_LABEL_ACCENT_FIRST && *cur <= UI_LABEL_ACCENT_LAST) {
+                sprt->xy = ((x + g_uiLabelAccentXYByChar[*cur][0]) & 0xFFFF) |
+                           ((y + g_uiLabelAccentXYByChar[*cur][1]) << 16);
+                w = 1;
+            } else {
+                sprt->xy = (x & 0xFFFF) | (y << 16);
+                w = glyph->w;
+            }
+#else
             sprt->xy = (x & 0xFFFF) | (y << 16);
             w = glyph->w;
+#endif
             sprt->uvclut = glyph->uv | (clut << 16);
             sprt->wh = glyph->w | (glyph->h << 16);
             addPrim(ot, sprt);
@@ -705,7 +723,7 @@ s32 text_formatTime(s32 frames, u8 *out, s32 blink) {
     s32 hr;
     u8 sub;
 
-    sec = (u32)frames / 60;
+    sec = (u32)frames / VBLANK_HZ;
     min = sec / 60;
     sec %= 60;
     hr = min / 60;
@@ -720,7 +738,7 @@ s32 text_formatTime(s32 frames, u8 *out, s32 blink) {
         hr %= 100;
     }
     if ((u8)blink) {
-        sub = (u32)frames % 60;
+        sub = (u32)frames % VBLANK_HZ;
     } else {
         sub = 0;
     }
@@ -733,7 +751,7 @@ s32 text_formatTime(s32 frames, u8 *out, s32 blink) {
     if (out[6] == ' ') {
         out[6] = '0';
     }
-    if ((u8)sub < 30) {
+    if ((u8)sub < VBLANK_HZ / 2) {
         out[2] = ':';
         out[5] = ':';
     } else {
@@ -776,7 +794,7 @@ u8 *text_append(u8 *dst, u8 *src) {
         *dst++ = *src++;
         if (c2 == TEXT_ESC) {
             *dst++ = *src++;
-            if ((u32)(src[-2] - TEXT_X_ADD) < 2) {
+            if ((u32)(src[TEXT_ESC_CODE_AT] - TEXT_X_ADD) < 2) {
                 *dst++ = *src++;
             }
         } else if (c2 >= th2) {
@@ -802,6 +820,12 @@ s32 ui_measureLabel(u8 *str) {
             glyph = (Glyph8 *)&g_uiSprites[*str - 0x28];
         } else if (ch >= '0' && ch <= '9') {
             glyph = (Glyph8 *)&g_uiSprites[*str - 2];
+#if VERSION_ES
+        } else if (ch == '!') {
+            glyph = (Glyph8 *)&g_uiSprites[UI_SPRITE_EXCLAMATION];
+        } else if (ch >= UI_LABEL_ACCENT_FIRST && ch <= UI_LABEL_ACCENT_LAST) {
+            glyph = (Glyph8 *)&g_uiSprites[*str + UI_SPRITE_ACCENTS - UI_LABEL_ACCENT_FIRST];
+#endif
         } else if (ch == '&') {
             glyph = (Glyph8 *)&g_uiSprites[UI_SPRITE_AMPERSAND];
         } else if (ch == '.') {
@@ -1180,7 +1204,7 @@ u8 *text_copy(u8 *dst, u8 *src) {
         *dst++ = *src++;
         if (ch == TEXT_ESC) {
             *dst++ = *src++;
-            if ((u32)(src[-2] - TEXT_X_ADD) < 2) {
+            if ((u32)(src[TEXT_ESC_CODE_AT] - TEXT_X_ADD) < 2) {
                 *dst++ = *src++;
             }
         } else if (ch >= lim) {

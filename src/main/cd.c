@@ -351,8 +351,8 @@ void cd_setReadMode(s32 doubleSpeed) {
         param[0] = 0;
     }
     param[0] |= CdlModeSize1;
-    while (g_cdLoad.state) {
-    }
+    do {
+    } while (g_cdLoad.state);
     CdControlB(CdlSetmode, param, result);
     VSync(3);
 }

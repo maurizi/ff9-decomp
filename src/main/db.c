@@ -267,7 +267,7 @@ void game_setScreenHeight(s32 h) {
     SetDefDispEnv(&g_gameState->dispEnv[1], 0, 0, SCREEN_W, h);
     g_gameState->dispEnv[0].isinter = g_gameState->dispEnv[1].isinter = 0;
     g_gameState->dispEnv[0].screen.x = g_gameState->dispEnv[1].screen.x = 0;
-    g_gameState->dispEnv[0].screen.y = g_gameState->dispEnv[1].screen.y = (SCREEN_H_NTSC - h) / 2;
+    g_gameState->dispEnv[0].screen.y = g_gameState->dispEnv[1].screen.y = (SCREEN_H_TV - h) / 2;
     g_gameState->dispEnv[0].screen.h = g_gameState->dispEnv[1].screen.h = h;
     SetDefDrawEnv(&g_gameState->drawEnv[0], 0, 0, SCREEN_W, h);
     SetDefDrawEnv(&g_gameState->drawEnv[1], SCREEN_W, 0, SCREEN_W, h);

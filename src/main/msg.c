@@ -1599,10 +1599,12 @@ void msg_drawAtePrompt(void) {
     if ((g_atePromptMode & ATE_PROMPT_STYLE_MASK) != ATE_PROMPT_BLINK) {
         if ((g_atePromptTimer / 44) & 1) {
             pen_drawSprite(UI_SPRITE_ATE_ACTIVE);
+#if !VERSION_ES /* (PAL: the whole "ACTIVE TIME EVENT" in one sprite) */
             pen_move(2, 0);
             pen_drawSprite(UI_SPRITE_ATE_TIME);
             pen_move(2, 0);
             pen_drawSprite(UI_SPRITE_ATE_EVENT);
+#endif
         } else {
             pen_move(-2, 0);
             pen_drawSprite(UI_SPRITE_ATE_PRESS);
@@ -1612,10 +1614,12 @@ void msg_drawAtePrompt(void) {
         }
     } else if ((g_atePromptTimer / 15) & 1) {
         pen_drawSprite(UI_SPRITE_ATE_ACTIVE_GREY);
+#if !VERSION_ES
         pen_move(2, 0);
         pen_drawSprite(UI_SPRITE_ATE_TIME_GREY);
         pen_move(2, 0);
         pen_drawSprite(UI_SPRITE_ATE_EVENT_GREY);
+#endif
     }
     pen_end();
 }
@@ -1867,3 +1871,9 @@ void rain_set(s32 count, u32 speed) {
     g_fieldRain.speed = speed * 16;
     g_fieldRain.stopping = count == 0 && speed != 0;
 }
+
+#if VERSION_ES
+/* PAL: the window label strings of g_winLabelStrings ("BRAZOS" .. "HABILIDADES"), after this file's jump tables
+ * (NTSC-U keeps them in card.c's rodata) */
+INCLUDE_RODATA("asm/us/main/nonmatchings/msg", g_winLabelText);
+#endif

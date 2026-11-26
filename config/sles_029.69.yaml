@@ -84,9 +84,7 @@ segments:
       - [0xEE14, c, psyq_8001E3C0]
       - [0x12094, c, tu_80021640]
       - [0x1238C, c, preload]
-      - [0x130D0, c, libcrypt_asm]  # es only
-      - [0x13100, textbin]  # es only
-      - [0x13140, c, libcrypt_asm_b]  # es only
+      - [0x130D0, textbin]  # es only
       - [0x133DC, c, cd]
       - [0x143F0, c, psyq_80023634]
       - [0x14480, c, tu_800236C4]

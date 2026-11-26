@@ -104,7 +104,7 @@ void timer_draw(void) {
     timer = &g_clock.timer;
     elapsed = g_clock.lastVsync - timer->startVsync;
     blink = 0;
-    secs = timer->remaining / 60;
+    secs = timer->remaining / VBLANK_HZ;
     mins = secs / 60;
     ot = g_gameState->gameData->ot[g_gameState->gameData->drawBuf] + 1;
     g_timerRect.x = TIMER_X;
@@ -115,19 +115,19 @@ void timer_draw(void) {
         blink = 1;
     }
     if (timer->running == 0) {
-        subSec = VSync(-1) % 60;
+        subSec = VSync(-1) % VBLANK_HZ;
         colon = 0;
-        if (blink || subSec >= 30) {
+        if (blink || subSec >= VBLANK_HZ / 2) {
             colon = 1;
         }
         shown = colon;
     } else if (mins != 0 || secs != 0) {
-        subSec = timer->remaining % 60;
+        subSec = timer->remaining % VBLANK_HZ;
         shown = 1;
-        colon = subSec >= 30;
+        colon = subSec >= VBLANK_HZ / 2;
     } else {
-        subSec = VSync(-1) % 60;
-        colon = subSec >= 30;
+        subSec = VSync(-1) % VBLANK_HZ;
+        colon = subSec >= VBLANK_HZ / 2;
         shown = colon;
     }
     if (shown) {
@@ -200,7 +200,7 @@ s32 game_getPlayTime(void) {
 }
 
 u32 game_getPlayTimeSeconds(void) {
-    return g_gameState->playTime / 60;
+    return g_gameState->playTime / VBLANK_HZ;
 }
 
 void timer_clear(void) {
@@ -233,14 +233,14 @@ u8 timer_isRunning(void) {
 
 void timer_setSeconds(s32 seconds) {
     ClockState *clock = &g_clock;
-    s32 frames = seconds * 60;
+    s32 frames = seconds * VBLANK_HZ;
 
     clock->timer.remaining = frames;
     clock->timer.initial = frames;
 }
 
 s32 timer_getSeconds(void) {
-    return (g_timer.remaining + 59) / 60;
+    return (g_timer.remaining + VBLANK_HZ - 1) / VBLANK_HZ;
 }
 
 void game_tickClock(void) {
