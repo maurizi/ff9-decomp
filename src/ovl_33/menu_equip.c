@@ -170,9 +170,6 @@ void menuEquip_drawInfo(void) {
     menuEquip_drawStatCompare(&cur, NULL);
 }
 
-#if VERSION_JP && !defined(NON_MATCHING) /* (JP: the item's table entry addressed after the icon's argument is stored; the C below has the same effect) */
-INCLUDE_ASM("asm/us/ovl_33/nonmatchings/menu_equip", menuEquip_drawEquipment);
-#else
 void menuEquip_drawEquipment(void) {
     Character *chr;
     RECT *rect;
@@ -183,6 +180,9 @@ void menuEquip_drawEquipment(void) {
     s32 y12;
     s32 y10;
     ItemInfo *it;
+#if VERSION_JP
+    s32 step;
+#endif
 
     rect = &s_menuEquip.equipRect;
     chr = g_gameState->gameData->party[s_menuEquip.slot];
@@ -201,6 +201,7 @@ void menuEquip_drawEquipment(void) {
 #if VERSION_JP /* (JP: the slot's name, no slot sprite) */
     for (i = 0, grey = 2, y8 = EQUIP_SLOT_ITEM_Y, y12 = EQUIP_SLOT_COLON_Y; i < EQUIP_SLOT_COUNT; i++, y12 += EQUIP_SLOT_ROW_H) {
         sel = 0;
+        step = EQUIP_SLOT_ROW_H; /* (JP: the item row's step in a local) */
         if (s_menuEquip.tab == grey) {
             sel = (i == 0);
         }
@@ -220,7 +221,7 @@ void menuEquip_drawEquipment(void) {
             ui_drawItemIcon(rect->x + EQUIP_SLOT_ITEM_X, rect->y + y8, EQUIP_OTZ_TEXT, chr->equip[i], !sel);
             text_drawBlock(rect->x + EQUIP_SLOT_NAME_X, rect->y + y8, EQUIP_OTZ_TEXT, g_itemNames + it->name, sel ? grey : TEXT_PAL_WHITE);
         }
-        y8 += EQUIP_SLOT_ROW_H;
+        y8 += step;
 #else
         if (chr->equip[i] != ITEM_NONE) {
             it = &g_itemTable[chr->equip[i]];
@@ -233,7 +234,6 @@ void menuEquip_drawEquipment(void) {
 #endif
     }
 }
-#endif
 
 void menuEquip_drawAbilities(void) {
     RECT *rect;
