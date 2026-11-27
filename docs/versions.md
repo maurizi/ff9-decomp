@@ -7,9 +7,9 @@ version's code differs, the source says so with `#if VERSION_ES` (the Makefile d
 |---|---|---|---|
 | `us` | NTSC-U 1.0 (SLUS-01251/01295/01296/01297) and 1.1 (Greatest Hits) | `SLUS_012.51` | all 20 binaries match |
 | `es` | PAL Spanish (SLES-02969/12969/22969/32969) | `SLES_029.69` | all 20 binaries match |
-| `it` | PAL Italian (SLES-02968/12968/22968/32968) | `SLES_029.68` | all 20 binaries match (1 function kept in asm) |
+| `it` | PAL Italian (SLES-02968/12968/22968/32968) | `SLES_029.68` | all 20 binaries match |
 | `de` | PAL German (SLES-02967/12967/22967/32967) | `SLES_029.67` | all 20 binaries match |
-| `fr` | PAL French (SLES-02966/12966/22966/32966) | `SLES_029.66` | all 20 binaries match (1 function kept in asm) |
+| `fr` | PAL French (SLES-02966/12966/22966/32966) | `SLES_029.66` | all 20 binaries match |
 | `en` | PAL English (SLES-02965/12965/22965/32965) | `SLES_029.65` | all 20 binaries match |
 | `jp` | Japanese (SLPS-02000/02001/02002/02003) | `SLPS_020.00` | all 20 binaries match, every function from C (`docs/jp-build.md`) |
 
@@ -99,7 +99,9 @@ The C names US asm paths (`INCLUDE_ASM("asm/us/...")`); for another version the 
   once more per loop it is in, so global-alloc ranks the variable higher: JP opening_movieThenTitle's timer over
   g_movieFlags' high half), a field's store repeated (Spanish tm_taskPlayerSelect's label height: cse gives both
   stores one register, which then holds the 8 from before the second width, and the first store keeps the dead first
-  width; reload's cse drops the repeat).
+  width; reload's cse drops the repeat), a constant's second store given an earlier first one (Italian and French
+  tm_drawCards' mark height, setWH twice: sched's first pass puts a register set once with a constant just above its
+  first use, so the earlier store places the 16's load where the original has it; reload's cse drops the second).
   `tools/permute.py --version VER` runs the permuter against that version's asm.
 - `tools/maspsx_ff9.py` replaces maspsx in the Makefile: one ASPSX hazard rule maspsx lacks (Spanish
   btl_setUnitFade).

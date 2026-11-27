@@ -2197,9 +2197,6 @@ void tm_layoutCards(TmState *tm) {
     }
 }
 
-#if (VERSION_IT || VERSION_FR) && !defined(NON_MATCHING) /* (the select mark's stores in another order; the C below has the same effect) */
-INCLUDE_ASM("asm/us/ovl_0d/nonmatchings/tm_game", tm_drawCards);
-#else
 void *tm_drawCards(u32 *ot, void *prim, TmState *tm) {
     TmCard *card;
     TmCard *cards;
@@ -2254,16 +2251,19 @@ void *tm_drawCards(u32 *ot, void *prim, TmState *tm) {
         if (tm->task == TM_TASK_BATTLE_SELECT && faceBright != statBright) {
             otSlot = ot + z;
             setSprt((SPRT *)prim);
+#if VERSION_IT || VERSION_FR /* (Italian, French: the wider translated mark, its place and size set over the NTSC ones) */
+            setXY0((SPRT *)prim, card->x + TM_SELECT_MARK_DX, card->y + TM_SELECT_MARK_DY);
+            setUV0((SPRT *)prim, 0x80, 0xF0);
+            setWH((SPRT *)prim, 0x20, 0x10);
+            setXY0((SPRT *)prim, card->x - 3, card->y + 9);
+            setWH((SPRT *)prim, 0x30, 0x10);
+#else
             ((SPRT *)prim)->x0 = card->x + TM_SELECT_MARK_DX;
             ((SPRT *)prim)->y0 = card->y + TM_SELECT_MARK_DY;
             ((SPRT *)prim)->v0 = 0xF0;
             ((SPRT *)prim)->w = 0x20;
             ((SPRT *)prim)->h = 0x10;
             ((SPRT *)prim)->u0 = 0x80;
-#if VERSION_IT || VERSION_FR /* (Italian, French: the wider translated mark, set over the NTSC place) */
-            ((SPRT *)prim)->x0 = card->x - 3;
-            ((SPRT *)prim)->y0 = card->y + 9;
-            ((SPRT *)prim)->w = 0x30;
 #endif
             ((SPRT *)prim)->clut = getClut(0, TM_CLUT_SELECT);
             ((SPRT *)prim)->r0 = 0x80;
@@ -2346,7 +2346,6 @@ void *tm_drawCards(u32 *ot, void *prim, TmState *tm) {
     }
     return prim;
 }
-#endif
 
 void tm_startCardMove(TmState *tm) {
     s32 i;
