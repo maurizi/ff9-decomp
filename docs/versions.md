@@ -6,7 +6,7 @@ version's code differs, the source says so with `#if VERSION_ES` (the Makefile d
 | VERSION | release | exe | status |
 |---|---|---|---|
 | `us` | NTSC-U 1.0 (SLUS-01251/01295/01296/01297) and 1.1 (Greatest Hits) | `SLUS_012.51` | all 20 binaries match |
-| `es` | PAL Spanish (SLES-02969/12969/22969/32969) | `SLES_029.69` | all 20 binaries match (1 function kept in asm) |
+| `es` | PAL Spanish (SLES-02969/12969/22969/32969) | `SLES_029.69` | all 20 binaries match |
 | `it` | PAL Italian (SLES-02968/12968/22968/32968) | `SLES_029.68` | all 20 binaries match (1 function kept in asm) |
 | `de` | PAL German (SLES-02967/12967/22967/32967) | `SLES_029.67` | all 20 binaries match |
 | `fr` | PAL French (SLES-02966/12966/22966/32966) | `SLES_029.66` | all 20 binaries match (1 function kept in asm) |
@@ -94,7 +94,9 @@ The C names US asm paths (`INCLUDE_ASM("asm/us/...")`); for another version the 
   priority: tm_drawCombo's PAL shadow width), setSprt + setSemiTrans for a code byte (one register for 0x66 shared with
   an x of 0x66: tm_drawResult), a constant held in a local set inside the loop (JP menuEquip_drawEquipment), a
   sum taken into a local before the base is subtracted (JP text_buildBlock), a statement moved before the version's
-  own ones (PAL mbg_play), a global's address taken into a pointer before a call (JP fld_endFrame).
+  own ones (PAL mbg_play), a global's address taken into a pointer before a call (JP fld_endFrame), a field's
+  store repeated (Spanish tm_taskPlayerSelect's label height: cse gives both stores one register, which then holds the
+  8 from before the second width, and the first store keeps the dead first width; reload's cse drops the repeat).
   `tools/permute.py --version VER` runs the permuter against that version's asm.
 - `tools/maspsx_ff9.py` replaces maspsx in the Makefile: one ASPSX hazard rule maspsx lacks (Spanish
   btl_setUnitFade).

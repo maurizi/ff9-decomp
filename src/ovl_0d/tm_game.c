@@ -671,9 +671,6 @@ void tm_updatePad(TmState *tm) {
     pad_updateRepeat(0);
 }
 
-#if VERSION_ES && !defined(NON_MATCHING) /* (the R1 label's stores in another order; the C below has the same effect) */
-INCLUDE_ASM("asm/us/ovl_0d/nonmatchings/tm_game", tm_taskPlayerSelect);
-#else
 void *tm_taskPlayerSelect(u32 *ot, void *prim, TmState *tm) {
     RECT nameRect;
     TmCard *card;
@@ -719,12 +716,14 @@ void *tm_taskPlayerSelect(u32 *ot, void *prim, TmState *tm) {
             sp->x0 = TM_R1_NAME_LABEL_X;
             sp->y0 = TM_R1_NAME_LABEL_Y;
             sp->v0 = 0xD0;
-#if VERSION_ES /* (Spanish: the wider translated label, set over the NTSC width) */
+#if VERSION_ES /* (Spanish: the wider translated label's size set again over the NTSC one) */
             sp->u0 = 0x64;
             sp->w = 0x1C;
-            sp->w = 0x24;
-            sp->clut = getClut(0, TM_CLUT_COIN);
             sp->h = 8;
+            sp->w = 0x24;
+            sp->h = 8; /* (matching aid: the repeat shares the first one's register, which the 8 then holds from
+                        * before the second width; reload's cse drops this store as redundant) */
+            sp->clut = getClut(0, TM_CLUT_COIN);
 #else
             sp->w = 0x1C;
             sp->h = 8;
@@ -782,7 +781,6 @@ void *tm_taskPlayerSelect(u32 *ot, void *prim, TmState *tm) {
     }
     return prim;
 }
-#endif
 
 void *tm_taskPlayerSet(u32 *ot, void *prim, TmState *tm) {
     TmCell *cell;
