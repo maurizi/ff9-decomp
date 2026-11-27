@@ -3,6 +3,7 @@
 
     tools/docker.sh python3 tools/permute.py build/batchN.c func_X            # set up build/permuter/func_X
     tools/docker.sh python3 tools/permute.py build/batchN.c func_X --run -j8  # set up and run
+    tools/docker.sh python3 tools/permute.py src/ovl_0d/tm_game.c tm_drawCards --bin ovl_0d --version it --run -j8
 
 The C file must define func_X; other functions are stripped. Best results land in
 build/permuter/func_X/output-*/source.c.
@@ -21,7 +22,8 @@ import subprocess
 import sys
 
 PERMUTER = "tools/decomp-permuter"
-ASM_GLOB = "asm/us/*/nonmatchings/*/{func}.s"
+ASM_GLOB = "asm/{ver}/*/nonmatchings/*/{func}.s"
+PAL_VERSIONS = ("es", "it", "de", "fr", "en")
 CPP_FLAGS = "-nostdinc -Iinclude -undef -D__GNUC__=2 -Dmips -D__mips__ -D_LANGUAGE_C -DLANGUAGE_C"
 ASFLAGS = "-march=r3000 -mabi=32 -EL -no-pad-sections -O0"
 
@@ -32,7 +34,7 @@ ROOT={root}
 IN="$1"; OUT="$3"; TMP="$OUT.cc1.s"
 {late}{cc1} -quiet {cflags} "$IN" -o "$TMP"
 sed -i 's/^\t\.align\t3$/\t.align\t2/' "$TMP"
-python3 $ROOT/tools/maspsx/maspsx.py --aspsx-version={aspsx} --expand-div --run-assembler {asflags} -I$ROOT/include -o "$OUT" < "$TMP"
+python3 $ROOT/tools/maspsx_ff9.py --aspsx-version={aspsx} --expand-div --run-assembler {asflags} -I$ROOT/include -o "$OUT" < "$TMP"
 rm -f "$TMP"
 """
 
@@ -98,11 +100,14 @@ def main():
     ap.add_argument("--aspsx", default="2.77")
     ap.add_argument("--run", action="store_true")
     ap.add_argument("--bin", help="binary the function belongs to (main, ovl_XX); needed when names repeat")
+    ap.add_argument("--version", default="us", help="target version (us, es, it, de, fr, en, jp): its asm and VERSION_ defines")
     ap.add_argument("-j", default="4")
     a = ap.parse_args()
+    global CPP_FLAGS
+    CPP_FLAGS += f" -DVERSION_{a.version.upper()}=1" + (" -DVERSION_PAL=1" if a.version in PAL_VERSIONS else "")
 
     root = os.getcwd()
-    d = os.path.join("build/permuter", a.func)
+    d = os.path.join("build/permuter", a.func + ("" if a.version == "us" else "." + a.version))
     shutil.rmtree(d, ignore_errors=True)
     os.makedirs(d)
 
@@ -120,7 +125,7 @@ def main():
     with open(os.path.join(d, "target.s"), "w") as f:
         f.write('.include "macro.inc"\n.set noat\n.set noreorder\n.section .text\n')
         import glob
-        hits = glob.glob(ASM_GLOB.format(func=a.func))
+        hits = glob.glob(ASM_GLOB.format(ver=a.version, func=a.func))
         if a.bin:
             hits = [h for h in hits if h.split("/")[2] == a.bin]
         if len(hits) != 1:
