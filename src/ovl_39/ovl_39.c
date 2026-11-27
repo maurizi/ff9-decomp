@@ -2378,20 +2378,15 @@ INCLUDE_RODATA("asm/us/ovl_39/nonmatchings/ovl_39", s_menuSaveProductCode);
 
 #if VERSION_JP
 /* JP: the card title's location when saving for the next disc (s_menuSaveDiscStartNames), "ＤＩＳＣ　Ｎ〜スタート" in
-   Shift-JIS, disc 4 first */
-const char s_menuSaveDiscStart4[] = "\x82\x63\x82\x68\x82\x72\x82\x62\x81\x40\x82\x53\x81\x60\x83\x58\x83\x5E\x81\x5B\x83\x67";
-const char s_menuSaveDiscStart3[] = "\x82\x63\x82\x68\x82\x72\x82\x62\x81\x40\x82\x52\x81\x60\x83\x58\x83\x5E\x81\x5B\x83\x67";
-const char s_menuSaveDiscStart2[] = "\x82\x63\x82\x68\x82\x72\x82\x62\x81\x40\x82\x51\x81\x60\x83\x58\x83\x5E\x81\x5B\x83\x67";
-const char s_menuSaveDiscStart1[] = "\x82\x63\x82\x68\x82\x72\x82\x62\x81\x40\x82\x50\x81\x60\x83\x58\x83\x5E\x81\x5B\x83\x67";
+   Shift-JIS, disc 4 first. (In a named section, so gcc doesn't take itself to be in .rdata after them: the
+   template's INCLUDE_RODATA below switches back to .text, and menuSave_firstFile's strings must get their .rdata.) */
+const char s_menuSaveDiscStart4[] __attribute__((section(".rodata"))) = "\x82\x63\x82\x68\x82\x72\x82\x62\x81\x40\x82\x53\x81\x60\x83\x58\x83\x5E\x81\x5B\x83\x67";
+const char s_menuSaveDiscStart3[] __attribute__((section(".rodata"))) = "\x82\x63\x82\x68\x82\x72\x82\x62\x81\x40\x82\x52\x81\x60\x83\x58\x83\x5E\x81\x5B\x83\x67";
+const char s_menuSaveDiscStart2[] __attribute__((section(".rodata"))) = "\x82\x63\x82\x68\x82\x72\x82\x62\x81\x40\x82\x51\x81\x60\x83\x58\x83\x5E\x81\x5B\x83\x67";
+const char s_menuSaveDiscStart1[] __attribute__((section(".rodata"))) = "\x82\x63\x82\x68\x82\x72\x82\x62\x81\x40\x82\x50\x81\x60\x83\x58\x83\x5E\x81\x5B\x83\x67";
 #endif
 
-#if VERSION_JP && !defined(NON_MATCHING)
-/* (the strings above leave gcc in .rdata, so this include must not switch back to .text: menuSave_firstFile's
-   strings, which gcc emits next without a section directive, follow the template in .rodata) */
-__asm__(".section .rodata\n    .include \"asm/us/ovl_39/nonmatchings/ovl_39/s_menuSaveTitleTemplate.s\"");
-#else
 INCLUDE_RODATA("asm/us/ovl_39/nonmatchings/ovl_39", s_menuSaveTitleTemplate);
-#endif
 
 /* dir: a struct DIRENTRY * passed as an int, as libapi's firstfile/nextfile take it */
 s32 menuSave_firstFile(s32 chan, s32 dir) {
