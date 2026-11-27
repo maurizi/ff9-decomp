@@ -1,8 +1,5 @@
 #include "ovl_14.h"
 
-#if VERSION_JP && !defined(NON_MATCHING) /* (other registers; the C below has the same effect) */
-INCLUDE_ASM("asm/us/ovl_14/nonmatchings/opening_movie", opening_movieThenTitle);
-#else
 s32 opening_movieThenTitle(void) {
     u8 *mbgWork;
     s32 timer;
@@ -52,6 +49,11 @@ s32 opening_movieThenTitle(void) {
             break;
         case MOVIE_ST_PLAY:
             if ((g_movieFlags & MOVIE_PLAYING) && (mbg_getStatus() & MBG_STATUS_PLAYING)) {
+#if VERSION_JP
+                /* The do-while only raises timer's reference count (a use counts once more per loop it is in), so
+                 * global-alloc gives it a register ahead of g_movieFlags' high half, as JP has; without it they swap. */
+                do {
+#endif
                 mbgStatus = mbg_update(0);
                 end = mbg_getLastFrame();
                 if (mbgStatus != 0) {
@@ -105,6 +107,9 @@ s32 opening_movieThenTitle(void) {
                 if (!(g_movieFlags & MOVIE_NO_FADE) && timer != -1) {
                     timer--;
                 }
+#if VERSION_JP
+                } while (0);
+#endif
             }
             break;
         case MOVIE_ST_END:
@@ -148,7 +153,6 @@ s32 opening_movieThenTitle(void) {
     } while ((u32)g_movieState < MOVIE_ST_TIMEOUT);
     return g_movieState == MOVIE_ST_STARTED;
 }
-#endif
 
 s32 opening_movieInit(void) {
     FileEntry *file;

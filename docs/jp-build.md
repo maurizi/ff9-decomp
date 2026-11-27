@@ -53,8 +53,8 @@ Shared-C differences found while building, all `#if VERSION_JP`: confirm is Circ
 ## Phase B: JP objects back to C
 
 The goal: every JP binary built from C (ports compile `src/` with `NON_MATCHING`, so a JP object kept as asm is code
-a port does not have). Done: every binary's objects are C for JP and match; `opening_movieThenTitle` (ovl_14) alone
-stays asm for the matching JP build (its C has JP's effect).
+a port does not have). Done: every binary's objects are C for JP and match, every function included (the last,
+`opening_movieThenTitle` in ovl_14, with a `do { } while (0)` matching aid, `docs/versions.md`).
 
 ### The mechanism
 

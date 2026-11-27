@@ -11,7 +11,7 @@ version's code differs, the source says so with `#if VERSION_ES` (the Makefile d
 | `de` | PAL German (SLES-02967/12967/22967/32967) | `SLES_029.67` | all 20 binaries match |
 | `fr` | PAL French (SLES-02966/12966/22966/32966) | `SLES_029.66` | all 20 binaries match (1 function kept in asm) |
 | `en` | PAL English (SLES-02965/12965/22965/32965) | `SLES_029.65` | all 20 binaries match |
-| `jp` | Japanese (SLPS-02000/02001/02002/02003) | `SLPS_020.00` | all 20 binaries match; changed objects kept as asm (`docs/jp-build.md`) |
+| `jp` | Japanese (SLPS-02000/02001/02002/02003) | `SLPS_020.00` | all 20 binaries match, every function from C (`docs/jp-build.md`) |
 
 US 1.1's executable and code overlays are 1.0's byte for byte; its FF9.IMG differs in one picture (dir 1,
 file 0x2718), so it needs nothing here. The PAL Italian release (SLES-02968) is a separate link of the same code as
@@ -94,7 +94,10 @@ The C names US asm paths (`INCLUDE_ASM("asm/us/...")`); for another version the 
   priority: tm_drawCombo's PAL shadow width), setSprt + setSemiTrans for a code byte (one register for 0x66 shared with
   an x of 0x66: tm_drawResult), a constant held in a local set inside the loop (JP menuEquip_drawEquipment), a
   sum taken into a local before the base is subtracted (JP text_buildBlock), a statement moved before the version's
-  own ones (PAL mbg_play), a global's address taken into a pointer before a call (JP fld_endFrame).
+  own ones (PAL mbg_play), a global's address taken into a pointer before a call (JP fld_endFrame), a
+  `do { } while (0)` around a stretch that uses one variable much more than a competing long-lived value (a use counts
+  once more per loop it is in, so global-alloc ranks the variable higher: JP opening_movieThenTitle's timer over
+  g_movieFlags' high half).
   `tools/permute.py --version VER` runs the permuter against that version's asm.
 - `tools/maspsx_ff9.py` replaces maspsx in the Makefile: one ASPSX hazard rule maspsx lacks (Spanish
   btl_setUnitFade).
