@@ -53,8 +53,8 @@ Shared-C differences found while building, all `#if VERSION_JP`: confirm is Circ
 ## Phase B: JP objects back to C
 
 The goal: every JP binary built from C (ports compile `src/` with `NON_MATCHING`, so a JP object kept as asm is code
-a port does not have). Done so far: ovl_14, ovl_15 and main (all their objects are C for JP and match; ovl_14's
-`opening_movieThenTitle` is asm for the matching JP build only).
+a port does not have). Done: every binary's objects are C for JP and match; `opening_movieThenTitle` (ovl_14) alone
+stays asm for the matching JP build (its C has JP's effect).
 
 ### The mechanism
 
@@ -66,6 +66,10 @@ a port does not have). Done so far: ovl_14, ovl_15 and main (all their objects a
     than the code search found, or composed of other functions (JP's opening_boot is only the two world camera
     setters), is forced the same way: its C then has `#if VERSION_JP` around what JP lacks.
   - `sym NAME ADDRESS` (or `none`): a US symbol's JP address, as FIXED / DROPS do (`none`: JP has no such symbol).
+    `sym main:NAME ADDRESS` in an overlay's file gives a main symbol that only that overlay's code uses (so the
+    agent on the overlay need not edit main's file).
+  - `new NAME ADDRESS ATTRS`: a symbol JP has and US does not (a JP-only string or table), written to the JP symbol
+    file with splat's attributes as given (`force_not_migration:True [string]`, ...); text after a comma is a note.
     The data symbols that only the changed (formerly asm) code referenced usually need these: vermap could not place
     them, or placed them on a neighbour (JP's opening data is in another order: the movie object's data comes after
     the attract one's).
@@ -81,7 +85,8 @@ a port does not have). Done so far: ovl_14, ovl_15 and main (all their objects a
 # (once per agent) a worktree of its own, with the gitignored disc files and split from the main checkout
 git -C ~/src/ff9-decomp worktree add ~/src/ff9-decomp-jp-<name> -b jp-<name>
 cd ~/src/ff9-decomp-jp-<name>
-cp -al ~/src/ff9-decomp/disks disks && cp -al ~/src/ff9-decomp/asm asm
+cp -al ~/src/ff9-decomp/disks disks && cp -al ~/src/ff9-decomp/asm asm && cp -a ~/src/ff9-decomp/assets assets
+# (assets/ a copy, never hard links: splat rewrites its files in place, which would change the main checkout's)
 tools/docker.sh make -j16 build VERSION=us          # build/us/*.map: gen_version reads the US link
 python3 tools/vermap.py jp                          # build/vermap.jp.txt
 
