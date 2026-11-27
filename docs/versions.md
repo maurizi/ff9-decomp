@@ -6,11 +6,11 @@ version's code differs, the source says so with `#if VERSION_ES` (the Makefile d
 | VERSION | release | exe | status |
 |---|---|---|---|
 | `us` | NTSC-U 1.0 (SLUS-01251/01295/01296/01297) and 1.1 (Greatest Hits) | `SLUS_012.51` | all 20 binaries match |
-| `es` | PAL Spanish (SLES-02969/12969/22969/32969) | `SLES_029.69` | all 20 binaries match (2 functions kept in asm) |
-| `it` | PAL Italian (SLES-02968/12968/22968/32968) | `SLES_029.68` | all 20 binaries match (2 functions kept in asm) |
-| `de` | PAL German (SLES-02967/12967/22967/32967) | `SLES_029.67` | all 20 binaries match (1 function kept in asm) |
-| `fr` | PAL French (SLES-02966/12966/22966/32966) | `SLES_029.66` | all 20 binaries match (3 functions kept in asm) |
-| `en` | PAL English (SLES-02965/12965/22965/32965) | `SLES_029.65` | all 20 binaries match (2 functions kept in asm) |
+| `es` | PAL Spanish (SLES-02969/12969/22969/32969) | `SLES_029.69` | all 20 binaries match (1 function kept in asm) |
+| `it` | PAL Italian (SLES-02968/12968/22968/32968) | `SLES_029.68` | all 20 binaries match (1 function kept in asm) |
+| `de` | PAL German (SLES-02967/12967/22967/32967) | `SLES_029.67` | all 20 binaries match |
+| `fr` | PAL French (SLES-02966/12966/22966/32966) | `SLES_029.66` | all 20 binaries match (1 function kept in asm) |
+| `en` | PAL English (SLES-02965/12965/22965/32965) | `SLES_029.65` | all 20 binaries match |
 | `jp` | Japanese (SLPS-02000/02001/02002/02003) | `SLPS_020.00` | all 20 binaries match; changed objects kept as asm (`docs/jp-build.md`) |
 
 US 1.1's executable and code overlays are 1.0's byte for byte; its FF9.IMG differs in one picture (dir 1,
@@ -24,9 +24,10 @@ Mapped from Spanish like French (disc 4's exe and FF9.IMG suffice: the exe and t
 four discs; `disks/en/SLES_029.65` is disc 4's `SLES_329.65`). English keeps much of NTSC-U where the other PAL builds
 translate: the disc change window's title, the NTSC battle banner width, the battle pause's "Disc Cover Open", the
 status command-name pool's size, and NTSC Tetra Master (literal Stock / Type / WIN LOSE DRAW, the NTSC badges, results
-and record panel, the NTSC over-100 window): `VERSION_PAL && !VERSION_EN` there. Its own: "/DISC" and the disc number
+and record panel, the NTSC over-100 window): `VERSION_PAL && !VERSION_EN` there. Its result banners are NTSC's places
+drawn with the other PAL builds' two-sprite macro (`TM_RESULT_SPRT`). Its own: "/DISC" and the disc number
 offset in the save list, the slot name box (at its own place) with the Spanish slot cursor. As French, ovl_39's header
-word starts ovl_39.c's rodata; tm_drawResult and tm_drawCombo are asm for it (registers).
+word starts ovl_39.c's rodata.
 
 ## French (fr) differences
 
@@ -89,5 +90,11 @@ The C names US asm paths (`INCLUDE_ASM("asm/us/...")`); for another version the 
 - A function whose C has the version's effect but not its instruction order stays asm for that version:
   `#if VERSION_ES && !defined(NON_MATCHING)` + `INCLUDE_ASM(...)` / `#else` + the C / `#endif`. Ports define
   `NON_MATCHING`. `tools/progress.py` counts only what the us build sees.
+  What made such functions match so far: an extra store of the same constant (it raises that constant's register
+  priority: tm_drawCombo's PAL shadow width), setSprt + setSemiTrans for a code byte (one register for 0x66 shared with
+  an x of 0x66: tm_drawResult), a constant held in a local set inside the loop (JP menuEquip_drawEquipment), a
+  sum taken into a local before the base is subtracted (JP text_buildBlock), a statement moved before the version's
+  own ones (PAL mbg_play), a global's address taken into a pointer before a call (JP fld_endFrame).
+  `tools/permute.py --version VER` runs the permuter against that version's asm.
 - `tools/maspsx_ff9.py` replaces maspsx in the Makefile: one ASPSX hazard rule maspsx lacks (Spanish
   btl_setUnitFade).
