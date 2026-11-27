@@ -3427,9 +3427,6 @@ void tm_checkGameEnd(TmState *tm) {
     }
 }
 
-#if (VERSION_IT || VERSION_FR || VERSION_EN) && !defined(NON_MATCHING) /* (registers where a banner's x equals its GPU code; the C below has the same effect) */
-INCLUDE_ASM("asm/us/ovl_0d/nonmatchings/tm_game", tm_drawResult);
-#else
 void *tm_drawResult(u32 *ot, SPRT *prim, TmState *tm) {
     u8 bright;
     s32 snd;
@@ -3456,8 +3453,8 @@ void *tm_drawResult(u32 *ot, SPRT *prim, TmState *tm) {
         }
         tm_playSe(snd);
     }
-#if VERSION_PAL && !VERSION_EN
-    /* PAL: the translated banners, at each language's places in the picture (TM_RESULT_* in ovl_0d.h) */
+#if VERSION_PAL
+    /* PAL: each banner two sprites, at its language's places in the picture (TM_RESULT_*; English: NTSC's places) */
     switch (tm->result) {
     case TM_RESULT_WIN:
         if (tm_countOnBoard(tm, TM_PLAYER) == TM_NUM_CARDS) {
@@ -3628,7 +3625,6 @@ void *tm_drawResult(u32 *ot, SPRT *prim, TmState *tm) {
 #endif
     return prim;
 }
-#endif
 
 void tm_playSe(s32 se) {
     tm_soundCmd(SND_SE_PLAY, g_tmSeIds[se], 0, SND_PAN_CENTER, SND_VOL_MAX);
@@ -4907,9 +4903,6 @@ void *tm_taskCoin(u32 *ot, SPRT *prim, TmState *tm) {
     return (DR_TPAGE *)prim + 1;
 }
 
-#if (VERSION_IT || VERSION_DE || VERSION_FR || VERSION_EN) && !defined(NON_MATCHING) /* (other registers; the C below has the same effect) */
-INCLUDE_ASM("asm/us/ovl_0d/nonmatchings/tm_game", tm_drawCombo);
-#else
 void *tm_drawCombo(u32 *ot, SPRT *prim, TmState *tm) {
     u8 bright;
 
@@ -4921,8 +4914,8 @@ void *tm_drawCombo(u32 *ot, SPRT *prim, TmState *tm) {
         SetSprt(prim);
         prim->w = 0x38;
         prim->h = 0x10;
-#if VERSION_IT || VERSION_DE || VERSION_FR
-        prim->w = TM_COMBO_LABEL_W; /* (Italian, German, French: the translated label's width) */
+#if VERSION_IT || VERSION_FR
+        prim->w = TM_COMBO_LABEL_W; /* (Italian, French: the translated label's width) */
 #endif
         prim->u0 = 0xA0;
         prim->v0 = 0xF0;
@@ -4937,8 +4930,8 @@ void *tm_drawCombo(u32 *ot, SPRT *prim, TmState *tm) {
         SetSprt(prim);
         prim->w = 0x38;
         prim->h = 0x10;
-#if VERSION_IT || VERSION_DE || VERSION_FR
-        prim->w = TM_COMBO_LABEL_W; /* (Italian, German, French: the translated label's width) */
+#if VERSION_IT || VERSION_FR
+        prim->w = TM_COMBO_LABEL_W; /* (Italian, French: the translated label's width) */
 #endif
         prim->u0 = 0xA0;
         prim->v0 = 0xF0;
@@ -4966,8 +4959,8 @@ void *tm_drawCombo(u32 *ot, SPRT *prim, TmState *tm) {
         SetSprt(prim);
         prim->w = 0x38;
         prim->h = 0x10;
-#if VERSION_ES
-        prim->w = 0x10; /* (Spanish: the number's shadow as wide as the number) */
+#if VERSION_PAL
+        prim->w = TM_COMBO_SHADOW_W; /* (PAL: set again; Spanish: as wide as the number) */
 #endif
         prim->u0 = tm->comboShown * 16;
         prim->v0 = 0xF0;
@@ -4986,7 +4979,6 @@ void *tm_drawCombo(u32 *ot, SPRT *prim, TmState *tm) {
     }
     return prim;
 }
-#endif
 
 void *tm_drawBattleValues(u32 *ot, void *vp, TmState *tm) {
     SPRT *prim = vp;

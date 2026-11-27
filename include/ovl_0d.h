@@ -810,12 +810,13 @@ enum {
 
 /* Combo label (tm_drawCombo): digit at the square's pointer position, "COMBO" right of it, both shadowed */
 #define TM_COMBO_DY 0x11 /* comboY from the square's top (comboX: the pointer's TM_CURSOR_DX) */
-#if VERSION_IT
-#define TM_COMBO_LABEL_W 0x40
-#elif VERSION_DE
-#define TM_COMBO_LABEL_W 0x38
-#elif VERSION_FR
-#define TM_COMBO_LABEL_W 0x40
+#if VERSION_IT || VERSION_FR
+#define TM_COMBO_LABEL_W 0x40 /* (German keeps NTSC's 0x38) */
+#endif
+#if VERSION_ES
+#define TM_COMBO_SHADOW_W 0x10 /* PAL: the number's shadow width set again (Spanish: as wide as the number) */
+#else
+#define TM_COMBO_SHADOW_W 0x38
 #endif
 #if VERSION_ES /* (Spanish: the label first, the number after it) */
 #define TM_COMBO_LABEL_DX 0
@@ -833,13 +834,13 @@ enum {
 
 /* Result banner (tm_drawResult): two layers at y TM_RESULT_Y: the gold word drawn additive, and a blurred dark copy of
  * it drawn subtractive at the same spot (a soft shadow; both go to one OT slot, so the shadow is drawn first) */
-#if VERSION_PAL && !VERSION_EN
+#if VERSION_PAL
 /* tm_drawResult (PAL): each banner is two sprites, x, y, w, h, u, v in TM_FILE_RESULT_TEXT's picture */
 #define TM_CALL(m, args) m args
 #define TM_RESULT_SPRT(x, y, w_, h_, u, v, half) \
     { \
-        setlen(prim, PRIM_LEN(SPRT)); \
-        prim->code = GPU_SPRT | GPU_ABE; \
+        setSprt(prim); \
+        setSemiTrans(prim, 1); \
         prim->x0 = (x); \
         prim->y0 = (y); \
         prim->w = (w_); \
@@ -913,6 +914,15 @@ enum {
 #define TM_RESULT_LOSE_B 0x66, 0x58, 0x80, 0x28, 0x80, 0x28
 #define TM_RESULT_DRAW_A 0x5E, 0x60, 0x80, 0x20, 0, 0x50
 #define TM_RESULT_DRAW_B 0x5E, 0x60, 0x80, 0x20, 0x80, 0x50
+#elif VERSION_EN /* (English: NTSC's banners, each with the sprite order of the other PAL builds) */
+#define TM_RESULT_PERFECT_A 0x4A, 0x58, 0xA8, 0x28, 0, 0x50
+#define TM_RESULT_PERFECT_B 0x4A, 0x58, 0xB0, 0x28, 0, 0x78
+#define TM_RESULT_WIN_A 0x6C, 0x58, 0x68, 0x28, 0, 0
+#define TM_RESULT_WIN_B 0x6C, 0x58, 0x70, 0x28, 0x68, 0
+#define TM_RESULT_LOSE_A 0x6A, 0x58, 0x68, 0x28, 0, 0x28
+#define TM_RESULT_LOSE_B 0x6A, 0x58, 0x70, 0x28, 0x68, 0x28
+#define TM_RESULT_DRAW_A 0x5C, 0x58, 0x88, 0x28, 0, 0xA0
+#define TM_RESULT_DRAW_B 0x5C, 0x58, 0x90, 0x28, 0, 0xC8
 #endif
 #endif
 #define TM_RESULT_Y 0x58
