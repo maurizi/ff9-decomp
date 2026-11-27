@@ -74,8 +74,8 @@ a port does not have). Done: every binary's objects are C for JP and match, ever
     them, or placed them on a neighbour (JP's opening data is in another order: the movie object's data comes after
     the attract one's).
 - The C: the shared file with `#if VERSION_JP` where JP differs (`#if !VERSION_JP` around what JP lacks; JP-only
-  functions in `#if VERSION_JP`). A function that has JP's effect but not its registers or instruction order stays
-  asm for JP only: `#if VERSION_JP && !defined(NON_MATCHING)` + `INCLUDE_ASM(...)` / `#else` + the C / `#endif`
+  functions in `#if VERSION_JP`). While a function has JP's effect but not its registers or instruction order, it can
+  stay asm for JP only (none is left; docs/versions.md lists what made the last ones match): `#if VERSION_JP && !defined(NON_MATCHING)` + `INCLUDE_ASM(...)` / `#else` + the C / `#endif`
   (splat writes its `asm/jp/<bin>/nonmatchings/<object>/<func>.s` because the C names it). Check its effect with
   `tools/vercmp/opdiff.py` first: no difference left but register names.
 

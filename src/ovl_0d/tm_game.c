@@ -2256,7 +2256,7 @@ void *tm_drawCards(u32 *ot, void *prim, TmState *tm) {
             setUV0((SPRT *)prim, 0x80, 0xF0);
             setWH((SPRT *)prim, 0x20, 0x10);
             setXY0((SPRT *)prim, card->x - 3, card->y + 9);
-            setWH((SPRT *)prim, 0x30, 0x10);
+            setWH((SPRT *)prim, 0x30, 0x10); /* (matching aid: the h store repeated; the first one places the 16's load) */
 #else
             ((SPRT *)prim)->x0 = card->x + TM_SELECT_MARK_DX;
             ((SPRT *)prim)->y0 = card->y + TM_SELECT_MARK_DY;

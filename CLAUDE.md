@@ -2,7 +2,10 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Matching decompilation of Final Fantasy IX (PS1, NTSC-U, 4 discs). Goal: C source that compiles to byte-identical binaries.
+Matching decompilation of Final Fantasy IX (PS1, 4 discs). Goal: C source that compiles to byte-identical binaries.
+NTSC-U (`VERSION=us`, the default) is the reference; the same tree builds PAL `es`/`it`/`de`/`fr`/`en` and `jp`, each
+matching all 20 binaries with every function in C. Version differences and how a version's configs are generated:
+`docs/versions.md` (PAL), `docs/jp-build.md` (Japanese). Check a change with `make verify` for every version.
 
 ## Toolchain runs in Docker
 - Everything except disc extraction and `make progress` runs in the container: `tools/docker.sh make verify` or `tools/docker.sh <cmd>`. The image (`tools/docker/Dockerfile`) rebuilds itself when the Dockerfile or `requirements.txt` changes. The host has no mips binutils.

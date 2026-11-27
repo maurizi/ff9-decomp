@@ -87,9 +87,10 @@ The C names US asm paths (`INCLUDE_ASM("asm/us/...")`); for another version the 
   SetVideoMode); it defaults to VERSION_PAL, and a port running PAL content at 60 Hz defines `PAL_TV 0`.
 - `#if VERSION_PAL` for what every PAL build shares (LibCrypt, 50 Hz timing, the 288-line picture, the PAL label
   font, layout for longer words); `#if VERSION_ES` / `_IT` / `_DE` for one language (its strings, a position).
-- A function whose C has the version's effect but not its instruction order stays asm for that version:
-  `#if VERSION_ES && !defined(NON_MATCHING)` + `INCLUDE_ASM(...)` / `#else` + the C / `#endif`. Ports define
-  `NON_MATCHING`. `tools/progress.py` counts only what the us build sees.
+- While a function's C has the version's effect but not its instruction order, it can stay asm for that version:
+  `#if VERSION_ES && !defined(NON_MATCHING)` + `INCLUDE_ASM(...)` / `#else` + the C / `#endif` (ports define
+  `NON_MATCHING`). None is left: every version's functions match in C. `tools/progress.py` counts only what the us
+  build sees.
   What made such functions match so far: an extra store of the same constant (it raises that constant's register
   priority: tm_drawCombo's PAL shadow width), setSprt + setSemiTrans for a code byte (one register for 0x66 shared with
   an x of 0x66: tm_drawResult), a constant held in a local set inside the loop (JP menuEquip_drawEquipment), a
