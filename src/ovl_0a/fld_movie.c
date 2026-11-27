@@ -1350,10 +1350,10 @@ void fld_beginFrame(void) {
 }
 
 /* end of frame: flip buffers, draw and apply the queued flag changes */
-#if VERSION_JP && !defined(NON_MATCHING) /* (other registers; the C below has the same effect) */
-INCLUDE_ASM("asm/us/ovl_0a/nonmatchings/fld_movie", fld_endFrame);
-#else
 void fld_endFrame(void) {
+#if VERSION_JP
+    GameState **gsp;
+#endif
     s32 i;
     s32 j;
     u32 mapFlags;
@@ -1363,9 +1363,10 @@ void fld_endFrame(void) {
     }
     DrawSync(0);
 #if VERSION_JP /* (JP: the field paces the movie, 4 VBlanks a frame and 3 every 50th; mbg_update doesn't) */
+    gsp = &g_gameState; /* (taken before the movie test: the matching build has g_gameState's address there) */
     if (mbg_getStatus() & MBG_STATUS_PLAYING) {
         if (g_mbgFrame != 0 && g_mbgFrame % 50 == 0) {
-            g_gameState->vsyncMode = 3;
+            (*gsp)->vsyncMode = 3;
         } else {
             g_gameState->vsyncMode = 4;
         }
@@ -1426,7 +1427,6 @@ void fld_endFrame(void) {
         }
     }
 }
-#endif
 
 void fld_startEncounter(void) {
     g_gameState->gameData->ctx.field->area->scene->encounterStep = 0;
