@@ -148,6 +148,7 @@ GetClut = 0x800292D8; // type:func libgpu/P01.OBJ
 SetSemiTrans = 0x80030E40; // type:func libgpu/P10.OBJ
 SetPolyG4 = 0x80030E70; // type:func libgpu/P18.OBJ
 SquareRoot0 = 0x80030E90; // type:func libgte/MSC01.OBJ
+SquareRoot0_table = 0x8006C364; // type:s16 size:0x180 [code] libgte MSC01 lookup table of SquareRoot0 (lui/lh at 0x800308D0), 192 halfwords starting 0x1000, indexed by the operand top bits - 0x40
 PushMatrix = 0x80030F20; // type:func libgte/MTX_006.OBJ
 PopMatrix = 0x80030FC4; // type:func libgte/MTX_006.OBJ
 SetRotMatrix = 0x80031070; // type:func libgte/MTX_09.OBJ
