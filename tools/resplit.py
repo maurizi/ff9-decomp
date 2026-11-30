@@ -54,6 +54,9 @@ def _with_comment(text, start):
     return start
 
 
+TIGHT = "\x00tight\x00"
+
+
 class Item:
     """A top-level INCLUDE_ASM/INCLUDE_RODATA line ("asm"/"rodata") or C definition ("def").
     lead: the text between the previous item and this one, minus the one blank separator line splat writes."""
@@ -68,17 +71,104 @@ class Item:
         return self.lead + self.body
 
 
+PAL_VERSIONS = ("es", "it", "de", "fr", "en")  # (Makefile PAL_VERSIONS)
+VERSION = os.environ.get("VERSION", "us")
+
+
+def version_macros(version):
+    """The macros the Makefile defines for a version (-DVERSION_XX=1, -DVERSION_PAL=1) and ff9.h's PAL_TV."""
+    m = {"VERSION_" + version.upper(): 1}
+    if version in PAL_VERSIONS:
+        m["VERSION_PAL"] = 1
+    m["PAL_TV"] = m.get("VERSION_PAL", 0)
+    return m
+
+
+def _cond_value(expr, macros):
+    """Value of a #if expression over defined()/!/&&/||/parentheses/integers; unknown identifiers are 0."""
+    expr = re.sub(r"/\*.*?\*/|//.*", "", expr)
+    expr = re.sub(r"\bdefined\s*\(\s*(\w+)\s*\)|\bdefined\s+(\w+)",
+                  lambda m: "1" if (m.group(1) or m.group(2)) in macros else "0", expr)
+    expr = re.sub(r"[A-Za-z_]\w*", lambda m: str(macros.get(m.group(0), 0)), expr)
+    expr = expr.replace("&&", " and ").replace("||", " or ")
+    expr = re.sub(r"!(?!=)", " not ", expr)
+    try:
+        return bool(eval(expr, {"__builtins__": {}}))
+    except Exception:
+        sys.exit(f"resplit: can't evaluate #if {expr!r}")
+
+
+def inactive_spans(text, macros):
+    """[(start, end)] of the text the preprocessor skips for these macros. Their definitions are not items: they
+    stay in the text between items and travel with the item below, like comments (a function written twice, once
+    per version order, keeps its other-version copy where it is)."""
+    spans, stack, start = [], [], None  # stack entries: [parent active, this branch active, a branch taken]
+    for m in re.finditer(r"^[ \t]*#[ \t]*(if|ifdef|ifndef|elif|else|endif)\b(.*)$", text, re.M):
+        d, rest = m.group(1), m.group(2)
+        active = all(e[1] for e in stack)
+        if d in ("if", "ifdef", "ifndef"):
+            name = rest.split()[0] if rest.split() else ""
+            v = (_cond_value(rest, macros) if d == "if" else
+                 (name in macros) if d == "ifdef" else (name not in macros))
+            stack.append([active, v, v])
+        elif not stack:
+            continue  # a fragment (an item's text) can hold the end of a conditional opened before it
+        elif d == "elif":
+            e = stack[-1]
+            e[1] = (not e[2]) and _cond_value(rest, macros)
+            e[2] = e[2] or e[1]
+        elif d == "else":
+            e = stack[-1]
+            e[1] = not e[2]
+            e[2] = True
+        else:
+            stack.pop()
+        now = all(e[1] for e in stack)
+        if active and not now:
+            start = m.end()
+        elif not active and now and start is not None:
+            spans.append((start, m.start()))
+            start = None
+    if start is not None:
+        spans.append((start, len(text)))
+    return spans
+
+
+def empty_for_version(body):
+    """True when a function body compiles to nothing for this version: once the inactive conditional text, the
+    directive lines and comments are gone, only `{}` is left (splat then writes `void f(void) {}`, not a slot)."""
+    for a, b in reversed(inactive_spans(body, version_macros(VERSION))):
+        body = body[:a] + body[b:]
+    body = re.sub(r"/\*.*?\*/|//[^\n]*", "", body, flags=re.S)
+    body = re.sub(r"^[ \t]*#.*$", "", body, flags=re.M)
+    return bool(EMPTY_BODY.search(body))
+
+
+def sub_live(pat, repl, text):
+    """pat.subn(repl, text, count=1), skipping matches in text the preprocessor drops for this version (a slot
+    written twice under opposite conditions, e.g. DeliverEvent in two PsyQ files, is filled where it is live)."""
+    dead = inactive_spans(text, version_macros(VERSION))
+    for m in pat.finditer(text):
+        if not any(a <= m.start() < b for a, b in dead):
+            return text[:m.start()] + repl(m) + text[m.end():], 1
+    return text, 0
+
+
 def parse(text):
     """Return (preamble, [Item], tail) for a C file; tail is the text after the last item."""
-    found = [(m.start(), m.end(), m.group(1).lower(), m.group(2)) for m in INCLUDE.finditer(text)]
+    dead = inactive_spans(text, version_macros(VERSION))
+    live = lambda pos: not any(a <= pos < b for a, b in dead)
+    found = [(m.start(), m.end(), m.group(1).lower(), m.group(2)) for m in INCLUDE.finditer(text) if live(m.start())]
     for m in FUNC_DEF.finditer(text):
+        if not live(m.start()):
+            continue
         end = re.compile(r"^\}\n", re.M).search(text, m.end())
         if not end:
             sys.exit(f"unterminated function {m.group(1)}")
         found.append((m.start(), end.end(), "def", m.group(1)))
     first = _with_comment(text, min(f[0] for f in found)) if found else len(text)
     for m in DATA_DEF.finditer(text):
-        if m.start() < first:
+        if m.start() < first or not live(m.start()):
             continue  # declarations in the preamble stay there
         end = re.compile(r"^\};\n", re.M).search(text, m.end())
         if not end:
@@ -92,7 +182,9 @@ def parse(text):
             start = max(_with_comment(text, start), pos)
         it = Item("def" if kind == "data" else kind, name, start, end, text, data=kind == "data")
         gap = text[pos:start]
-        it.lead = gap[1:] if items and gap.startswith("\n") else gap
+        # a lead with no blank line before it (an `#endif` right after the previous item) is marked, so the
+        # blank line splat writes before every slot is taken out again when it is put back (merge)
+        it.lead = gap[1:] if items and gap.startswith("\n") else (TIGHT + gap if items else gap)
         items.append(it)
         pos = end
     return text[:first], items, text[pos:]
@@ -231,11 +323,11 @@ def merge(old, fresh, aliases, old_ranges=()):
                     continue
                 pat = slot_re(name, it.kind.upper())
                 for npath in same_bin(path, new):
-                    new[npath], n = pat.subn(lambda m: it.lead + m.group(0), new[npath], count=1)
+                    new[npath], n = sub_live(pat, lambda m: it.lead + m.group(0), new[npath])
                     if n:
                         break
                 continue
-            if EMPTY_BODY.search(it.body):
+            if empty_for_version(it.body):
                 # splat regenerates trivial functions as `void f(void) {}`; keep the
                 # hand-written signature (and what precedes it).
                 for npath in same_bin(path, new):
@@ -246,7 +338,7 @@ def merge(old, fresh, aliases, old_ranges=()):
                         break
                 continue
             for npath in same_bin(path, new):
-                new[npath], n = slot_re(name).subn(lambda _: it.chunk, new[npath], count=1)
+                new[npath], n = sub_live(slot_re(name), lambda _: it.chunk, new[npath])
                 if n:
                     kept[npath] = kept.get(npath, 0) + 1
                     break
@@ -302,11 +394,17 @@ def merge(old, fresh, aliases, old_ranges=()):
         for name in sorted(now_asm - old_asm_all):
             if re.search(r"\b" + re.escape(name) + r"\s*\(", text):
                 missing.append((path, name + " (was C, would revert to asm)"))
+    for path in new:
+        new[path] = new[path].replace("\n\n" + TIGHT, "\n").replace(TIGHT, "")
     return new, kept, missing
 
 
 def main():
     yamls = sys.argv[1:] or DEFAULT_YAMLS
+    if VERSION != "us":
+        sys.exit(f"resplit: the C in src/ is shared by every version and follows the US layout, so resplit runs on "
+                 f"us only (VERSION=us make resplit); for {VERSION} run tools/gen_version.py {VERSION} and "
+                 f"make split VERSION={VERSION}")
     stale = glob.glob("src/**/*.bak", recursive=True)
     if stale:
         sys.exit(f"refusing to run: leftover backups {stale}; resolve them first")

@@ -110,7 +110,7 @@ split: $(DISKS)/$(MAIN)
 
 # Re-split after symbol/config changes, keeping decompiled C.
 resplit: $(DISKS)/$(MAIN)
-	$(PYTHON) tools/resplit.py $(YAMLS) $(FX_YAMLS)
+	VERSION=$(VERSION) $(PYTHON) tools/resplit.py $(YAMLS) $(FX_YAMLS)
 
 # splat's ld_dependencies rule lists every object the ELF needs.
 -include $(LD_SCRIPT:.ld=.d)
