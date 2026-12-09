@@ -1940,6 +1940,16 @@ extern EventVars g_evtGlobalVars;
 #define EVT_GB_NO_ACTION_ABILITIES 0xE3 /* action abilities unusable from the menu (menu_ability) */
 #define EVT_GB_BATTLE_AI_FLAGS 0xC7     /* battle AI script flags (encounters 337, 891) */
 #define EVT_GB_AI_EFFECT_CUE 0x10       /* EVT_GB_BATTLE_AI_FLAGS bit set by btlfx_signalScriptCue, the AI waits for it to end the battle */
+#define EVT_GB_WYERD_COUNT 0xC8         /* u8, script-only. Bits 0-2: Wyerd battles fought, read and written only by Wyerd's
+                                         * encounters 23/24: each one's init steps it 0 -> 1 -> 2 -> 3 and 4 -> 5, and at 3 and
+                                         * 4 its turn uses ability 4 then 5 and steps it on. Bit 3: EVT_GB_MISTODON_SCRIPTED.
+                                         * No other script on the four discs uses the byte (evtdis scan, R42) */
+#define EVT_GB_WYERD_COUNT_MASK 0x07
+#define EVT_GB_MISTODON_SCRIPTED 0x08   /* EVT_GB_WYERD_COUNT bit set by field 2050 (Alexandria main street, disc 3) just
+                                         * before its scripted Mistodon battle 915. Mistodon's script (114/115/914/915)
+                                         * then fills its own ATB at the start (it acts first) and empties the ATB of up to
+                                         * two party members, and its first turn clears the bit and, when a given party
+                                         * member is there, uses ability 4 on it */
 /* script-only globals, set and read by field scripts (docs/r32/3ds-requests.md); byte offsets into g_evtGlobalVars like
  * the flags above, wider values stored little-endian at that offset (the scripts' s16/u16 variable types) */
 #define EVT_GB_ARRIVAL_POINT 0x02       /* s16 (h[1]): entrance the next field's init places the player at; exits set it before GOTO_FIELD (also the entry code the destination init branches on, e.g. 1 = play the end-of-disc-1 FMV in field 70; R36) */
